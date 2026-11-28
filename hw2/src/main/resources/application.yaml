@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: kafka-homework
+  main:
+    web-application-type: none
+    banner-mode: off
+  lifecycle:
+    timeout-per-shutdown-phase: 120s
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:55432/events}
+    username: ${DB_USERNAME:events}
+    password: ${DB_PASSWORD:events}
+    hikari:
+      maximum-pool-size: 3
+      connection-timeout: 10000
+      data-source-properties:
+        socketTimeout: 15
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:19092,localhost:29092,localhost:39092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+        delivery.timeout.ms: 30000
+        request.timeout.ms: 10000
+        max.block.ms: 10000
+    consumer:
+      group-id: events-processor
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      max-poll-records: 1
+      properties:
+        allow.auto.create.topics: false
+        session.timeout.ms: 10000
+        heartbeat.interval.ms: 3000
+        max.poll.interval.ms: 300000
+        partition.assignment.strategy: org.apache.kafka.clients.consumer.RangeAssignor
+    listener:
+      ack-mode: record
+      concurrency: 1
+      missing-topics-fatal: true
+      log-container-config: false
+app:
+  instance-id: ${INSTANCE_ID:1}
+  users-per-producer: ${USERS_PER_PRODUCER:10}
+  events-per-producer: ${EVENTS_PER_PRODUCER:1000}
+  rate-per-second: ${RATE_PER_SECOND:20}
+  key-mode: ${KEY_MODE:user_id}
+  processing-delay-ms: ${PROCESSING_DELAY_MS:30}
+  after-write-delay-ms: ${AFTER_WRITE_DELAY_MS:0}
+  verify-timeout-seconds: ${VERIFY_TIMEOUT_SECONDS:180}
+  expect-order: ${EXPECT_ORDER:true}
+logging:
+  level:
+    org.apache.kafka: warn
+    org.springframework.kafka: info
