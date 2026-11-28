@@ -1,4 +1,4 @@
-name: hw2-kafka
+name: ${COMPOSE_PROJECT_NAME:-hw2-kafka}
 include:
   - monitoring/compose.yaml
 
@@ -23,18 +23,21 @@ x-broker-environment: &broker-environment
   KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
   KAFKA_LOG_DIRS: /var/lib/kafka/data
   KAFKA_HEAP_OPTS: -Xms256m -Xmx384m
+x-workload: &workload
+  EVENTS_PER_PRODUCER: ${EVENTS_PER_PRODUCER:-200}
+
 x-app: &app
-  build: .
   image: hw2-events:local
   depends_on:
     topics: {condition: service_completed_successfully}
 
 x-producer: &producer
+  pull_policy: never
   <<: *app
   stop_grace_period: 3m
   environment:
     EVENT_RATE: ${EVENT_RATE:-10}
-    EVENTS_PER_PRODUCER: ${EVENTS_PER_PRODUCER:-200}
+    <<: *workload
     KEY_MODE: ${KEY_MODE:-user_id}
 
 services:
@@ -79,12 +82,25 @@ services:
           /opt/kafka/bin/kafka-topics.sh --bootstrap-server broker1:9092 --create --if-not-exists --topic "$$topic" --partitions 3 --replication-factor 3 --config min.insync.replicas=2
         done
 
+  topic:
+    image: apache/kafka:4.1.1
+    profiles: [tools]
+    entrypoint: ["/opt/kafka/bin/kafka-topics.sh"]
+    command: ["--bootstrap-server", "broker1:9092,broker2:9092,broker3:9092", "--describe", "--topic", "events"]
+
+  group:
+    image: apache/kafka:4.1.1
+    profiles: [tools]
+    entrypoint: ["/opt/kafka/bin/kafka-consumer-groups.sh"]
+    command: ["--bootstrap-server", "broker1:9092,broker2:9092,broker3:9092", "--describe", "--group", "events-processor"]
+
   consumer:
+    build: .
     <<: *app
     deploy: {replicas: 3}
     environment:
       PROCESSING_DELAY_MS: ${PROCESSING_DELAY_MS:-10}
-      EVENTS_PER_PRODUCER: ${EVENTS_PER_PRODUCER:-200}
+      <<: *workload
     command: ["consume"]
     restart: on-failure
     volumes: ["sink:/sink"]

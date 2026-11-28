@@ -91,8 +91,8 @@
     },
     {
       "id": 4,
-      "title": "Brokers in exporter metadata",
-      "description": "Broker count from the latest successful metadata refresh. A missing sample can also mean the exporter is unavailable.",
+      "title": "Brokers and consumer group members",
+      "description": "Broker metadata and membership of events-processor. A member can take several seconds to expire. A missing sample means the exporter could not report the metric.",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -113,6 +113,15 @@
           },
           "expr": "kafka_brokers",
           "legendFormat": "brokers"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "kafka-metrics"
+          },
+          "expr": "kafka_consumergroup_members{consumergroup=\"events-processor\"}",
+          "legendFormat": "consumers"
         }
       ]
     }

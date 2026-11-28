@@ -98,7 +98,6 @@ impl Database {
         Ok(())
     }
 
-    #[cfg(test)]
     pub fn connection(&self) -> &Connection {
         &self.0
     }

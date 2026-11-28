@@ -27,7 +27,7 @@ Caused by:
   Building and linking librdkafka statically
   running: cd "/home/ropero/code/highload_autumn_2026/hw-2/target/debug/build/rdkafka-sys-c3fce4d15fe82cba/out/build" && CMAKE_PREFIX_PATH="" LC_ALL="C" "cmake" "/home/ropero/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.10.0+2.12.1/librdkafka" "-B" "/home/ropero/code/highload_autumn_2026/hw-2/target/debug/build/rdkafka-sys-c3fce4d15fe82cba/out/build" "-DRDKAFKA_BUILD_STATIC=1" "-DRDKAFKA_BUILD_TESTS=0" "-DRDKAFKA_BUILD_EXAMPLES=0" "-DCMAKE_INSTALL_LIBDIR=lib" "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" "-DWITH_ZLIB=0" "-DWITH_CURL=0" "-DWITH_SSL=0" "-DWITH_SASL=0" "-DWITH_ZSTD=0" "-DENABLE_LZ4_EXT=0" "-DCMAKE_INSTALL_PREFIX=/home/ropero/code/highload_autumn_2026/hw-2/target/debug/build/rdkafka-sys-c3fce4d15fe82cba/out" "-DCMAKE_C_FLAGS= -ffunction-sections -fdata-sections -fPIC -m64 --target=x86_64-unknown-linux-gnu -w" "-DCMAKE_C_COMPILER=/etc/profiles/per-user/ropero/bin/cc" "-DCMAKE_CXX_FLAGS= -ffunction-sections -fdata-sections -fPIC -m64 --target=x86_64-unknown-linux-gnu -w" "-DCMAKE_CXX_COMPILER=/etc/profiles/per-user/ropero/bin/c++" "-DCMAKE_ASM_FLAGS= -ffunction-sections -fdata-sections -fPIC -m64 --target=x86_64-unknown-linux-gnu -w" "-DCMAKE_ASM_COMPILER=/etc/profiles/per-user/ropero/bin/cc" "-DCMAKE_BUILD_TYPE=Debug"
 
-  thread 'main' (176178) panicked at /home/ropero/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cmake-0.1.58/src/lib.rs:1132:5:
+  thread 'main' (233702) panicked at /home/ropero/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cmake-0.1.58/src/lib.rs:1132:5:
 
   failed to execute command: No such file or directory (os error 2)
   is `cmake` not installed?

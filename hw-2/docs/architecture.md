@@ -20,11 +20,11 @@ flowchart LR
     M --> G["Grafana"]
 ```
 
-1. Compose creates the project network and named volumes. Each of the three Kafka containers starts with a stable node ID, a shared cluster ID and a different data volume. Each JVM starts with 256 MiB of heap and can grow to 384 MiB. Native memory, the filesystem cache and the optional monitoring processes use additional memory.
+1. Compose creates the project network and named volumes. Each of the three Kafka containers starts with a stable node ID, a shared cluster ID and a different data volume. Each JVM starts with 256 MiB of heap and can grow to 384 MiB. Native memory, the filesystem cache and the monitoring processes use additional memory.
 2. The three KRaft controllers form a quorum on port 9093. The broker API readiness check uses the internal listener on port 9092. The one-off initializer waits for all three health checks before it requests three replicas for each of the three partitions of each topic.
 3. The initializer exits after both creation requests succeed. Its use of `--if-not-exists` makes subsequent starts safe for existing topics. Existing topic settings can be inspected with the commands in the README. Changing a creation flag affects newly created topics.
 4. The three producer services and the replicated consumer service depend on that successful exit. They use the same application image and select different commands. Producers finish at a cumulative record target. Consumers remain in the group, and Compose restarts them after an error exit.
-5. With the monitoring profile enabled, the exporter reads Kafka metadata, Prometheus scrapes the exporter over the project network, and Grafana queries Prometheus. The event write and offset commit paths work independently of monitoring.
+5. The exporter reads Kafka metadata, Prometheus scrapes the exporter over the project network, and Grafana queries Prometheus. The event write and offset commit paths work independently of monitoring.
 
 ### Addresses and ownership
 
@@ -37,7 +37,7 @@ flowchart LR
 | Result database | `/sink/events.sqlite` | Shared `sink` volume on this Docker host |
 | Exporter | `kafka-exporter:9308/metrics` | Internal to Compose |
 | Prometheus | `http://prometheus:9090` | Time-series history in volume `prometheus` |
-| Grafana | `http://grafana:3000` | `127.0.0.1:${GRAFANA_PORT:-3000}`, volume `grafana` |
+| Grafana | `http://grafana:3000` | `127.0.0.1:${GRAFANA_PORT:-3300}`, volume `grafana` |
 
 The broker host listener binds to container port 9094. Each broker advertises its own mapped host port when a client connects on that listener. This matters after bootstrap, when the client contacts the leader for a specific partition. The internal listener advertises Compose DNS names for the same reason. Volume names in the table are Compose keys. By default Docker prefixes them with the project name `hw2-kafka`.
 
@@ -61,8 +61,8 @@ The local ASUD backend places startup in `src/main.rs`, domain modules behind `s
 | `src/verification.rs` | Compares the retained source log, group commits, SQLite results and DLT contents. The command exits unsuccessfully on a mismatch. |
 | `src/testing/mod.rs`, `src/testing/replay.rs` | Exercise the real SQLite write transaction in memory. Replay from two pods and two offsets checks first-writer metadata and duplicate accounting. The test also checks missing and malformed payloads. |
 | `docker-compose.yaml` | Owns the cluster, topic initializer, application image, stable shard identities and three consumer replicas. YAML anchors share broker settings, producer settings and application startup dependencies. |
-| `verify.sh` | Starts the workload and retries the audit while asynchronous generation, poison crashes and rebalances complete. Its failures mode also restarts application processes and temporarily takes broker 3 offline. |
-| `monitoring/compose.yaml`, `monitoring/prometheus.yaml` | Define the optional services, pinned images, scrape target, five-second cadence and persistent metric storage. Compose resolves monitoring bind mounts relative to the included file. |
+| `experiment`, `verify` | Coordinate loaded tests on the project serving Grafana and report per-user sink/DLT coverage, duplicates and out-of-order writes. |
+| `monitoring/compose.yaml`, `monitoring/prometheus.yaml` | Define the monitoring services, pinned images, scrape target, five-second cadence and persistent metric storage. Compose resolves monitoring bind mounts relative to the included file. |
 | `monitoring/grafana/provisioning/`, `monitoring/grafana/dashboards/events.json` | Provision a stable Prometheus datasource UID, a file dashboard provider and the four panel definitions. A new installation gets the dashboard at the same URL. |
 
 ## What happens to an event
@@ -96,50 +96,31 @@ Each SQLite connection waits up to 15 seconds for a lock. A successful normal in
 | Poison processing fails for the first, second or third time | The consumer persists the count and exits. The restart policy and group reassignment allow any pod to receive the record again. |
 | A pod receives a record with three recorded failures | It bypasses processing. In one Kafka transaction it publishes the DLT copy and submits the source offset plus one using its group metadata. |
 | The DLT transaction fails before commit | Read-committed readers see no committed DLT copy from that transaction and the offset remains available. SQLite still records the exhausted attempts. |
-| A broker stops | Two controllers can form a quorum. A partition with two in-sync replicas can still acknowledge writes under the configured minimum. The scripted outage specifically tests reads after processing completes. |
+| A broker stops | Two controllers can form a quorum. A partition with two in-sync replicas can still acknowledge writes under the configured minimum. The broker experiment probes all-acks writes under load, then audits after recovery. |
 | The sink cannot accept writes | The consumer exits without advancing past that record. Infrastructure failures can recover on restart and do not consume a poison attempt. |
 
 ## Watching and interpreting a run
 
-From `hw-2`, start the monitoring services first if you want a baseline before new traffic. The Grafana port defaults to 3000 on loopback. Anonymous access has the Viewer role. The Prometheus and exporter ports stay inside the Compose network.
+From `hw-2`, start the monitoring services first if you want a baseline before new traffic. The Grafana port defaults to 3300 on loopback. Anonymous access has the Viewer role. The Prometheus and exporter ports stay inside the Compose network.
 
 ```sh
-docker compose --profile monitoring up -d kafka-exporter prometheus grafana
-docker compose build consumer
-./verify.sh
+docker compose up -d --build
 ```
 
-Open the provisioned dashboard. Prometheus samples every five seconds, and Grafana initially shows the last fifteen minutes. Open the dashboard before starting a slow-consumer test and extend the time range for a longer experiment. Earlier runs contribute samples only if monitoring was running at the time. [Kafka event processing dashboard](http://127.0.0.1:3000/d/hw2-events/kafka-event-processing)
+Open the provisioned dashboard. Prometheus samples every five seconds, and Grafana initially shows the last fifteen minutes. Open the dashboard before starting a slow-consumer test and extend the time range for a longer experiment. Earlier runs contribute samples only if monitoring was running at the time. [Kafka event processing dashboard](http://127.0.0.1:3300/d/hw2-events/kafka-event-processing)
 
 | Panel | Read it during a test |
 |---|---|
 | Consumer lag by partition | A sustained increase means the group's committed positions are falling behind the log ends. A rebalance, the configured delay or repeated poison failures can all cause that pattern. Check consumer logs and assignments to distinguish them. |
 | In-sync replicas | Expect three per topic partition when fully replicated. A broker outage can reduce this to two, the configured write minimum. Inspect all six series during recovery. |
 | Source and DLT log end offsets | Source growth shows writes to each partition. DLT growth shows activity on the quarantine topic. Transaction markers occupy offsets on both logs. Use the verifier to count application events and attribute dead letters to this group. |
-| Brokers in exporter metadata | Shows how many brokers the exporter most recently discovered. Metadata refresh and scraping introduce delay. A missing sample warrants checking the exporter scrape and logs. |
+| Brokers and consumer group members | Tracks discovered brokers and the number of members in events-processor. Metadata refresh and scraping introduce delay. A missing sample warrants checking the exporter scrape and logs. |
 
 On the retained dataset, the exporter reported lag of one on each source partition while the application audit accounted for all 600 events. A group's last application-record commit can precede the transaction marker at the log end. This is why the pass condition examines visible record offsets. Grafana reads broker-side metrics. The verifier reads SQLite to determine sink correctness and the exact duplicate count.
 
 ### Repeatable experiments
 
-**Pacing and backlog.** Starting from the default completed target of 200, the following adds 60 events per shard. Three producers target 60 events/s in aggregate. At 100 ms of simulated work per record, three consumers can complete at most about 30 processing attempts/s before SQLite, Kafka commits, retries and rebalances. Watch the lag rise and then drain. Keep using the new cumulative target for subsequent audits.
-
-```sh
-EVENT_RATE=20 PROCESSING_DELAY_MS=100 EVENTS_PER_PRODUCER=260 ./verify.sh
-```
-
-**Null keys.** After that run, the following adds another 40 events per shard. Producer ownership stays fixed. Partition placement is delegated to librdkafka. The audit checks null keys for these records and user-ID keys for the older ones.
-
-```sh
-KEY_MODE=none EVENTS_PER_PRODUCER=300 ./verify.sh
-```
-
-**One-broker outage and restart.** Set the target to the current cumulative total. The script restarts producer 0 and the consumers, waits for the normal audit, stops broker 3, reruns the same audit and starts broker 3 again. The exit trap also starts it if the outage audit fails. Use the panel history and Kafka's topic description to observe replication recovery. The Rust audit checks the data independently of chart sampling.
-
-```sh
-EVENTS_PER_PRODUCER=300 ./verify.sh failures
-docker compose exec broker1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server broker1:9092 --describe --topic events
-```
+The [screenshot runbook](../README.md) has one command per test. The runner identifies the deployed project and shard target before extending the workload.
 
 **Inspect a poison incident.** Use the consumer error log to find the source coordinate and the three failed attempts. Then inspect the DLT with a read-committed console consumer. On a volume retained from earlier assignments, older headerless DLT records can appear first. The Rust audit selects the records labeled for the current group.
 
@@ -148,22 +129,22 @@ docker compose logs consumer
 docker compose exec broker1 /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server broker1:9092 --topic events.dlt --from-beginning --isolation-level read_committed --property print.headers=true --property print.partition=true --property print.key=true --timeout-ms 5000
 ```
 
-**Check a deployment.** Use the group command to see each member's assigned partition. Producer exit code zero is expected once its shard reaches the target. A failed `topics` service holds back dependent containers. Its log contains the broker-side topic creation error. A waiting audit prints transient mismatches until the group catches up, then reports the final totals. The wrapper retries for roughly five minutes. An intentionally very slow workload can outlast that window; rerun the verifier with the same target after processing.
+**Check a deployment.** Use the group command to see each member's assigned partition. Producer exit code zero is expected once its shard reaches the target. A failed `topics` service holds back dependent containers. Its log contains the broker-side topic creation error. The experiment runner waits up to ten minutes for the strict audit during each phase. An intentionally very slow workload can outlast that window; rerun the verifier with the same target after processing.
 
 ```sh
-docker compose --profile monitoring ps -a
+docker compose ps -a
 docker compose logs topics producer0
 docker compose exec broker1 /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server broker1:9092 --describe --group events-processor --members --verbose
 docker compose run --rm --no-deps consumer verify
 ```
 
-For a single audit after changing the total, pass the current target into the one-off container, for example `docker compose run --rm --no-deps -e EVENTS_PER_PRODUCER=300 consumer verify`. To stop processes while keeping Kafka, SQLite and monitoring history, use `docker compose --profile monitoring stop`. A volume reset erases the corresponding history.
+For a single audit after changing the total, pass the current target into the one-off container, for example `docker compose run --rm --no-deps -e EVENTS_PER_PRODUCER=300 consumer verify`. To stop processes while keeping Kafka, SQLite and monitoring history, use `docker compose stop`. A volume reset erases the corresponding history.
 
-The monitoring profile uses the exporter's native Kafka metrics and Grafana's file provisioning for the datasource and dashboard. [Kafka exporter metric reference](https://github.com/danielqsj/kafka_exporter) · [Grafana provisioning reference](https://grafana.com/docs/grafana/latest/administration/provisioning/)
+The monitoring stack uses the exporter's native Kafka metrics and Grafana's file provisioning for the datasource and dashboard. [Kafka exporter metric reference](https://github.com/danielqsj/kafka_exporter) · [Grafana provisioning reference](https://grafana.com/docs/grafana/latest/administration/provisioning/)
 
 ## Build and local development
 
-The Docker build supplies its own Rust toolchain, C/C++ compiler environment and CMake. Run `docker compose build consumer` after editing Rust or the embedded SQL. All producer and consumer definitions refer to that image tag. Recreate the services with `./verify.sh` to pick up the new image. An already completed producer target is a valid no-op, so increase the cumulative target to exercise a new generation path.
+The Docker build supplies its own Rust toolchain, C/C++ compiler environment and CMake. Run `docker compose build consumer` after editing Rust or the embedded SQL. All producer and consumer definitions refer to that image tag. Recreate the services with `docker compose up -d` to pick up the new image. An already completed producer target is a valid no-op, so increase the cumulative target to exercise a new generation path.
 
 With a local Rust toolchain, CMake, make and a C/C++ compiler available, the same sources can be checked outside Docker:
 
@@ -172,7 +153,7 @@ cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 docker compose config -q
-docker compose --profile monitoring config -q
+docker compose --profile tools config -q
 ```
 
 The `BROKERS` environment variable overrides the Rust client's bootstrap address list. Its default names resolve inside Compose. A host-side producer can use the published IPv4 listeners; it must have exclusive ownership of its shard because its transactional ID fences another instance. The consumer and verifier also require the sink database at `/sink/events.sqlite`. Running the verifier through the consumer service definition gives it the same volume and broker network as the deployed consumers.

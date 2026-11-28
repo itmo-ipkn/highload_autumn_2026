@@ -1,0 +1,204 @@
+#!/usr/bin/env bash
+# Fault experiments on an already running Compose lab. Compose handles startup.
+set -euo pipefail
+cd "$(dirname "$0")"
+case ${1:-} in kill|brokers|keys) ;; *) echo 'Usage: ./experiment kill|brokers|keys' >&2; exit 2;; esac
+
+port=${GRAFANA_PORT:-3300}
+projects=()
+for id in $(docker ps -q --filter label=com.docker.compose.service=grafana); do
+  if docker port "$id" 3000/tcp | grep -q ":$port$"; then
+    directory=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$id")
+    [[ $directory == "$PWD" ]] || continue
+    files=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.config_files"}}' "$id")
+    projects+=("$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$id")")
+  fi
+done
+if (( ${#projects[@]} != 1 )); then
+  echo "Expected one running Grafana on port $port. Start the lab with docker compose up -d --build." >&2
+  exit 1
+fi
+export COMPOSE_PROJECT_NAME=${projects[0]}
+export COMPOSE_FILE="${files//,/:}"
+dc() { docker compose "$@"; }
+echo "Project: $COMPOSE_PROJECT_NAME   Dashboard: http://127.0.0.1:$port/d/hw2-events/kafka-event-processing"
+echo "Experiment: $1"
+# Use the target on the deployed shards. A shell override can describe an entirely different run.
+targets=()
+for shard in producer0 producer1 producer2; do
+  id=$(dc ps -aq "$shard")
+  if [[ -z "$id" ]]; then echo "Missing $shard. Start the complete lab first." >&2; exit 1; fi
+  targets+=("$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$id" | sed -n 's/^EVENTS_PER_PRODUCER=//p')")
+done
+if [[ ! ${targets[0]} =~ ^[0-9]+$ || ${targets[0]} != "${targets[1]}" || ${targets[0]} != "${targets[2]}" ]]; then
+  echo "Producer targets disagree: ${targets[*]}" >&2; exit 1
+fi
+export EVENTS_PER_PRODUCER=${targets[0]}
+export KEY_MODE=user_id EVENT_RATE=3 PROCESSING_DELAY_MS=300
+audit() {
+  local deadline=$((SECONDS + 600)) next_update=$((SECONDS + 25)) output
+  while ! output=$(dc run --rm --no-deps -T consumer verify 2>&1); do
+    if ((SECONDS >= deadline)); then printf '%s\n' "$output" >&2; return 1; fi
+    if ((SECONDS >= next_update)); then
+      printf 'Waiting for the sink, DLT and offsets: %s\n' "${output##*$'\n'}"
+      next_update=$((SECONDS + 25))
+    fi
+    sleep 3
+  done
+}
+load() {
+  EVENTS_PER_PRODUCER=$((EVENTS_PER_PRODUCER + $1))
+  echo "Generating up to $EVENTS_PER_PRODUCER per shard, KEY_MODE=$KEY_MODE"
+  dc up -d --no-deps consumer
+  # Old assignments may remain visible until the old members expire.
+  local deadline=$((SECONDS+120))
+  while ! assigned; do
+    if ((SECONDS>=deadline)); then echo 'Three live partition owners did not stabilize' >&2; return 1; fi
+    sleep 2
+  done
+  dc up -d --no-deps producer0 producer1 producer2
+}
+group() { dc run --rm -T group; }
+topic() { dc run --rm -T topic; }
+assigned() {
+  local status actual owners
+  status=$(group 2>/dev/null) || return 1
+  actual=$(dc ps --status running -q consumer | xargs -r docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' | sort -u)
+  owners=$(awk '$2=="events" && $8~/^\// {sub("^/","",$8); print $8}' <<<"$status" | sort -u)
+  [[ $(wc -l <<<"$owners") -eq 3 && $actual == "$owners" ]]
+}
+# Wait for real progress beyond the pre-experiment position, three assigned
+# owners, and an active producer. A static lag of one can be a transaction marker.
+wait_load() {
+  local baseline=$1 deadline=$((SECONDS+120)) status
+  while ((SECONDS < deadline)); do
+    status=$(group 2>/dev/null) || { sleep 1; continue; }
+    if awk -v base="$baseline" '$2=="events" && $4~/^[0-9]+$/ && $8~/^\// {owners[$8]=1; committed+=$4; lag+=$6}
+      END {exit !(length(owners)==3 && committed>base && lag>3)}' <<<"$status" &&
+      [[ -n $(dc ps --status running -q producer0) ]]; then
+      printf '%s\n' "$status"; return
+    fi
+    sleep 1
+  done
+  echo 'Could not confirm active load and stable assignments. No fault injected.' >&2; return 1
+}
+
+# Broker API health can turn green while replicated logs and the transaction
+# coordinator are still catching up. Check the application AND internal topics.
+wait_for_isr() {
+  local broker=$1 deadline=$((SECONDS+$2)) metadata
+  while ((SECONDS < deadline)); do
+    if metadata=$(dc exec -T "$broker" timeout 8 /opt/kafka/bin/kafka-topics.sh \
+      --bootstrap-server "$broker:9092" --describe --topic 'events|events[.]dlt|__consumer_offsets|__transaction_state' 2>/dev/null) &&
+      awk '$3=="Partition:" {seen[$2]++; if ($6 !~ /^[123]$/ || split($10, members, ",")!=3) bad=1}
+        END {exit !(seen["events"]==3 && seen["events.dlt"]==3 && seen["__consumer_offsets"] && seen["__transaction_state"] && !bad)}' <<<"$metadata"; then
+      return 0
+    fi
+    sleep 2
+  done
+  return 1
+}
+
+victim=
+stopped=()
+restore() {
+  if [[ -n $victim ]]; then docker start "$victim" >/dev/null; fi
+  if (( ${#stopped[@]} )); then dc start "${stopped[@]}"; fi
+}
+trap restore EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+echo 'Waiting for the current workload to finish before measuring.'
+dc up -d --no-deps --no-recreate consumer producer0 producer1 producer2
+audit
+case $1 in
+  kill|brokers)
+    if [[ $1 == brokers ]]; then EVENT_RATE=1; fi
+    baseline=$(group | awk '$2=="events" {end+=$5} END {print end+0}')
+    load 100
+    before=$(wait_load "$baseline")
+    echo "$before"
+    if [[ $1 == kill ]]; then
+      owner=$(awk '$2=="events" && $3==0 {sub("^/","",$8);print $8}' <<<"$before")
+      for id in $(dc ps -q consumer); do
+        if [[ $(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$id") == "$owner" ]]; then victim=$id; break; fi
+      done
+      [[ -n $victim ]] || { echo "Could not identify partition 0 owner $owner" >&2; exit 1; }
+      echo "$(date -u +%FT%TZ) SIGKILL partition 0 owner $owner"
+      docker kill -s KILL "$victim"
+      echo 'Immediately after SIGKILL:'
+      group || true
+      deadline=$((SECONDS+90))
+      until after=$(group 2>/dev/null) && awk -v old="$owner" '$2=="events" && $3==0 && $8~/^\// && $8!="/"old {found=1} END {exit !found}' <<<"$after"; do
+        if ((SECONDS>=deadline)); then echo 'Reassignment timed out' >&2; exit 1; fi
+        sleep 1
+      done
+      echo "Reassigned (committed positions sampled after takeover):"
+      echo "$after"
+      sleep 12  # Keep two members long enough for multiple Grafana scrapes.
+      docker start "$victim"
+      victim=
+    else
+      metadata=$(topic)
+      echo "$metadata"
+      first=$(awk '$3=="Partition:" && $4==0 {print $6}' <<<"$metadata")
+      [[ $first =~ ^[123]$ ]] || { echo 'No leader for partition 0' >&2; exit 1; }
+      second=$((first%3+1))
+      live="broker$((second%3+1))"
+      dc exec -T "$live" /opt/kafka/bin/kafka-topics.sh --bootstrap-server "$live:9092" \
+        --create --if-not-exists --topic ack-probe --replica-assignment "$((second%3+1)):$first:$second" --config min.insync.replicas=2
+      dc exec -T "$live" sh -c 'printf "%s\n" request.timeout.ms=3000 delivery.timeout.ms=6000 max.block.ms=6000 > /tmp/hw2-probe.properties'
+      probe() {
+        dc exec -T "$live" timeout 15 /opt/kafka/bin/kafka-verifiable-producer.sh \
+          --bootstrap-server "$live:9092" --topic ack-probe --acks -1 \
+          --max-messages 1 --producer.config /tmp/hw2-probe.properties
+      }
+      echo "$(date -u +%FT%TZ) stopping partition 0 leader broker$first"
+      stopped=("broker$first")
+      dc stop "broker$first"
+      topic
+      probe
+      sleep 15
+      [[ -n $(dc ps --status running -q producer0) ]] || { echo "Producer finished before second outage" >&2; exit 1; }
+      echo "$(date -u +%FT%TZ) stopping broker$second"
+      stopped+=("broker$second")
+      dc stop "broker$second"
+      probe || echo "Probe failed or timed out during quorum loss"
+      echo "Consumer group during quorum loss:"
+      dc exec -T "$live" timeout 8 /opt/kafka/bin/kafka-consumer-groups.sh \
+        --bootstrap-server "$live:9092" --describe --group events-processor --timeout 3000 || true
+      sleep 15
+      dc logs --since=40s --tail=8 producer0 consumer
+      echo "$(date -u +%FT%TZ) restoring brokers"
+      restore
+      stopped=()
+      dc up -d --wait --no-recreate --no-deps broker1 broker2 broker3
+      if ! wait_for_isr "$live" 30; then
+        echo "All three brokers are running, replication is still incomplete; restarting $live to refresh its connections."
+        dc restart "$live"
+        dc up -d --wait --no-recreate --no-deps broker1 broker2 broker3
+        wait_for_isr "$live" 120 || { echo "Kafka did not recover full replication" >&2; exit 1; }
+      fi
+      # A transactional writer may have exhausted its retries during quorum loss.
+      dc restart producer0 producer1 producer2
+      topic
+    fi
+    audit
+    ./verify
+    ;;
+  keys)
+    EVENT_RATE=20 PROCESSING_DELAY_MS=120
+    previous=$(./verify)
+    for KEY_MODE in user_id none; do
+      load 100
+      audit
+      result=$(./verify)
+      printf '%s\n' "$result"
+      prior_late=${previous##*out_of_order=}
+      current_late=${result##*out_of_order=}
+      echo "KEY_MODE=$KEY_MODE   newly generated=300   new out-of-order writes=$((current_late-prior_late))"
+      previous=$result
+    done
+    ;;
+esac

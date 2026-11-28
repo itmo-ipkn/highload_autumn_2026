@@ -73,3 +73,82 @@ pub fn run() -> Result<()> {
     );
     Ok(())
 }
+
+/// Report the disposition of the finite generated workload. SQLite serializes
+/// inserts and the sink never deletes rows, so rowid records first-write order.
+pub fn report() -> Result<()> {
+    use anyhow::Context;
+    use rdkafka::{Message, error::KafkaError, message::Headers};
+    use std::collections::BTreeSet;
+
+    let db = Database::connect()?;
+    let target = event_target()?;
+    let mut sequences: [BTreeSet<usize>; 12] = Default::default();
+    let mut highest = [0; 12];
+    let mut late = 0;
+    let mut normal = 0;
+    let mut query = db
+        .connection()
+        .prepare("SELECT user_id,seq FROM results ORDER BY rowid")?;
+    let mut rows = query.query([])?;
+    while let Some(row) = rows.next()? {
+        let user: usize = row.get(0)?;
+        let seq: usize = row.get(1)?;
+        ensure!(user < sequences.len(), "unexpected sink user {user}");
+        late += usize::from(seq < highest[user]);
+        highest[user] = highest[user].max(seq);
+        sequences[user].insert(seq);
+        normal += 1;
+    }
+    let mut dead = 0;
+    let mut unsequenced = 0;
+    for partition in 0..3 {
+        let client = reader("report")?;
+        let mut assignment = TopicPartitionList::new();
+        assignment.add_partition_offset("events.dlt", partition, Offset::Beginning)?;
+        client.assign(&assignment)?;
+        loop {
+            match client.poll(WAIT).context("DLT scan timed out")? {
+                Err(KafkaError::PartitionEOF(_)) => break,
+                Err(error) => return Err(error.into()),
+                Ok(message) => {
+                    if !message.headers().is_some_and(|headers| {
+                        headers
+                            .iter()
+                            .any(|h| h.key == "consumer_group" && h.value == Some(GROUP.as_bytes()))
+                    }) {
+                        continue;
+                    }
+                    dead += 1;
+                    let value: serde_json::Value = message
+                        .payload()
+                        .and_then(|bytes| serde_json::from_slice(bytes).ok())
+                        .unwrap_or_default();
+                    if let (Some(user), Some(seq)) =
+                        (value["user_id"].as_u64(), value["seq"].as_u64())
+                    {
+                        ensure!(user < 12, "unexpected DLT user {user}");
+                        sequences[user as usize].insert(usize::try_from(seq)?);
+                    } else {
+                        unsequenced += 1;
+                    }
+                }
+            }
+        }
+    }
+    let mut complete = true;
+    for (user, seen) in sequences.iter().enumerate() {
+        let end = target / 4 + usize::from(user / 3 < target % 4);
+        let missing: Vec<_> = (1..=end).filter(|n| !seen.contains(n)).collect();
+        let unexpected: Vec<_> = seen.iter().filter(|&&n| n == 0 || n > end).collect();
+        println!("user={user:2} expected={end} missing={missing:?} unexpected={unexpected:?}");
+        complete &= missing.is_empty() && unexpected.is_empty();
+    }
+    println!("sink={normal} dlt={dead} unsequenced_dlt={unsequenced}");
+    println!(
+        "discarded_duplicates={} out_of_order={late}",
+        db.duplicate_count()?
+    );
+    ensure!(complete, "sequence coverage failed");
+    Ok(())
+}

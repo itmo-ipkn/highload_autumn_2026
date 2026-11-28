@@ -8,6 +8,7 @@ fn main() -> Result<()> {
         Some("produce") => producer::run(args.next().context("missing shard")?.parse()?),
         Some("consume") => processor::run(),
         Some("verify") => verification::run(),
+        Some("report") => verification::report(),
         _ => bail!("expected produce SHARD, consume or verify"),
     }
 }
