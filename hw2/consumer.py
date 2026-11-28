@@ -60,12 +60,47 @@ def record(db, event, pod, topic, partition, offset):
     return bool(inserted.rowcount)
 
 
-def process(db, pod, message, delay):
+def process(db, event, pod, message, delay):
     time.sleep(delay)
-    event = json.loads(message.value())
+    if event["payload"].get("poison"):
+        raise PoisonEvent("payload.poison=true")
     if not record(db, event, pod, message.topic(), message.partition(), message.offset()):
         log.info("duplicate event_id=%s partition=%d offset=%d",
                  event["event_id"], message.partition(), message.offset())
+
+
+def send_to_dlt(producer, message, reason):
+    delivery = []
+
+    def delivered(error, _message):
+        delivery.append(error)
+
+    producer.produce(
+        DLT, message.value(), key=message.key(),
+        headers={
+            "error": reason,
+            "original_topic": message.topic(),
+            "original_partition": str(message.partition()),
+            "original_offset": str(message.offset()),
+        },
+        on_delivery=delivered,
+    )
+    if producer.flush(121) or not delivery or delivery[0] is not None:
+        raise RuntimeError(f"DLT delivery failed: {delivery}")
+    log.info("DLT acknowledged partition=%d offset=%d", message.partition(), message.offset())
+
+
+def process_with_retry(db, dlt, pod, message, delay):
+    event = json.loads(message.value())
+    for attempt in range(1, 4):
+        try:
+            process(db, event, pod, message, delay)
+            return
+        except PoisonEvent as error:
+            log.warning("poison partition=%d offset=%d attempt=%d/3",
+                        message.partition(), message.offset(), attempt)
+            if attempt == 3:
+                send_to_dlt(dlt, message, str(error))
 
 
 class Offsets:
@@ -121,6 +156,7 @@ def main():
     interval = float(os.getenv("COMMIT_INTERVAL", "3"))
     if delay < 0 or interval <= 0:
         raise ValueError("processing delay must be nonnegative and commit interval positive")
+    dlt = Producer(producer_config(f"dlt-{pod}"))
     consumer = Consumer({
         "bootstrap.servers": BOOTSTRAP,
         "client.id": f"consumer-{pod}",
@@ -148,7 +184,7 @@ def main():
                 if partition in offsets.first_reads:
                     offsets.first_reads.remove(partition)
                     log.info("first read partition=%d offset=%d", partition, message.offset())
-                process(db, pod, message, delay)
+                process_with_retry(db, dlt, pod, message, delay)
                 offsets.pending[partition] = message.offset() + 1
             if time.monotonic() >= next_commit:
                 offsets.commit(consumer)
