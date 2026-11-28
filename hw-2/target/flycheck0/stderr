@@ -1,0 +1,47 @@
+   Compiling rdkafka-sys v4.10.0+2.12.1
+error: failed to run custom build command for `rdkafka-sys v4.10.0+2.12.1`
+note: To improve backtraces for build dependencies, set the CARGO_PROFILE_DEV_BUILD_OVERRIDE_DEBUG=true environment variable to enable debug information generation.
+
+Caused by:
+  process didn't exit successfully: `/home/ropero/code/highload_autumn_2026/hw-2/target/debug/build/rdkafka-sys-f80d328fb9a73296/build-script-build` (exit status: 101)
+  --- stdout
+  Configuring and compiling librdkafka
+  CMAKE_TOOLCHAIN_FILE_x86_64-unknown-linux-gnu = None
+  CMAKE_TOOLCHAIN_FILE_x86_64_unknown_linux_gnu = None
+  HOST_CMAKE_TOOLCHAIN_FILE = None
+  CMAKE_TOOLCHAIN_FILE = None
+  CMAKE_GENERATOR_x86_64-unknown-linux-gnu = None
+  CMAKE_GENERATOR_x86_64_unknown_linux_gnu = None
+  HOST_CMAKE_GENERATOR = None
+  CMAKE_GENERATOR = None
+  CMAKE_PREFIX_PATH_x86_64-unknown-linux-gnu = None
+  CMAKE_PREFIX_PATH_x86_64_unknown_linux_gnu = None
+  HOST_CMAKE_PREFIX_PATH = None
+  CMAKE_PREFIX_PATH = None
+  CMAKE_x86_64-unknown-linux-gnu = None
+  CMAKE_x86_64_unknown_linux_gnu = None
+  HOST_CMAKE = None
+  CMAKE = None
+
+  --- stderr
+  Building and linking librdkafka statically
+  running: cd "/home/ropero/code/highload_autumn_2026/hw-2/target/debug/build/rdkafka-sys-c3fce4d15fe82cba/out/build" && CMAKE_PREFIX_PATH="" LC_ALL="C" "cmake" "/home/ropero/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.10.0+2.12.1/librdkafka" "-B" "/home/ropero/code/highload_autumn_2026/hw-2/target/debug/build/rdkafka-sys-c3fce4d15fe82cba/out/build" "-DRDKAFKA_BUILD_STATIC=1" "-DRDKAFKA_BUILD_TESTS=0" "-DRDKAFKA_BUILD_EXAMPLES=0" "-DCMAKE_INSTALL_LIBDIR=lib" "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" "-DWITH_ZLIB=0" "-DWITH_CURL=0" "-DWITH_SSL=0" "-DWITH_SASL=0" "-DWITH_ZSTD=0" "-DENABLE_LZ4_EXT=0" "-DCMAKE_INSTALL_PREFIX=/home/ropero/code/highload_autumn_2026/hw-2/target/debug/build/rdkafka-sys-c3fce4d15fe82cba/out" "-DCMAKE_C_FLAGS= -ffunction-sections -fdata-sections -fPIC -m64 --target=x86_64-unknown-linux-gnu -w" "-DCMAKE_C_COMPILER=/etc/profiles/per-user/ropero/bin/cc" "-DCMAKE_CXX_FLAGS= -ffunction-sections -fdata-sections -fPIC -m64 --target=x86_64-unknown-linux-gnu -w" "-DCMAKE_CXX_COMPILER=/etc/profiles/per-user/ropero/bin/c++" "-DCMAKE_ASM_FLAGS= -ffunction-sections -fdata-sections -fPIC -m64 --target=x86_64-unknown-linux-gnu -w" "-DCMAKE_ASM_COMPILER=/etc/profiles/per-user/ropero/bin/cc" "-DCMAKE_BUILD_TYPE=Debug"
+
+  thread 'main' (233702) panicked at /home/ropero/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cmake-0.1.58/src/lib.rs:1132:5:
+
+  failed to execute command: No such file or directory (os error 2)
+  is `cmake` not installed?
+
+  build script failed, must exit now
+  stack backtrace:
+     0: __rustc::rust_begin_unwind
+               at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/panicking.rs:679:5
+     1: core::panicking::panic_fmt
+               at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/panicking.rs:80:14
+     2: cmake::fail
+     3: cmake::run
+     4: <cmake::Config>::build
+     5: build_script_build::build_librdkafka
+     6: build_script_build::main
+     7: <fn() as core::ops::function::FnOnce<()>>::call_once
+  note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
