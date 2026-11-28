@@ -1,0 +1,180 @@
+name: highload-hw2
+
+x-kafka-env: &kafka-env
+  CLUSTER_ID: q1Sh-9_ISia_zwGINzRvyQ
+  KAFKA_PROCESS_ROLES: broker,controller
+  KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka1:9093,2@kafka2:9093,3@kafka3:9093
+  KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:29092,CONTROLLER://:9093
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+  KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+  KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+  KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+  KAFKA_MIN_INSYNC_REPLICAS: 2
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+  KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: 3
+  KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+  KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+  KAFKA_UNCLEAN_LEADER_ELECTION_ENABLE: "false"
+  KAFKA_REPLICA_LAG_TIME_MAX_MS: 10000
+  KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 1000
+  KAFKA_LOG_DIRS: /var/lib/kafka/data
+  KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+
+x-kafka: &kafka
+  image: apache/kafka:4.1.2
+  stop_grace_period: 30s
+  healthcheck:
+    test: [CMD-SHELL, "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+    interval: 10s
+    timeout: 10s
+    retries: 24
+    start_period: 30s
+
+x-app-env: &app-env
+  KAFKA_BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+  DB_URL: jdbc:postgresql://postgres:5432/events
+  DB_USERNAME: events
+  DB_PASSWORD: events
+  JAVA_TOOL_OPTIONS: -Xms64m -Xmx192m
+
+x-app: &app
+  image: highload-hw2/app:local
+  build: .
+  stop_grace_period: 150s
+  depends_on:
+    topics-init:
+      condition: service_completed_successfully
+    postgres:
+      condition: service_healthy
+
+x-producer-env: &producer-env
+  <<: *app-env
+  APP_ROLE: producer
+  KEY_MODE: ${KEY_MODE:-user_id}
+  EVENTS_PER_PRODUCER: ${EVENTS_PER_PRODUCER:-1000}
+  USERS_PER_PRODUCER: ${USERS_PER_PRODUCER:-10}
+  RATE_PER_SECOND: ${RATE_PER_SECOND:-20}
+
+x-consumer-env: &consumer-env
+  <<: *app-env
+  APP_ROLE: consumer
+  PROCESSING_DELAY_MS: ${PROCESSING_DELAY_MS:-30}
+  AFTER_WRITE_DELAY_MS: ${AFTER_WRITE_DELAY_MS:-0}
+
+services:
+  kafka1:
+    <<: *kafka
+    hostname: kafka1
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 1
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka1:9092,EXTERNAL://localhost:19092
+    ports: ["127.0.0.1:19092:29092"]
+    volumes: [kafka1-data:/var/lib/kafka/data]
+
+  kafka2:
+    <<: *kafka
+    hostname: kafka2
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 2
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka2:9092,EXTERNAL://localhost:29092
+    ports: ["127.0.0.1:29092:29092"]
+    volumes: [kafka2-data:/var/lib/kafka/data]
+
+  kafka3:
+    <<: *kafka
+    hostname: kafka3
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 3
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka3:9092,EXTERNAL://localhost:39092
+    ports: ["127.0.0.1:39092:29092"]
+    volumes: [kafka3-data:/var/lib/kafka/data]
+
+  topics-init:
+    image: apache/kafka:4.1.2
+    depends_on:
+      kafka1: {condition: service_healthy}
+      kafka2: {condition: service_healthy}
+      kafka3: {condition: service_healthy}
+    entrypoint: ["/bin/bash", "-euc"]
+    command:
+      - |
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka1:9092,kafka2:9092,kafka3:9092 --create --if-not-exists --topic events --partitions 3 --replication-factor 3 --config min.insync.replicas=2 --config retention.ms=-1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka1:9092,kafka2:9092,kafka3:9092 --create --if-not-exists --topic events.dlt --partitions 3 --replication-factor 3 --config min.insync.replicas=2 --config retention.ms=-1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka1:9092 --describe
+
+  postgres:
+    image: postgres:17.7-alpine
+    environment:
+      POSTGRES_DB: events
+      POSTGRES_USER: events
+      POSTGRES_PASSWORD: events
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U events -d events"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  producer1:
+    <<: *app
+    environment:
+      <<: *producer-env
+      INSTANCE_ID: 1
+  producer2:
+    <<: *app
+    environment:
+      <<: *producer-env
+      INSTANCE_ID: 2
+  producer3:
+    <<: *app
+    environment:
+      <<: *producer-env
+      INSTANCE_ID: 3
+
+  consumer1:
+    <<: *app
+    environment:
+      <<: *consumer-env
+      INSTANCE_ID: 1
+  consumer2:
+    <<: *app
+    environment:
+      <<: *consumer-env
+      INSTANCE_ID: 2
+  consumer3:
+    <<: *app
+    environment:
+      <<: *consumer-env
+      INSTANCE_ID: 3
+
+  verify:
+    <<: *app
+    profiles: [tools]
+    environment:
+      <<: *app-env
+      APP_ROLE: verify
+      GITHUB_LOGIN: ${GITHUB_LOGIN:-}
+      VERIFY_TIMEOUT_SECONDS: ${VERIFY_TIMEOUT_SECONDS:-180}
+      EXPECT_ORDER: ${EXPECT_ORDER:-true}
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    profiles: [ui]
+    ports: ["127.0.0.1:8085:8080"]
+    environment:
+      KAFKA_CLUSTERS_0_NAME: homework-2
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      JAVA_OPTS: -Xms64m -Xmx256m
+    depends_on:
+      topics-init: {condition: service_completed_successfully}
+
+volumes:
+  kafka1-data:
+  kafka2-data:
+  kafka3-data:
+  postgres-data:
