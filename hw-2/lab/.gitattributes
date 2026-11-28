@@ -1,0 +1,3 @@
+# The topic bootstrap script is mounted into a Linux container, so it must
+# keep LF line endings even when the repository is cloned on Windows.
+*.sh text eol=lf
