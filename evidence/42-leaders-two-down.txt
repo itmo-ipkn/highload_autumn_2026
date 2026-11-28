@@ -1,0 +1,1 @@
+Error while executing topic command : java.util.concurrent.ExecutionException: org.apache.kafka.common.errors.TimeoutException: Call(callName=listPartitionReassignments, deadlineMs=1795893723918, tries=1, nextAllowedTryMs=1795893724085) timed out at 1795893723983 after 1 attempt(s)

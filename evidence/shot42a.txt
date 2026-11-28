@@ -1,0 +1,15 @@
+$ docker compose stop kafka-1
+$ kafka-topics.sh --describe --topic events | grep Partition:
+	Topic: events	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 3,2	Elr: 	LastKnownElr: 
+	Topic: events	Partition: 1	Leader: 2	Replicas: 1,2,3	Isr: 2,3	Elr: 	LastKnownElr: 
+	Topic: events	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 2,3	Elr: 	LastKnownElr: 
+$ docker compose stop kafka-2
+$ kafka-topics.sh --describe --topic events
+Error while executing topic command : java.util.concurrent.ExecutionException: org.apache.kafka.common.errors.TimeoutException: Call(callName=listPartitionReassignments, deadlineMs=1795893723918, tries=1, nextAllowedTryMs=1795893724085) timed out at 1795893723983 after 1 attempt(s)
+$ docker compose logs producer-1 | grep NOT_ENOUGH_REPLICAS | tail -3
+$ docker compose logs producer-2 | grep -A1 'send failed' | head -6
+producer-2  | [kafka-producer-network-thread | producer-2] ERROR ProducerApp - send failed event_id=c7d091cd-ef57-4807-af1d-b0caacbc7b3f user=u-2-2 seq=544
+producer-2  | org.apache.kafka.common.errors.TimeoutException: Expiring 67 record(s) for events-0:60000 ms has passed since batch creation
+producer-2  | [kafka-producer-network-thread | producer-2] ERROR ProducerApp - send failed event_id=d41b7b43-21e5-459f-8bb5-736d3d6549f9 user=u-2-6 seq=544
+producer-2  | org.apache.kafka.common.errors.TimeoutException: Expiring 67 record(s) for events-0:60000 ms has passed since batch creation
+producer-2  | [kafka-producer-network-thread | producer-2] ERROR ProducerApp - send failed event_id=967e8748-7707-4ae6-a4e9-e615d740bf0e user=u-2-7 seq=544

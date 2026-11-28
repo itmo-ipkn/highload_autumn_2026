@@ -1,0 +1,59 @@
+GitHub login: stanislav | verified at 2026-11-28 19:23:21 UTC
+ Container kafka-1 Running 
+ Container kafka-2 Running 
+ Container fib-hw2-postgres Running 
+ Container kafka-3 Running 
+ Container kafka-1 Waiting 
+ Container kafka-2 Waiting 
+ Container kafka-3 Waiting 
+ Container kafka-3 Healthy 
+ Container kafka-2 Healthy 
+ Container kafka-1 Healthy 
+ Container topic-init Starting 
+ Container topic-init Started 
+ Container topic-init Waiting 
+ Container fib-hw2-postgres Waiting 
+ Container fib-hw2-postgres Healthy 
+ Container topic-init Exited 
+ Container fib-hw2-verify-run-7329166c4599 Creating 
+ Container fib-hw2-verify-run-7329166c4599 Created 
+GitHub login: stanislav | verified at 2026-11-28 19:23:30 Z
+
+=== seq coverage (sink + DLT must cover every seq from events) ===
+user=u-1-0          expected=603 sink=591 dlt=12 missing=[]           OK
+user=u-1-1          expected=603 sink=591 dlt=12 missing=[]           OK
+user=u-1-2          expected=592 sink=580 dlt=12 missing=[]           OK
+user=u-1-3          expected=602 sink=590 dlt=12 missing=[]           OK
+user=u-1-4          expected=602 sink=590 dlt=12 missing=[]           OK
+user=u-1-5          expected=602 sink=590 dlt=12 missing=[]           OK
+user=u-1-6          expected=602 sink=590 dlt=12 missing=[]           OK
+user=u-1-7          expected=602 sink=590 dlt=12 missing=[]           OK
+user=u-1-8          expected=593 sink=581 dlt=12 missing=[]           OK
+user=u-1-9          expected=603 sink=591 dlt=12 missing=[]           OK
+user=u-2-0          expected=607 sink=595 dlt=12 missing=[]           OK
+user=u-2-1          expected=599 sink=587 dlt=12 missing=[]           OK
+user=u-2-2          expected=599 sink=587 dlt=12 missing=[]           OK
+user=u-2-3          expected=608 sink=596 dlt=12 missing=[]           OK
+user=u-2-4          expected=608 sink=596 dlt=12 missing=[]           OK
+user=u-2-5          expected=599 sink=587 dlt=12 missing=[]           OK
+user=u-2-6          expected=599 sink=587 dlt=12 missing=[]           OK
+user=u-2-7          expected=599 sink=587 dlt=12 missing=[]           OK
+user=u-2-8          expected=599 sink=587 dlt=12 missing=[]           OK
+user=u-2-9          expected=600 sink=588 dlt=12 missing=[]           OK
+user=u-3-0          expected=599 sink=587 dlt=12 missing=[]           OK
+user=u-3-1          expected=585 sink=574 dlt=11 missing=[]           OK
+user=u-3-2          expected=585 sink=574 dlt=11 missing=[]           OK
+user=u-3-3          expected=599 sink=587 dlt=12 missing=[]           OK
+user=u-3-4          expected=599 sink=587 dlt=12 missing=[]           OK
+user=u-3-5          expected=599 sink=587 dlt=12 missing=[]           OK
+user=u-3-6          expected=599 sink=587 dlt=12 missing=[]           OK
+user=u-3-7          expected=593 sink=581 dlt=12 missing=[]           OK
+user=u-3-8          expected=586 sink=575 dlt=11 missing=[]           OK
+user=u-3-9          expected=593 sink=581 dlt=12 missing=[]           OK
+
+users=30 source_events=17958 sink_events=17601 dlt_events=357 users_with_gaps=0
+duplicate_drops=1
+dlt_reasons={poison=357}
+
+=== sink write order (pairs where smaller seq was written later) ===
+total_out_of_order_pairs=0

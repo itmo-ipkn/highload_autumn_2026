@@ -1,0 +1,1 @@
+producer-1  | [main] INFO ProducerApp - started instance=producer-1 keyMode=none rate=20/s users=10 topic=events

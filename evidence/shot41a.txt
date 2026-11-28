@@ -1,0 +1,16 @@
+$ docker kill -s KILL consumer-1
+$ docker compose logs consumer-2 | grep -E 'pre-rebalance|revoked|assigned'
+consumer-2  | pre-rebalance commit {events-1=OffsetAndMetadata{offset=3686, ...}}
+consumer-2  | partitions revoked: [events-1]
+consumer-2  | Successfully synced group in generation Generation{generationId=3, ...}
+consumer-2  | partitions assigned: [events-0, events-1]
+consumer-2  | Setting offset for partition events-0 to the committed offset
+              FetchPosition{offset=4667, currentLeader=kafka-3:29092 (id: 3), epoch=0}
+$ docker compose logs consumer-3 | grep -E 'pre-rebalance|revoked|assigned'
+consumer-3  | pre-rebalance commit {events-2=OffsetAndMetadata{offset=2207, ...}}
+consumer-3  | partitions revoked: [events-2]
+consumer-3  | partitions assigned: [events-2]
+$ docker compose ps -a | grep consumer
+consumer-1  Exited (137)
+consumer-2  Up
+consumer-3  Up

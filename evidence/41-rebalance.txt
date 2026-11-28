@@ -1,0 +1,11 @@
+consumer-2  | [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=consumer-2, groupId=events-processor] Successfully synced group in generation Generation{generationId=2, memberId='consumer-2-2387866a-f78f-4021-804c-4b3c2a1720be', protocol='range'}
+consumer-2  | [main] INFO ConsumerApp - partitions assigned: [events-1]
+consumer-2  | [main] INFO ConsumerApp - pre-rebalance commit {events-1=OffsetAndMetadata{offset=3686, leaderEpoch=null, metadata=''}}
+consumer-2  | [main] INFO ConsumerApp - partitions revoked: [events-1]
+consumer-2  | [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerCoordinator - [Consumer clientId=consumer-2, groupId=events-processor] Successfully synced group in generation Generation{generationId=3, memberId='consumer-2-2387866a-f78f-4021-804c-4b3c2a1720be', protocol='range'}
+consumer-2  | [main] INFO ConsumerApp - partitions assigned: [events-0, events-1]
+consumer-2  | [main] INFO org.apache.kafka.clients.consumer.internals.ConsumerUtils - Setting offset for partition events-0 to the committed offset FetchPosition{offset=4667, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka-3:29092 (id: 3 rack: null)], epoch=0}}
+consumer-3  | [main] INFO ConsumerApp - partitions assigned: [events-2]
+consumer-3  | [main] INFO ConsumerApp - pre-rebalance commit {events-2=OffsetAndMetadata{offset=2207, leaderEpoch=null, metadata=''}}
+consumer-3  | [main] INFO ConsumerApp - partitions revoked: [events-2]
+consumer-3  | [main] INFO ConsumerApp - partitions assigned: [events-2]

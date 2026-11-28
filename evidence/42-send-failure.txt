@@ -1,0 +1,5 @@
+producer-2  | [kafka-producer-network-thread | producer-2] ERROR ProducerApp - send failed event_id=c7d091cd-ef57-4807-af1d-b0caacbc7b3f user=u-2-2 seq=544
+producer-2  | org.apache.kafka.common.errors.TimeoutException: Expiring 67 record(s) for events-0:60000 ms has passed since batch creation
+producer-2  | [kafka-producer-network-thread | producer-2] ERROR ProducerApp - send failed event_id=d41b7b43-21e5-459f-8bb5-736d3d6549f9 user=u-2-6 seq=544
+producer-2  | org.apache.kafka.common.errors.TimeoutException: Expiring 67 record(s) for events-0:60000 ms has passed since batch creation
+producer-2  | [kafka-producer-network-thread | producer-2] ERROR ProducerApp - send failed event_id=967e8748-7707-4ae6-a4e9-e615d740bf0e user=u-2-7 seq=544

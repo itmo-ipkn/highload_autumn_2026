@@ -1,0 +1,7 @@
+$ GITHUB_LOGIN=stanislav ./verify.sh
+GitHub login: stanislav | verified at 2026-11-28 19:19:18 UTC
+users=30 source_events=12600 sink_events=12360 dlt_events=240 users_with_gaps=0
+duplicate_drops=0
+dlt_reasons={poison=240}
+total_out_of_order_pairs=0
+users_with_gaps in per-user table: 0
