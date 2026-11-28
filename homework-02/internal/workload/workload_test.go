@@ -145,7 +145,7 @@ func TestPoisonRateAndDeterminism(t *testing.T) {
 			n++
 		}
 	}
-	// 100k Bernoulli(0.02) trials: sd ~ 0.00044, allow ~4.5 sd.
+
 	if rate := float64(n) / float64(len(a)); math.Abs(rate-0.02) > 0.002 {
 		t.Fatalf("poison rate %.4f", rate)
 	}

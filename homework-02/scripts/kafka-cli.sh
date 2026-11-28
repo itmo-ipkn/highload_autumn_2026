@@ -1,13 +1,4 @@
 #!/usr/bin/env bash
-# Run a Kafka CLI tool inside a running broker container of this project.
-#
-#   scripts/kafka-cli.sh kafka-topics.sh --describe --topic events
-#   scripts/kafka-cli.sh kafka-metadata-quorum.sh describe --status
-#   NODE=kafka-3 scripts/kafka-cli.sh kafka-consumer-groups.sh --describe --group events-processor
-#
-# --bootstrap-server is added automatically (all three internal listeners)
-# unless it is already present. Without NODE the first running node is used,
-# so the script keeps working while some brokers are stopped.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

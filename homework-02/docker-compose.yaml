@@ -4,10 +4,6 @@ x-logging: &logging
   driver: json-file
   options: {max-size: "10m", max-file: "3"}
 
-# Common settings of the three combined broker+controller KRaft nodes.
-# The apache/kafka image turns every KAFKA_* variable into a server.properties
-# entry (KAFKA_FOO_BAR -> foo.bar); once any KAFKA_* is set, the image's
-# default single-node config is not used.
 x-kafka-common: &kafka-common
   image: apache/kafka:4.3.2@sha256:852a0d49fc4e656b022e7f23785411802c9a088c78a7c5e39f33969de9c227a7
   restart: "no"
@@ -15,8 +11,6 @@ x-kafka-common: &kafka-common
   stop_grace_period: 60s
   logging: *logging
   healthcheck:
-    # Broker answers ApiVersions on its internal listener. The CLI JVM gets a
-    # small heap of its own so it does not inherit KAFKA_HEAP_OPTS.
     test: ["CMD-SHELL", "KAFKA_HEAP_OPTS=-Xmx128m /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
     interval: 10s
     timeout: 20s
@@ -32,17 +26,11 @@ x-kafka-env: &kafka-env
   KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
   KAFKA_LOG_DIRS: /var/lib/kafka/data
   KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
-  # Internal topics (__consumer_offsets, __transaction_state) are replicated
-  # to all three nodes as well.
   KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
   KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
   KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
   KAFKA_HEAP_OPTS: ${KAFKA_HEAP_OPTS:--Xms512m -Xmx512m}
 
-# Shared settings of the producer pods. Each producer owns the users
-# <RUN_ID>-p<PRODUCER_ID>-u*. restart: "no" on purpose: a restarted producer
-# would start again at seq=1 with new event ids, so a crashed producer must
-# be investigated and the run repeated with a new RUN_ID.
 x-producer: &producer
   image: highload-hw2-app:local
   build: .
@@ -50,8 +38,6 @@ x-producer: &producer
   restart: "no"
   logging: *logging
   mem_limit: 128m
-  # Must exceed FLUSH_TIMEOUT_MS so the flush and the summary finish before
-  # Docker escalates SIGTERM to SIGKILL.
   stop_grace_period: 30s
   depends_on:
     kafka-init: {condition: service_completed_successfully}
@@ -101,9 +87,6 @@ services:
     ports: ["127.0.0.1:19094:19094"]
     volumes: [kafka-3-data:/var/lib/kafka/data]
 
-  # One-shot topic initialisation. Safe to run repeatedly: creates missing
-  # topics, re-applies topic configs and fails if an existing topic has a
-  # different partition count or replication factor.
   kafka-init:
     image: apache/kafka:4.3.2@sha256:852a0d49fc4e656b022e7f23785411802c9a088c78a7c5e39f33969de9c227a7
     restart: "no"

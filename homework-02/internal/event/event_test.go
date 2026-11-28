@@ -80,7 +80,7 @@ func TestKeyMode(t *testing.T) {
 	if got := KeyUserID.Key(e); string(got) != e.UserID {
 		t.Errorf("user_id key = %q", got)
 	}
-	// none must be a nil key, not an empty one.
+
 	if got := KeyNone.Key(e); got != nil {
 		t.Errorf("none key = %#v, want nil", got)
 	}

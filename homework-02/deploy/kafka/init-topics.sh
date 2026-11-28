@@ -1,14 +1,4 @@
 #!/usr/bin/env bash
-# Idempotent topic setup for the hw2 cluster. Run by the kafka-init service.
-#
-#   events      3 partitions, RF=3, min.insync.replicas=2  (TASK2)
-#   events.dlt  3 partitions, RF=3, min.insync.replicas=2  (RF from TASK2;
-#               min ISR=2 is our choice: a DLT ack lets the consumer commit
-#               the source offset, so the DLT copy must be as durable as the
-#               source record)
-#
-# Existing topics are never deleted or recreated. If their partition count or
-# replication factor differs from the expected one the script fails loudly.
 set -euo pipefail
 
 : "${BOOTSTRAP:?BOOTSTRAP is required}"
@@ -23,7 +13,6 @@ ensure_topic() {
     --partitions "${partitions}" --replication-factor "${rf}" \
     --config "${configs}"
 
-  # --if-not-exists ignores --config for an existing topic, so re-apply it.
   "${BIN}/kafka-configs.sh" --bootstrap-server "${BOOTSTRAP}" \
     --alter --entity-type topics --entity-name "${topic}" \
     --add-config "${configs}"

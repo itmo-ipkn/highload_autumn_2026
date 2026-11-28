@@ -1,4 +1,3 @@
-// Command consumer is a placeholder; it is implemented in a later step.
 package main
 
 import (

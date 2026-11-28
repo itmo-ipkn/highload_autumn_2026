@@ -1,15 +1,3 @@
-// Command kdiag prints a diagnostic snapshot of the hw2 Kafka cluster:
-// brokers with the addresses they advertise, partition leaders, replicas,
-// ISR, topic configs and high watermarks.
-//
-// It works from the host (default seeds localhost:19092..19094) and from
-// inside the compose network (KAFKA_BROKERS=kafka-1:9092,...). Since the
-// client bootstraps from a seed and then connects to the advertised address
-// of every partition leader, a successful run proves that advertised.listeners
-// are reachable from where kdiag runs.
-//
-// With -probe-autocreate it additionally asks the brokers to auto-create a
-// throw-away topic and checks that they refuse.
 package main
 
 import (
@@ -126,10 +114,6 @@ func run(ctx context.Context, seeds, topics []string, probe bool) error {
 	return nil
 }
 
-// probeAutoCreate sends a metadata request with allow_auto_topic_creation=true
-// (via a produce to a non-existent topic) and then checks that the topic still
-// does not exist. Without AllowAutoTopicCreation the client would never ask the
-// broker to create it, and the probe would prove nothing.
 func probeAutoCreate(ctx context.Context, seeds []string, adm *kadm.Client) error {
 	topic := fmt.Sprintf("hw2-autocreate-probe-%d", time.Now().Unix())
 	fmt.Printf("\nauto-create probe: producing to %q with AllowAutoTopicCreation\n", topic)

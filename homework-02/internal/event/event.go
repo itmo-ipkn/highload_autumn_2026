@@ -1,5 +1,3 @@
-// Package event defines the message produced to the events topic and the
-// rules for choosing its Kafka key.
 package event
 
 import (
@@ -10,7 +8,6 @@ import (
 	"time"
 )
 
-// Type is the business type of an event.
 type Type string
 
 const (
@@ -19,14 +16,8 @@ const (
 	Purchase  Type = "purchase"
 )
 
-// Types lists every valid Type.
 var Types = []Type{PageView, AddToCart, Purchase}
 
-// Event is the JSON value of a record in the events topic.
-//
-// EventID and Seq are assigned once, at generation time. Retries of the same
-// logical event must reuse the same Event value (and therefore the same
-// encoded bytes).
 type Event struct {
 	EventID    string          `json:"event_id"`
 	RunID      string          `json:"run_id"`
@@ -37,8 +28,6 @@ type Event struct {
 	Payload    json.RawMessage `json:"payload"`
 }
 
-// Payload is the payload our producers generate. The model allows any JSON
-// object; consumers only rely on the "poison" field.
 type Payload struct {
 	ProducerID int    `json:"producer_id"`
 	Poison     bool   `json:"poison"`
@@ -46,14 +35,10 @@ type Payload struct {
 	Amount     int    `json:"amount,omitempty"`
 }
 
-// Encode returns the JSON encoding of e.
 func Encode(e Event) ([]byte, error) {
 	return json.Marshal(e)
 }
 
-// Decode parses and validates a record value. A record that cannot be
-// decoded will never become valid on retry, so callers treat the error as a
-// permanent processing failure.
 func Decode(b []byte) (Event, error) {
 	var e Event
 	dec := json.NewDecoder(bytes.NewReader(b))
@@ -66,7 +51,6 @@ func Decode(b []byte) (Event, error) {
 	return e, nil
 }
 
-// Validate checks the required fields.
 func (e Event) Validate() error {
 	var errs []error
 	if e.EventID == "" {
@@ -98,7 +82,6 @@ func (e Event) Validate() error {
 	return nil
 }
 
-// IsPoison reports whether the producer marked the event as poison.
 func (e Event) IsPoison() (bool, error) {
 	var p struct {
 		Poison bool `json:"poison"`
@@ -109,19 +92,13 @@ func (e Event) IsPoison() (bool, error) {
 	return p.Poison, nil
 }
 
-// KeyMode selects the Kafka record key.
 type KeyMode string
 
 const (
-	// KeyUserID keys every record by user_id, so all events of a user land
-	// in the same partition.
 	KeyUserID KeyMode = "user_id"
-	// KeyNone sends records without a key (nil, not an empty slice); the
-	// client's partitioner picks the partition.
-	KeyNone KeyMode = "none"
+	KeyNone   KeyMode = "none"
 )
 
-// ParseKeyMode parses KEY_MODE.
 func ParseKeyMode(s string) (KeyMode, error) {
 	switch m := KeyMode(s); m {
 	case KeyUserID, KeyNone:
@@ -131,10 +108,6 @@ func ParseKeyMode(s string) (KeyMode, error) {
 	}
 }
 
-// Key returns the record key for e. In KeyNone mode it returns nil, so
-// Kafka stores a null key. A null key and an empty key are different things:
-// the partitioner's behaviour for each is checked against the client source
-// when the producer is wired up.
 func (m KeyMode) Key(e Event) []byte {
 	if m == KeyUserID {
 		return []byte(e.UserID)

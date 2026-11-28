@@ -1,16 +1,3 @@
-// Command producer generates the bounded workload of one producer pod and
-// sends it to the events topic.
-//
-// Delivery outcome of every generated event is tracked:
-//
-//	acked      the broker acknowledged the record (acks=all)
-//	failed     the client gave up with an error; the event is logged in full
-//	uncertain  still buffered or in flight when the process gave up flushing;
-//	           it may or may not be in Kafka
-//
-// On SIGTERM/SIGINT generation stops, buffered records are flushed with a
-// separate timeout, and a summary is logged. The exit code is 0 only if
-// every generated event was acked.
 package main
 
 import (
@@ -38,7 +25,7 @@ type config struct {
 	brokers       []string
 	topic         string
 	keyMode       event.KeyMode
-	rate          float64 // events per second, this producer only
+	rate          float64
 	poisonRate    float64
 	maxBuffered   int
 	flushTimeout  time.Duration
@@ -75,18 +62,16 @@ func check(ok bool, format string, args ...any) error {
 	return fmt.Errorf(format, args...)
 }
 
-// stats is updated from produce promises (called serially by the client)
-// and read by the main goroutine.
 type stats struct {
 	generated atomic.Int64
 	acked     atomic.Int64
-	pending   sync.WaitGroup // one per produced record, Done in its promise
+	pending   sync.WaitGroup
 	failed    atomic.Int64
 	uncertain atomic.Int64
 
 	mu          sync.Mutex
-	perPart     map[int32]int64 // acked records per partition
-	ackedNoKey  int64           // acked records whose key was nil
+	perPart     map[int32]int64
+	ackedNoKey  int64
 	firstFailed error
 }
 
@@ -108,16 +93,6 @@ func run(log *slog.Logger, cfg config) int {
 		return 2
 	}
 
-	// Explicit producer settings. Most equal franz-go v1.22.3 defaults; they
-	// are spelled out so the configuration does not depend on them.
-	//   acks=all                  -> RequiredAcks(AllISRAcks())
-	//   enable.idempotence=true   -> default; we never call DisableIdempotentWrite
-	//   retries=unbounded         -> RecordRetries default (MaxInt64)
-	//   delivery.timeout.ms=inf   -> no RecordDeliveryTimeout
-	//   linger.ms=10              -> ProducerLinger(10ms)
-	//   partitioner               -> UniformBytesPartitioner(64KiB, adaptive, keys):
-	//                                keyed records: murmur2(key) % partitions;
-	//                                nil key: sticky partition, switched after 64KiB
 	cl, err := kgo.NewClient(
 		kgo.SeedBrokers(cfg.brokers...),
 		kgo.ClientID(fmt.Sprintf("producer-%d", cfg.producerID)),
@@ -139,18 +114,14 @@ func run(log *slog.Logger, cfg config) int {
 		"poison_rate", cfg.poisonRate, "max_buffered", cfg.maxBuffered,
 		"flush_timeout", cfg.flushTimeout)
 
-	// genCtx stops generation on SIGTERM/SIGINT or on the first failed
-	// delivery. It is NOT passed to Produce: franz-go uses the record context
-	// to cancel buffered records, and those must still be flushed.
 	genCtx, stopGen := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer stopGen()
 	failCtx, failGen := context.WithCancelCause(genCtx)
 	defer failGen(nil)
 
 	st := &stats{perPart: map[int32]int64{}}
-	var closing atomic.Bool // set once we stop waiting for deliveries
+	var closing atomic.Bool
 	promise := func(r *kgo.Record, err error) {
-		// Called serially by the client; must not block.
 		defer st.pending.Done()
 		if err == nil {
 			st.acked.Add(1)
@@ -190,7 +161,6 @@ func run(log *slog.Logger, cfg config) int {
 	log.Info("generation stopped", "reason", reason,
 		"generated", st.generated.Load(), "buffered", cl.BufferedProduceRecords())
 
-	// Flush with its own context: generation is cancelled, flushing is not.
 	flushCtx, cancelFlush := context.WithTimeout(context.Background(), cfg.flushTimeout)
 	flushStart := time.Now()
 	flushErr := cl.Flush(flushCtx)
@@ -201,12 +171,10 @@ func run(log *slog.Logger, cfg config) int {
 	} else {
 		log.Info("flush complete", "took", time.Since(flushStart).Round(time.Millisecond))
 	}
-	// Records still buffered now are failed by Close with ErrClientClosed;
-	// the promise classifies them as uncertain.
+
 	closing.Store(true)
 	cl.Close()
-	// Close fails the remaining records, but their promises run
-	// asynchronously; wait for every promise before summarising.
+
 	if !waitTimeout(&st.pending, 5*time.Second) {
 		log.Error("not all delivery promises returned after close",
 			"unaccounted", st.generated.Load()-st.acked.Load()-st.failed.Load()-st.uncertain.Load())
@@ -241,8 +209,6 @@ func waitTimeout(wg *sync.WaitGroup, d time.Duration) bool {
 	}
 }
 
-// generate emits events at cfg.rate until the workload is exhausted or ctx
-// is cancelled.
 func generate(ctx context.Context, log *slog.Logger, cfg config, gen *workload.Generator,
 	cl *kgo.Client, st *stats, promise func(*kgo.Record, error)) error {
 	interval := time.Duration(float64(time.Second) / cfg.rate)
@@ -271,10 +237,6 @@ func generate(ctx context.Context, log *slog.Logger, cfg config, gen *workload.G
 		case <-tick.C:
 		}
 
-		// Backpressure without a blocking Produce: wait until the client has
-		// room. Only this goroutine adds records, so after the wait Produce
-		// will not block. While brokers are unavailable this pauses
-		// generation instead of piling up records.
 		for cl.BufferedProduceRecords() >= int64(cfg.maxBuffered) {
 			select {
 			case <-ctx.Done():
@@ -298,8 +260,6 @@ func generate(ctx context.Context, log *slog.Logger, cfg config, gen *workload.G
 		}
 		st.generated.Add(1)
 		st.pending.Add(1)
-		// The record is built once; client retries resend these exact bytes,
-		// so event_id and seq never change for a logical event.
 		cl.Produce(context.Background(), &kgo.Record{
 			Key:       cfg.keyMode.Key(e),
 			Value:     value,
