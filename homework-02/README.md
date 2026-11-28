@@ -1137,11 +1137,16 @@ result: OK
 
 #### Скриншоты
 
-Не больше двух, их снимает автор работы:
+Выжимка прогона (`scripts/exp1-show.sh runs/exp1-20261129-002051`): kill
+`consumer-2`, через 9,8 с `consumer-1` получает p1 с `committed=11689` и
+начинает с 11689, 19 строк `duplicate discarded`, сверка sink 19 / 19 / 0:
 
-1. `scripts/exp1-show.sh runs/exp1-20261129-002051`: таймлайн, переназначение
-   p1, первая запись 11689, дубли 11689–11707, сверка sink.
-2. `GITHUB_LOGIN=fadet RUN_ID=exp1-20261129-002051 docker compose run --rm --no-deps verify`.
+![Эксперимент 1: таймлайн, переназначение партиции и дубли](img/exp1-1.png)
+
+Вывод `verify` для этого прогона: `FINAL`, `accounted 9000/9000`,
+`attempts: 19`, `violations: 0`, `result: OK`:
+
+![Эксперимент 1: вывод verify](img/exp1-2.png)
 
 ### Эксперимент 2. Остановка одного, затем второго брокера
 
