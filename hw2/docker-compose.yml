@@ -20,6 +20,27 @@ x-kafka-env: &kafka-env
   KAFKA_LOG_DIRS: /var/lib/kafka/data
   KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
 
+x-app-env: &app-env
+  BOOTSTRAP_SERVERS: broker-1:29092,broker-2:29092,broker-3:29092
+  USERS_PER_PRODUCER: ${USERS_PER_PRODUCER:-4}
+  EVENTS_PER_USER: ${EVENTS_PER_USER:-300}
+
+x-app: &app
+  build: .
+  depends_on:
+    topics:
+      condition: service_completed_successfully
+
+x-producer: &producer
+  <<: *app
+  command: [python, producer.py]
+  stop_grace_period: 125s
+
+x-producer-env: &producer-env
+  <<: *app-env
+  KEY_MODE: ${KEY_MODE:-user_id}
+  RATE: ${RATE:-40}
+
 services:
   broker-1:
     <<: *broker
