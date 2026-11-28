@@ -1,0 +1,229 @@
+x-kafka-common: &kafka-common
+  image: apache/kafka:3.9.1
+  volumes:
+    - /var/lib/kafka/data
+
+x-kafka-env: &kafka-env
+  KAFKA_CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+  KAFKA_PROCESS_ROLES: "broker,controller"
+  KAFKA_LISTENERS: "INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093"
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT"
+  KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+  KAFKA_INTER_BROKER_LISTENER_NAME: "INTERNAL"
+  KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka-1:9093,2@kafka-2:9093,3@kafka-3:9093"
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "3"
+  KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "3"
+  KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "2"
+  KAFKA_MIN_INSYNC_REPLICAS: "2"
+  KAFKA_DEFAULT_REPLICATION_FACTOR: "3"
+  KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+  KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+  KAFKA_HEAP_OPTS: "-Xms256M -Xmx512M"
+  KAFKA_LOG_DIRS: "/var/lib/kafka/data"
+
+x-app: &app
+  build:
+    context: .
+  depends_on:
+    topic-init:
+      condition: service_completed_successfully
+    postgres:
+      condition: service_healthy
+  restart: unless-stopped
+
+x-app-env: &app-env
+  BOOTSTRAP_SERVERS: "kafka-1:29092,kafka-2:29092,kafka-3:29092"
+  DB_URL: "jdbc:postgresql://postgres:5432/events"
+  DB_USER: "events"
+  DB_PASSWORD: "events"
+
+services:
+  kafka-1:
+    <<: *kafka-common
+    container_name: kafka-1
+    hostname: kafka-1
+    ports:
+      - "9092:9092"
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: "1"
+      KAFKA_ADVERTISED_LISTENERS: "INTERNAL://kafka-1:29092,EXTERNAL://localhost:9092,CONTROLLER://kafka-1:9093"
+    volumes:
+      - kafka-1-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --list >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+  kafka-2:
+    <<: *kafka-common
+    container_name: kafka-2
+    hostname: kafka-2
+    ports:
+      - "9094:9092"
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: "2"
+      KAFKA_ADVERTISED_LISTENERS: "INTERNAL://kafka-2:29092,EXTERNAL://localhost:9094,CONTROLLER://kafka-2:9093"
+    volumes:
+      - kafka-2-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --list >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+  kafka-3:
+    <<: *kafka-common
+    container_name: kafka-3
+    hostname: kafka-3
+    ports:
+      - "9095:9092"
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: "3"
+      KAFKA_ADVERTISED_LISTENERS: "INTERNAL://kafka-3:29092,EXTERNAL://localhost:9095,CONTROLLER://kafka-3:9093"
+    volumes:
+      - kafka-3-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --list >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+  topic-init:
+    image: apache/kafka:3.9.1
+    container_name: topic-init
+    depends_on:
+      kafka-1:
+        condition: service_healthy
+      kafka-2:
+        condition: service_healthy
+      kafka-3:
+        condition: service_healthy
+    entrypoint: ["bash", "-lc"]
+    command:
+      - |
+        set -e
+        BROKERS="kafka-1:29092,kafka-2:29092,kafka-3:29092"
+        i=0
+        until /opt/kafka/bin/kafka-topics.sh --bootstrap-server "$$BROKERS" --list >/dev/null 2>&1; do
+          i=$$((i + 1))
+          if [ "$$i" -gt 60 ]; then echo "brokers are not ready"; exit 1; fi
+          sleep 2
+        done
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server "$$BROKERS" --create --if-not-exists \
+          --topic events --partitions 3 --replication-factor 3 --config min.insync.replicas=2
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server "$$BROKERS" --create --if-not-exists \
+          --topic events.dlt --partitions 3 --replication-factor 3
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server "$$BROKERS" --describe
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: fib-hw2-postgres
+    environment:
+      POSTGRES_USER: events
+      POSTGRES_PASSWORD: events
+      POSTGRES_DB: events
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U events -d events"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  producer-1:
+    <<: *app
+    container_name: producer-1
+    restart: "no"
+    entrypoint: ["java", "-cp", "/app/lib/*", "ProducerApp"]
+    environment:
+      <<: *app-env
+      INSTANCE_ID: "producer-1"
+      EVENTS_PER_SECOND: "${EVENTS_PER_SECOND:-20}"
+      USERS_PER_PRODUCER: "${USERS_PER_PRODUCER:-10}"
+      PRODUCER_DURATION_SECONDS: "${PRODUCER_DURATION_SECONDS:-0}"
+      KEY_MODE: "${KEY_MODE:-user_id}"
+
+  producer-2:
+    <<: *app
+    container_name: producer-2
+    restart: "no"
+    entrypoint: ["java", "-cp", "/app/lib/*", "ProducerApp"]
+    environment:
+      <<: *app-env
+      INSTANCE_ID: "producer-2"
+      EVENTS_PER_SECOND: "${EVENTS_PER_SECOND:-20}"
+      USERS_PER_PRODUCER: "${USERS_PER_PRODUCER:-10}"
+      PRODUCER_DURATION_SECONDS: "${PRODUCER_DURATION_SECONDS:-0}"
+      KEY_MODE: "${KEY_MODE:-user_id}"
+
+  producer-3:
+    <<: *app
+    container_name: producer-3
+    restart: "no"
+    entrypoint: ["java", "-cp", "/app/lib/*", "ProducerApp"]
+    environment:
+      <<: *app-env
+      INSTANCE_ID: "producer-3"
+      EVENTS_PER_SECOND: "${EVENTS_PER_SECOND:-20}"
+      USERS_PER_PRODUCER: "${USERS_PER_PRODUCER:-10}"
+      PRODUCER_DURATION_SECONDS: "${PRODUCER_DURATION_SECONDS:-0}"
+      KEY_MODE: "${KEY_MODE:-user_id}"
+
+  consumer-1:
+    <<: *app
+    container_name: consumer-1
+    entrypoint: ["java", "-cp", "/app/lib/*", "ConsumerApp"]
+    environment:
+      <<: *app-env
+      INSTANCE_ID: "consumer-1"
+      GROUP_ID: "events-processor"
+      PROCESSING_DELAY_MS: "${PROCESSING_DELAY_MS:-25}"
+      MAX_ATTEMPTS: "3"
+
+  consumer-2:
+    <<: *app
+    container_name: consumer-2
+    entrypoint: ["java", "-cp", "/app/lib/*", "ConsumerApp"]
+    environment:
+      <<: *app-env
+      INSTANCE_ID: "consumer-2"
+      GROUP_ID: "events-processor"
+      PROCESSING_DELAY_MS: "${PROCESSING_DELAY_MS:-25}"
+      MAX_ATTEMPTS: "3"
+
+  consumer-3:
+    <<: *app
+    container_name: consumer-3
+    entrypoint: ["java", "-cp", "/app/lib/*", "ConsumerApp"]
+    environment:
+      <<: *app-env
+      INSTANCE_ID: "consumer-3"
+      GROUP_ID: "events-processor"
+      PROCESSING_DELAY_MS: "${PROCESSING_DELAY_MS:-25}"
+      MAX_ATTEMPTS: "3"
+
+  verify:
+    <<: *app
+    profiles: ["tools"]
+    container_name: verify
+    restart: "no"
+    entrypoint: ["java", "-Dorg.slf4j.simpleLogger.defaultLogLevel=warn", "-cp", "/app/lib/*", "VerifyApp"]
+    environment:
+      <<: *app-env
+      GITHUB_LOGIN: "${GITHUB_LOGIN:-unknown}"
+
+volumes:
+  kafka-1-data:
+  kafka-2-data:
+  kafka-3-data:
+  postgres-data:

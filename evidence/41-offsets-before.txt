@@ -1,0 +1,5 @@
+
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                     HOST            CLIENT-ID
+events-processor events          2          1933            1936            3               consumer-3-ada204dc-a174-4608-8d59-78940107bc61 /172.18.0.9     consumer-3
+events-processor events          1          3223            3223            0               consumer-2-2387866a-f78f-4021-804c-4b3c2a1720be /172.18.0.8     consumer-2
+events-processor events          0          4517            4518            1               consumer-1-9605037c-e22f-4e66-a149-44b45a645206 /172.18.0.7     consumer-1

@@ -1,0 +1,11 @@
+$ GITHUB_LOGIN=stanislav ./verify.sh        # KEY_MODE=user_id
+GitHub login: stanislav | verified at 2026-11-28 19:15:26 UTC
+users=30 source_events=9240 sink_events=9158 dlt_events=180 users_with_gaps=0
+duplicate_drops=0
+total_out_of_order_pairs=0
+$ KEY_MODE=none docker compose up -d --force-recreate producer-1 producer-2 producer-3
+$ GITHUB_LOGIN=stanislav ./verify.sh        # KEY_MODE=none
+GitHub login: stanislav | verified at 2026-11-28 19:25:14 UTC
+users=30 source_events=21558 sink_events=21141 dlt_events=417 users_with_gaps=0
+duplicate_drops=1
+total_out_of_order_pairs=391
