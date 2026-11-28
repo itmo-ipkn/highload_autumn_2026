@@ -1,0 +1,10 @@
+Experiment 4.2 - verify after both brokers returned
+cry1s 2026-11-28T19:43:12.040230+00:00
+=== sink / dlt verification ===
+sink events       : 2851
+dlt events        : 63
+users             : 100
+duplicates dropped: 0
+order violations  : 0
+seq gaps          : 0
+RESULT: PASS (no seq gaps; every seq is in the sink or in events.dlt)

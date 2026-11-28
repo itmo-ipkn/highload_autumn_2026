@@ -1,0 +1,6 @@
+Experiment 4.4 - KEY_MODE=user_id vs KEY_MODE=none
+KEY_MODE=user_id : order violations=0  duplicates=0  gaps=0
+KEY_MODE=none    : order violations=14 duplicates=0  gaps=0
+
+run A (user_id): sink=873 dlt=18
+run B (none)   : sink=858 dlt=10
