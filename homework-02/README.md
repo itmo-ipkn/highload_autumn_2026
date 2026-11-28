@@ -12,7 +12,7 @@ topic для ядовитых событий и CLI `verify` для провер
 | 1 | Структура проекта, модель события, стратегия проверки | готово |
 | 2 | Кластер Kafka (KRaft), listeners, создание топиков | готово |
 | 3 | Продюсеры, обработка доставки, graceful shutdown | готово ([cmd/producer](cmd/producer), [internal/event](internal/event), [internal/workload](internal/workload)) |
-| 4 | Sink: схема, атомарная дедупликация, порядок вставки | — |
+| 4 | Sink: схема, атомарная дедупликация, порядок вставки | готово ([internal/sink](internal/sink), [schema.sql](deploy/postgres/schema.sql)) |
 | 5 | Консьюмеры, ручные коммиты, ребаланс | — |
 | 6 | Poison-события и `events.dlt` | — |
 | 7 | `verify` и базовый прогон | — |
@@ -381,18 +381,10 @@ docker compose logs -f producer-1           # progress каждые 5 с, зат
 выдаётся до COMMIT, и конкурентные транзакции могут закоммититься в другом
 порядке.
 
-Решение: в той же транзакции, что и вставка события, обновляется строка
-пользователя в `user_progress`:
-
-```
-INSERT INTO user_progress … ON CONFLICT (user_id)
-  DO UPDATE SET ord = ord + 1, max_seq = greatest(max_seq, $seq)
-  RETURNING ord, <max_seq до обновления>
-```
-
-Блокировка этой строки держится до конца транзакции. Поэтому вставки одного
-пользователя упорядочены в порядке коммитов, и `user_ord` — надёжный порядок
-записи для пользователя. Глобальный порядок для метрики не нужен.
+Решение: в той же транзакции, что и вставка события, берётся блокировка
+строки пользователя в `user_progress`, и событию присваивается
+`user_ord = last_ord + 1`. Подробности и обоснование — в разделе «Sink».
+Глобальный порядок для метрики не нужен.
 
 **Метрика порядка.** Новое вставленное событие считается нарушением, если его
 `seq` меньше максимального `seq`, ранее вставленного для этого пользователя.
@@ -400,6 +392,90 @@ INSERT INTO user_progress … ON CONFLICT (user_id)
 
 Полнота и порядок проверяются **раздельно**. DLT объясняет пропуски в
 sink, но не задаёт общего порядка поступления между двумя разными топиками.
+
+## Sink (PostgreSQL)
+
+`postgres:18.6-alpine` (закреплён по digest), volume `pg-data` смонтирован в
+`/var/lib/postgresql`: начиная с PG 18 образ хранит данные именно там. С хоста
+доступен на `127.0.0.1:15432`. Схему создаёт одноразовый сервис `sink-init`:
+`psql --single-transaction -f schema.sql`. Все объекты в схеме
+`CREATE … IF NOT EXISTS`, поэтому повторный запуск безопасен, а данные не
+стираются.
+
+```bash
+docker compose up -d --wait postgres && docker compose up sink-init
+docker compose exec postgres psql -U sink -d sink -c '\d events_sink'
+```
+
+### Таблицы
+
+| Таблица | Назначение |
+|---|---|
+| `events_sink` | одна строка на `event_id` (PRIMARY KEY): поля события, `consumer_pod`, `topic`, `kafka_partition`, `kafka_offset` **первой успешной** записи; `user_ord`, `max_seq_before`, вычисляемое `out_of_order = seq < max_seq_before` |
+| `user_progress` | по строке на пользователя: `last_ord` (сколько событий вставлено) и `max_seq` (наибольший вставленный seq) |
+| `duplicate_attempts` | durable-журнал отброшенных дублей: какой pod, какой оффсет, совпадает ли содержимое (`same_content`) |
+
+`ingest_id` (IDENTITY) нужен только для диагностики. Как доказательство
+порядка он не используется: значение выдаётся при INSERT, а не при COMMIT.
+
+### Транзакция записи
+
+[`sink.Store.Write`](internal/sink/sink.go), одна транзакция READ COMMITTED:
+
+1. `INSERT INTO user_progress … ON CONFLICT (user_id) DO UPDATE SET last_ord = user_progress.last_ord RETURNING last_ord, max_seq`.
+   Значение не меняется, но строка пользователя **блокируется до конца
+   транзакции**. Если пользователя ещё нет, строка создаётся.
+2. `INSERT INTO events_sink … user_ord = last_ord + 1, max_seq_before = max_seq … ON CONFLICT (event_id) DO NOTHING RETURNING out_of_order`.
+3. Если строка вставлена: `UPDATE user_progress SET last_ord = …, max_seq = GREATEST(max_seq, seq)`.
+   Если не вставлена (такой `event_id` уже есть): `INSERT INTO duplicate_attempts …`.
+4. COMMIT.
+
+**Почему дедупликация атомарна.** Нет отдельной проверки «есть ли уже такой
+`event_id`», между которой и вставкой мог бы вклиниться другой консьюмер.
+Проверку выполняет уникальный индекс. При конкурентной вставке того же ключа
+`ON CONFLICT DO NOTHING` ждёт исход чужой транзакции: если та закоммитилась,
+наша вставка ничего не делает, если откатилась — вставляет. Первая успешная
+запись не перезаписывается никогда.
+
+**Почему `user_ord` — порядок коммитов.** Шаг 1 держит блокировку строки
+пользователя до COMMIT, поэтому вторая транзакция того же пользователя ждёт.
+В READ COMMITTED `ON CONFLICT DO UPDATE` работает с **последней
+закоммиченной** версией строки, а не со снимком начала запроса, поэтому
+ждущая транзакция видит `last_ord` и `max_seq`, уже обновлённые предыдущей.
+Значит, транзакции одного пользователя сериализованы, и `user_ord` растёт
+ровно в порядке их коммитов. `UNIQUE (user_id, user_ord)` дополнительно
+защищает от ошибки в этой логике. Разные пользователи друг друга не
+блокируют.
+
+**Счётчик дублей переживает падение консьюмера.** Счётчик — это число строк в
+`duplicate_attempts`. Строка пишется в той же транзакции, что и решение «это
+дубль», и в памяти процесса ничего не хранится.
+
+**Ограничение.** Если COMMIT прошёл, но ответ до консьюмера не дошёл (обрыв
+соединения), консьюмер повторит запись и получит «дубль» собственной первой
+вставки. Такой случай попадёт в `duplicate_attempts`, хотя Kafka событие
+повторно не доставляла. Для корректности это безопасно, но счётчик дублей —
+это «попытки записать существующий `event_id`», а не строго «повторные
+доставки Kafka».
+
+### Интеграционные тесты
+
+```bash
+SINK_TEST_DSN='postgres://sink:sink@localhost:15432/sink?sslmode=disable' go test -race -v ./internal/sink/
+```
+
+Каждый тест создаёт свою временную схему (`search_path`), применяет тот же
+`schema.sql` и удаляет схему после себя. Рабочие таблицы не затрагиваются.
+Без `SINK_TEST_DSN` тесты пропускаются.
+
+| Тест | Что доказывает |
+|---|---|
+| `TestDuplicateKeepsOriginalAndIsCounted` | дубль не перезаписывает pod и оффсет оригинала, попадает в `duplicate_attempts` и не сдвигает `user_progress` |
+| `TestDuplicateWithDifferentContentIsFlagged` | тот же `event_id` с другим seq помечен `same_content=false` |
+| `TestConcurrentSameEventInsertsOnce` | 24 горутины пишут один `event_id` одновременно: 1 строка и 23 дубля |
+| `TestOutOfOrderMetric` | вставка seq 1, 3, дубль 3, 2, дубль 1: нарушением отмечен только seq 2, дубли не учитываются |
+| `TestConcurrentWritesOfOneUserGetContiguousOrd` | 60 конкурентных вставок одного пользователя: `user_ord` = 1..60 без пропусков; `max_seq_before` и `out_of_order` совпадают с пересчётом по `user_ord` |
+| `TestUserOrdFollowsCommitOrder` | пока другая транзакция держит строку пользователя, запись ждёт; после её коммита получает следующий `user_ord` и видит её `max_seq` |
 
 ## Поток события и точки повторной доставки
 
@@ -435,7 +511,7 @@ producer ──(acks=all, idempotent)──▶ events[p] ──▶ consumer
 
 ## Переменные окружения
 
-См. [.env.example](.env.example). Переменные Postgres будут добавлены на шаге 4.
+См. [.env.example](.env.example).
 
 | Переменная | Где | Смысл |
 |---|---|---|
@@ -453,6 +529,9 @@ producer ──(acks=all, idempotent)──▶ events[p] ──▶ consumer
 | `KAFKA_CLUSTER_ID` | compose (брокеры) | ID кластера KRaft; задаётся до первого запуска, потом не меняется |
 | `KAFKA_HEAP_OPTS` | compose (брокеры) | heap JVM брокера |
 | `KAFKA_BROKERS` | Go-утилиты | seed-брокеры; по умолчанию адреса для хоста |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | compose (postgres, sink-init) | БД sink (по умолчанию `sink`/`sink`/`sink`) |
+| `POSTGRES_HOST_PORT` | compose | порт Postgres на хосте (15432) |
+| `SINK_TEST_DSN` | `go test ./internal/sink` | DSN для интеграционных тестов; без него тесты пропускаются |
 
 ## Эксперименты
 
