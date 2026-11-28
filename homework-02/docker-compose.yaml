@@ -39,6 +39,34 @@ x-kafka-env: &kafka-env
   KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
   KAFKA_HEAP_OPTS: ${KAFKA_HEAP_OPTS:--Xms512m -Xmx512m}
 
+# Shared settings of the producer pods. Each producer owns the users
+# <RUN_ID>-p<PRODUCER_ID>-u*. restart: "no" on purpose: a restarted producer
+# would start again at seq=1 with new event ids, so a crashed producer must
+# be investigated and the run repeated with a new RUN_ID.
+x-producer: &producer
+  image: highload-hw2-app:local
+  build: .
+  entrypoint: ["/usr/local/bin/producer"]
+  restart: "no"
+  logging: *logging
+  mem_limit: 128m
+  # Must exceed FLUSH_TIMEOUT_MS so the flush and the summary finish before
+  # Docker escalates SIGTERM to SIGKILL.
+  stop_grace_period: 30s
+  depends_on:
+    kafka-init: {condition: service_completed_successfully}
+  environment: &producer-env
+    RUN_ID: ${RUN_ID:-}
+    PRODUCERS: ${PRODUCERS:-3}
+    USERS_PER_PRODUCER: ${USERS_PER_PRODUCER:-10}
+    EVENTS_PER_USER: ${EVENTS_PER_USER:-300}
+    RATE_PER_PRODUCER: ${RATE_PER_PRODUCER:-20}
+    KEY_MODE: ${KEY_MODE:-user_id}
+    POISON_RATE: ${POISON_RATE:-0.02}
+    FLUSH_TIMEOUT_MS: ${FLUSH_TIMEOUT_MS:-20000}
+    MAX_BUFFERED_RECORDS: ${MAX_BUFFERED_RECORDS:-1000}
+    KAFKA_BROKERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
+
 services:
   kafka-1:
     <<: *kafka-common
@@ -89,6 +117,18 @@ services:
       BOOTSTRAP: kafka-1:9092,kafka-2:9092,kafka-3:9092
     volumes: [./deploy/kafka/init-topics.sh:/init-topics.sh:ro]
     entrypoint: ["/bin/bash", "/init-topics.sh"]
+
+  producer-1:
+    <<: *producer
+    environment: {<<: *producer-env, PRODUCER_ID: 1}
+
+  producer-2:
+    <<: *producer
+    environment: {<<: *producer-env, PRODUCER_ID: 2}
+
+  producer-3:
+    <<: *producer
+    environment: {<<: *producer-env, PRODUCER_ID: 3}
 
 volumes:
   kafka-1-data:

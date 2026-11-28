@@ -18,7 +18,6 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"slices"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -26,6 +25,8 @@ import (
 	"github.com/twmb/franz-go/pkg/kadm"
 	"github.com/twmb/franz-go/pkg/kerr"
 	"github.com/twmb/franz-go/pkg/kgo"
+
+	"github.com/Fadet/highload-hw2/internal/envcfg"
 )
 
 const defaultBrokers = "localhost:19092,localhost:19093,localhost:19094"
@@ -40,7 +41,7 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), *timeout)
 	defer cancel()
 
-	if err := run(ctx, splitList(*brokers), splitList(*topicsFlag), *probe); err != nil {
+	if err := run(ctx, envcfg.SplitList(*brokers), envcfg.SplitList(*topicsFlag), *probe); err != nil {
 		fmt.Fprintln(os.Stderr, "kdiag:", err)
 		os.Exit(1)
 	}
@@ -164,14 +165,6 @@ func probeAutoCreate(ctx context.Context, seeds []string, adm *kadm.Client) erro
 	}
 	fmt.Println("  topic was not created: auto-creation is disabled")
 	return nil
-}
-
-func splitList(s string) []string {
-	parts := strings.Split(s, ",")
-	for i := range parts {
-		parts[i] = strings.TrimSpace(parts[i])
-	}
-	return slices.DeleteFunc(parts, func(p string) bool { return p == "" })
 }
 
 func envOr(key, def string) string {

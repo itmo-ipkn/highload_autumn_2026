@@ -89,3 +89,15 @@ func (r *Reader) Add(err error) {
 		r.errs = append(r.errs, err)
 	}
 }
+
+// SplitList splits a comma-separated list, trimming blanks and dropping
+// empty items.
+func SplitList(s string) []string {
+	var out []string
+	for _, p := range strings.Split(s, ",") {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
