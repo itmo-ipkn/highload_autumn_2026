@@ -108,6 +108,16 @@ services:
     <<: *consumer
     environment: {<<: *consumer-env, POD_ID: 3}
 
+  verify:
+    <<: *app
+    profiles: [tools]
+    command: [python, verify.py]
+    environment:
+      <<: *app-env
+      SINK_PATH: /sink/events.sqlite
+      GITHUB_LOGIN: ${GITHUB_LOGIN:-}
+    volumes: ['sink:/sink']
+
 volumes:
   broker-1:
   broker-2:
