@@ -16,6 +16,7 @@ import (
 
 	"github.com/Fadet/highload-hw2/internal/envcfg"
 	"github.com/Fadet/highload-hw2/internal/event"
+	"github.com/Fadet/highload-hw2/internal/kafkalog"
 	"github.com/Fadet/highload-hw2/internal/workload"
 )
 
@@ -30,6 +31,7 @@ type config struct {
 	maxBuffered   int
 	flushTimeout  time.Duration
 	progressEvery time.Duration
+	clientLog     kgo.LogLevel
 }
 
 func loadConfig() (config, error) {
@@ -48,6 +50,8 @@ func loadConfig() (config, error) {
 	km, err := event.ParseKeyMode(r.String("KEY_MODE", string(event.KeyUserID)))
 	r.Add(err)
 	c.keyMode = km
+	c.clientLog, err = kafkalog.ParseLevel(r.String("KAFKA_CLIENT_LOG_LEVEL", "warn"))
+	r.Add(err)
 	r.Add(check(c.rate > 0, "RATE_PER_PRODUCER: must be > 0, got %v", c.rate))
 	r.Add(check(c.maxBuffered >= 1, "MAX_BUFFERED_RECORDS: must be >= 1, got %d", c.maxBuffered))
 	r.Add(check(c.flushTimeout > 0, "FLUSH_TIMEOUT_MS: must be > 0"))
@@ -96,6 +100,7 @@ func run(log *slog.Logger, cfg config) int {
 	cl, err := kgo.NewClient(
 		kgo.SeedBrokers(cfg.brokers...),
 		kgo.ClientID(fmt.Sprintf("producer-%d", cfg.producerID)),
+		kgo.WithLogger(kafkalog.New(log, cfg.clientLog)),
 		kgo.DefaultProduceTopic(cfg.topic),
 		kgo.RequiredAcks(kgo.AllISRAcks()),
 		kgo.ProducerLinger(10*time.Millisecond),

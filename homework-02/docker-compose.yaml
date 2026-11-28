@@ -51,6 +51,7 @@ x-producer: &producer
     POISON_RATE: ${POISON_RATE:-0.02}
     FLUSH_TIMEOUT_MS: ${FLUSH_TIMEOUT_MS:-20000}
     MAX_BUFFERED_RECORDS: ${MAX_BUFFERED_RECORDS:-1000}
+    KAFKA_CLIENT_LOG_LEVEL: ${KAFKA_CLIENT_LOG_LEVEL:-warn}
     KAFKA_BROKERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
 
 x-consumer: &consumer
@@ -73,6 +74,7 @@ x-consumer: &consumer
     MAX_POLL_RECORDS: ${MAX_POLL_RECORDS:-50}
     SESSION_TIMEOUT_MS: ${SESSION_TIMEOUT_MS:-10000}
     LOG_LEVEL: ${LOG_LEVEL:-info}
+    KAFKA_CLIENT_LOG_LEVEL: ${KAFKA_CLIENT_LOG_LEVEL:-warn}
     SINK_DSN: postgres://${POSTGRES_USER:-sink}:${POSTGRES_PASSWORD:-sink}@postgres:5432/${POSTGRES_DB:-sink}?sslmode=disable
 
 services:

@@ -19,6 +19,7 @@ import (
 	"github.com/twmb/franz-go/pkg/kmsg"
 
 	"github.com/Fadet/highload-hw2/internal/event"
+	"github.com/Fadet/highload-hw2/internal/kafkalog"
 	"github.com/Fadet/highload-hw2/internal/sink"
 )
 
@@ -33,6 +34,7 @@ type Config struct {
 	MaxPollRecords  int
 	SessionTimeout  time.Duration
 	CommitTimeout   time.Duration
+	ClientLogLevel  kgo.LogLevel
 }
 
 type Stats struct {
@@ -96,6 +98,7 @@ func New(cfg Config, log *slog.Logger, store *sink.Store) (*Consumer, error) {
 	cl, err := kgo.NewClient(
 		kgo.SeedBrokers(cfg.Brokers...),
 		kgo.ClientID(cfg.Pod),
+		kgo.WithLogger(kafkalog.New(log, cfg.ClientLogLevel)),
 		kgo.ConsumerGroup(cfg.Group),
 		kgo.ConsumeTopics(cfg.Topic),
 		kgo.DisableAutoCommit(),
@@ -116,6 +119,7 @@ func New(cfg Config, log *slog.Logger, store *sink.Store) (*Consumer, error) {
 	dlt, err := kgo.NewClient(
 		kgo.SeedBrokers(cfg.Brokers...),
 		kgo.ClientID(cfg.Pod+"-dlt"),
+		kgo.WithLogger(kafkalog.New(log.With("client", "dlt"), cfg.ClientLogLevel)),
 		kgo.DefaultProduceTopic(cfg.DLTTopic),
 		kgo.RequiredAcks(kgo.AllISRAcks()),
 		kgo.AllowIdempotentProduceCancellation(),

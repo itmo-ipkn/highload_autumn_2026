@@ -11,6 +11,7 @@ import (
 
 	"github.com/Fadet/highload-hw2/internal/consumer"
 	"github.com/Fadet/highload-hw2/internal/envcfg"
+	"github.com/Fadet/highload-hw2/internal/kafkalog"
 	"github.com/Fadet/highload-hw2/internal/sink"
 )
 
@@ -35,6 +36,9 @@ func main() {
 		CommitTimeout:   10 * time.Second,
 	}
 	dsn := r.Required("SINK_DSN")
+	clientLevel, err := kafkalog.ParseLevel(r.String("KAFKA_CLIENT_LOG_LEVEL", "warn"))
+	r.Add(err)
+	cfg.ClientLogLevel = clientLevel
 	if cfg.ProcessingDelay < 0 {
 		r.Add(errors.New("PROCESSING_DELAY_MS: must be >= 0"))
 	}
