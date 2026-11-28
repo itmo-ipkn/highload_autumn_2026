@@ -1,0 +1,120 @@
+{
+  "uid": "hw2-events",
+  "title": "Kafka event processing",
+  "schemaVersion": 40,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Consumer lag by partition",
+      "description": "Distance in Kafka offsets from the group's committed position to the end of the partition. Transaction markers also occupy offsets.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "kafka-metrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "kafka-metrics"
+          },
+          "expr": "kafka_consumergroup_lag{consumergroup=\"events-processor\",topic=\"events\"}",
+          "legendFormat": "partition {{partition}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "In-sync replicas",
+      "description": "Three is fully replicated. Two meets the configured minimum for writes.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "kafka-metrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "kafka-metrics"
+          },
+          "expr": "kafka_topic_partition_in_sync_replica{topic=~\"events|events.dlt\"}",
+          "legendFormat": "{{topic}} {{partition}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Source and DLT log end offsets",
+      "description": "Growth includes transaction control records. Use the audit for exact application record counts.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "kafka-metrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "kafka-metrics"
+          },
+          "expr": "kafka_topic_partition_current_offset{topic=~\"events|events.dlt\"}",
+          "legendFormat": "{{topic}} {{partition}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Brokers in exporter metadata",
+      "description": "Broker count from the latest successful metadata refresh. A missing sample can also mean the exporter is unavailable.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "kafka-metrics"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "kafka-metrics"
+          },
+          "expr": "kafka_brokers",
+          "legendFormat": "brokers"
+        }
+      ]
+    }
+  ]
+}
