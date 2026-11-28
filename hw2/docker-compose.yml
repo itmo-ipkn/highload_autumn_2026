@@ -79,6 +79,12 @@ services:
   producer-1:
     <<: *producer
     environment: {<<: *producer-env, POD_ID: 1}
+  producer-2:
+    <<: *producer
+    environment: {<<: *producer-env, POD_ID: 2}
+  producer-3:
+    <<: *producer
+    environment: {<<: *producer-env, POD_ID: 3}
 
 volumes:
   broker-1:
