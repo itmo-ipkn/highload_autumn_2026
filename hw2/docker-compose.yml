@@ -46,6 +46,15 @@ services:
     ports: ['127.0.0.1:19094:9092']
     volumes: [broker-3:/var/lib/kafka/data]
 
+  topics:
+    build:
+      context: .
+      dockerfile: Dockerfile.topics
+    depends_on:
+      broker-1: {condition: service_healthy}
+      broker-2: {condition: service_healthy}
+      broker-3: {condition: service_healthy}
+
 volumes:
   broker-1:
   broker-2:
