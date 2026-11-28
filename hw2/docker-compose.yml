@@ -76,6 +76,10 @@ services:
       broker-2: {condition: service_healthy}
       broker-3: {condition: service_healthy}
 
+  producer-1:
+    <<: *producer
+    environment: {<<: *producer-env, POD_ID: 1}
+
 volumes:
   broker-1:
   broker-2:
