@@ -5,14 +5,12 @@
 topic для ядовитых событий и CLI `verify` для проверки полноты и порядка.
 Всё написано на Go и запускается через `docker compose`.
 
-Условие задания: [TASK2.md](TASK2.md).
-
 ## Статус
 
 | Шаг | Содержание | Состояние |
 |---|---|---|
 | 1 | Структура проекта, модель события, стратегия проверки | готово |
-| 2 | Кластер Kafka (KRaft), listeners, создание топиков | — |
+| 2 | Кластер Kafka (KRaft), listeners, создание топиков | готово |
 | 3 | Продюсеры, обработка доставки, graceful shutdown | — |
 | 4 | Sink: схема, атомарная дедупликация, порядок вставки | — |
 | 5 | Консьюмеры, ручные коммиты, ребаланс | — |
@@ -40,8 +38,9 @@ producer-3 ─┘       └───────┬─────────�
 
 | Компонент | Выбор | Почему |
 |---|---|---|
-| Язык | Go 1.25.1 | требование проекта |
-| Клиент Kafka | [`github.com/twmb/franz-go`](https://github.com/twmb/franz-go) (`kgo`, `kadm`) | чистый Go без CGO; идемпотентный продюсер; ручные коммиты; отдельные колбэки assigned/revoked/lost; чтение партиций без группы |
+| Язык | Go 1.26 (toolchain `go1.26.11`) | franz-go v1.22.x требует Go ≥ 1.26 |
+| Клиент Kafka | [`github.com/twmb/franz-go`](https://github.com/twmb/franz-go) v1.22.3 (`kgo`), `kadm` v1.20.0 | чистый Go без CGO; идемпотентный продюсер; ручные коммиты; отдельные колбэки assigned/revoked/lost; чтение партиций без группы |
+| Kafka | `apache/kafka:4.3.2` (закреплён по digest) | официальный образ, KRaft без ZooKeeper |
 | Sink | PostgreSQL + `pgx/v5` | атомарный `INSERT … ON CONFLICT`, транзакции и блокировки строк для надёжного порядка вставки, durable-счётчик дублей |
 
 ## Топология KRaft
@@ -65,6 +64,82 @@ producer-3 ─┘       └───────┬─────────�
 Поэтому при двух остановленных узлах отказ записи нельзя приписывать только
 `min.insync.replicas`. Что именно видит продюсер (`NOT_ENOUGH_REPLICAS`,
 таймауты, недоступный лидер), установим в эксперименте.
+
+## Кластер Kafka
+
+### Запуск
+
+```bash
+docker compose up -d --wait kafka-1 kafka-2 kafka-3   # ждём healthy
+docker compose up kafka-init                          # создаёт/проверяет топики, exit 0
+go run ./cmd/kdiag -probe-autocreate                  # диагностика с хоста
+```
+
+`kafka-init` — одноразовый сервис (`restart: "no"`), скрипт
+[deploy/kafka/init-topics.sh](deploy/kafka/init-topics.sh). Повторный запуск
+безопасен:
+
+- `--create --if-not-exists` создаёт только отсутствующие топики;
+- `kafka-configs --alter` повторно применяет конфиг топика, потому что
+  `--if-not-exists` игнорирует `--config` для существующего топика;
+- если у существующего топика другое число партиций или другой RF, скрипт
+  завершается с ошибкой. Топики он никогда не удаляет и не пересоздаёт.
+
+| Топик | Партиции | RF | `min.insync.replicas` |
+|---|---|---|---|
+| `events` | 3 | 3 | 2 (по ТЗ) |
+| `events.dlt` | 3 | 3 | 2 (наш выбор) |
+
+`min.insync.replicas=2` для `events.dlt` в ТЗ не требуется. Мы его ставим,
+потому что подтверждение записи в DLT разрешает консьюмеру закоммитить
+исходный оффсет. После этого копия в DLT — единственная, и она должна быть не
+менее надёжной, чем исходная запись.
+
+### Listeners
+
+| Listener | Порт в контейнере | Объявляемый адрес | Кто использует |
+|---|---|---|---|
+| `INTERNAL` | 9092 | `kafka-N:9092` | сервисы compose, межброкерная репликация |
+| `CONTROLLER` | 9093 | — (не объявляется клиентам) | кворум KRaft |
+| `EXTERNAL` | 19092 / 19093 / 19094 | `localhost:1909x` | CLI и Go-утилиты с хоста |
+
+Клиент Kafka подключается к seed-брокеру только за метаданными, а дальше
+ходит к лидерам партиций **по объявленным адресам**. Поэтому одного
+проброшенного порта недостаточно: у каждого узла свой `EXTERNAL` на своём
+порту, и он объявляет `localhost:<этот порт>`. Порты привязаны к `127.0.0.1`.
+
+Прочее:
+
+- `auto.create.topics.enable=false`.
+- Внутренние топики `__consumer_offsets` и `__transaction_state` имеют RF=3.
+  `min.insync.replicas` для `__consumer_offsets` остаётся брокерным по
+  умолчанию (1). Это важно для эксперимента 2: коммиты оффсетов требуют
+  меньше живых реплик, чем запись в `events`.
+- Heap брокера `-Xms512m -Xmx512m`, `mem_limit: 1g`. CLI в healthcheck и
+  `kafka-init` запускаются с отдельным маленьким heap.
+- Данные лежат в именованных volume `kafka-N-data` и переживают
+  `docker compose down`. Стирает их только `down -v`.
+
+### Диагностика
+
+- `go run ./cmd/kdiag` показывает брокеров с объявленными адресами, лидеров,
+  реплики, ISR, offline-реплики, `min.insync.replicas` и high watermark.
+  Внутри сети compose запускается с `KAFKA_BROKERS=kafka-1:9092,...`.
+  Флаг `-probe-autocreate` пытается записать в несуществующий топик с
+  `allow_auto_topic_creation=true` и проверяет, что брокер отказал.
+- `scripts/kafka-cli.sh <tool.sh> …` запускает штатную утилиту Kafka внутри
+  первого **работающего** узла (или узла из `NODE`) и сам подставляет
+  `--bootstrap-server`. Так он работает и при остановленных брокерах.
+
+```bash
+scripts/kafka-cli.sh kafka-topics.sh --describe --topic events
+scripts/kafka-cli.sh kafka-metadata-quorum.sh describe --status       # лидер кворума, voters
+scripts/kafka-cli.sh kafka-metadata-quorum.sh describe --replication  # lag контроллеров
+```
+
+Поле `controller` в metadata-ответе в KRaft — это не лидер кворума: клиенты с
+контроллерами напрямую не работают. Поэтому `kdiag` его не печатает, а лидер
+кворума смотрим через `kafka-metadata-quorum.sh`.
 
 ## Модель события
 
@@ -232,8 +307,7 @@ producer ──(acks=all, idempotent)──▶ events[p] ──▶ consumer
 
 ## Переменные окружения
 
-См. [.env.example](.env.example). Переменные Kafka и Postgres будут добавлены
-на шагах 2 и 4.
+См. [.env.example](.env.example). Переменные Postgres будут добавлены на шаге 4.
 
 | Переменная | Где | Смысл |
 |---|---|---|
@@ -244,6 +318,9 @@ producer ──(acks=all, idempotent)──▶ events[p] ──▶ consumer
 | `KEY_MODE` | producer | `user_id` или `none` |
 | `POISON_RATE` | producer | доля ядовитых событий |
 | `PROCESSING_DELAY_MS` | consumer | эмуляция работы |
+| `KAFKA_CLUSTER_ID` | compose (брокеры) | ID кластера KRaft; задаётся до первого запуска, потом не меняется |
+| `KAFKA_HEAP_OPTS` | compose (брокеры) | heap JVM брокера |
+| `KAFKA_BROKERS` | Go-утилиты | seed-брокеры; по умолчанию адреса для хоста |
 
 ## Эксперименты
 
