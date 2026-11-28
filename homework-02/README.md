@@ -13,7 +13,7 @@ topic для ядовитых событий и CLI `verify` для провер
 | 2 | Кластер Kafka (KRaft), listeners, создание топиков | готово |
 | 3 | Продюсеры, обработка доставки, graceful shutdown | готово ([cmd/producer](cmd/producer), [internal/event](internal/event), [internal/workload](internal/workload)) |
 | 4 | Sink: схема, атомарная дедупликация, порядок вставки | готово ([internal/sink](internal/sink), [schema.sql](deploy/postgres/schema.sql)) |
-| 5 | Консьюмеры, ручные коммиты, ребаланс | — |
+| 5 | Консьюмеры, ручные коммиты, ребаланс | 5a готово: обработка и ручные коммиты ([internal/consumer](internal/consumer)); 5b — колбэки ребаланса |
 | 6 | Poison-события и `events.dlt` | — |
 | 7 | `verify` и базовый прогон | — |
 | 8–10 | Эксперименты с отказами | — |
@@ -477,6 +477,97 @@ SINK_TEST_DSN='postgres://sink:sink@localhost:15432/sink?sslmode=disable' go tes
 | `TestConcurrentWritesOfOneUserGetContiguousOrd` | 60 конкурентных вставок одного пользователя: `user_ord` = 1..60 без пропусков; `max_seq_before` и `out_of_order` совпадают с пересчётом по `user_ord` |
 | `TestUserOrdFollowsCommitOrder` | пока другая транзакция держит строку пользователя, запись ждёт; после её коммита получает следующий `user_ord` и видит её `max_seq` |
 
+## Консьюмер
+
+[internal/consumer](internal/consumer/consumer.go) и
+[cmd/consumer](cmd/consumer/main.go), сервисы `consumer-1..3` в группе
+`events-processor`, `CONSUMER_POD=consumer-N`.
+
+```bash
+docker compose up -d --build consumer-1 consumer-2 consumer-3
+scripts/kafka-cli.sh kafka-consumer-groups.sh --describe --group events-processor
+```
+
+### Настройки клиента
+
+| Java-имя / требование | franz-go v1.22.3 | У нас | Почему |
+|---|---|---|---|
+| `group.id` | `ConsumerGroup` | `events-processor` | ТЗ |
+| `enable.auto.commit=false` | `DisableAutoCommit()` | выключен | коммит только после sink |
+| `auto.offset.reset` при **отсутствии** коммита | `ConsumeStartOffset` (по умолчанию `AtStart`) | `AtStart` = `earliest`, явно | см. ниже |
+| `auto.offset.reset` при `OffsetOutOfRange` и потере данных | `ConsumeResetOffset` (по умолчанию `RewindOffset(1m)`, у Kafka аналога нет) | `AtStart` = `earliest`, явно | лучше перечитать лишнее, чем пропустить |
+| `partition.assignment.strategy` | `Balancers` (по умолчанию `CooperativeStickyBalancer`) | cooperative-sticky, явно | при ребалансе отзываются только переезжающие партиции |
+| протокол группы | классический; KIP-848 только через `ServerSideBalancer()` | классический | |
+| `session.timeout.ms` | `SessionTimeout` (по умолчанию 45 с) | 10 с (`SESSION_TIMEOUT_MS`) | после `kill -9` партиции переназначатся через ~10 с, а не через 45 |
+| `heartbeat.interval.ms` | `HeartbeatInterval` (3 с) | 1 с (session / 10) | |
+| `max.poll.records` | `PollRecords(ctx, n)` | 50 (`MAX_POLL_RECORDS`) | ограничивает время, на которое пачка блокирует ребаланс |
+| — | `BlockRebalanceOnPoll()` | включено | пока пачка обрабатывается, ребаланс ждёт; коммит всегда идёт для своих партиций |
+
+**Почему `earliest`.** Стартовый оффсет применяется только к партиции, у
+которой у группы **нет** закоммиченного оффсета. Обычно это самый первый
+запуск группы, или коммит удалён по `offsets.retention.minutes`. При `latest`
+события, записанные до первого старта консьюмеров, были бы молча пропущены.
+При `earliest` в худшем случае перечитаем старые прогоны, а sink подавит
+дубли. Если коммит есть, используется он, и `auto.offset.reset` ни на что не
+влияет. Поэтому новый прогон после остановки консьюмеров продолжается с
+закоммиченного места, а не с начала топика.
+
+### Цикл обработки
+
+```
+PollRecords(≤50) ─▶ по каждой партиции по порядку:
+                      decode → sleep(PROCESSING_DELAY_MS) → sink.Write (ретраи с backoff)
+                  ─▶ CommitOffsetsSync(последний завершённый + 1 по каждой партиции)
+                  ─▶ AllowRebalance
+```
+
+- **Последовательно внутри партиции.** Записи партиции обрабатываются строго
+  по порядку и по одной. При первой незавершённой записи обработка
+  останавливается, поэтому завершённые записи всегда образуют непрерывный
+  префикс пачки. Коммит не уходит дальше первой незавершённой записи.
+  Параллелизма между партициями внутри одного пода сейчас нет. Пропускной
+  способности хватает: около 50 событий/с на под при задержке 20 мс, а
+  нагрузка по умолчанию 3 × 20 = 60 событий/с на всю группу.
+- **Какой оффсет коммитится.** В Kafka закоммиченный оффсет означает
+  **следующую запись к чтению**, а не последнюю обработанную. Поэтому
+  коммитится `EpochOffset{Offset: r.Offset + 1, Epoch: r.LeaderEpoch}`.
+  Leader epoch позволяет клиенту после смены лидера обнаружить усечение лога.
+- **Ошибки коммита.** Смотрим и ошибку запроса, и код ошибки по каждой
+  партиции в ответе. Если коммит не прошёл, это `ERROR offset commit failed`,
+  счётчик `commit_failures` растёт, и успешный коммит не изображается. Эти
+  записи будут доставлены повторно, дубли подавит sink.
+- **Временные ошибки sink** (таймаут, обрыв соединения) повторяются с
+  экспоненциальным backoff от 100 мс до 5 с. Каждая попытка ограничена 10 с.
+  Такая ошибка не считается poison, запись не пропускается.
+- **SIGTERM.** Обработка останавливается перед следующей записью. Завершённый
+  префикс коммитится, затем `AllowRebalance` и `Close`: клиент выходит из
+  группы, и ребаланс начинается сразу, без ожидания session timeout.
+
+### Ограничения шага 5a
+
+Их снимут шаги 5b и 6.
+
+- Флаг `poison` пока **не** учитывается: ядовитые события пишутся в sink как
+  обычные.
+- Событие, которое не декодируется (`PermanentError`), останавливает
+  консьюмер с ошибкой, и оффсет за него не коммитится.
+- Колбэков `OnPartitionsRevoked` и `OnPartitionsLost` пока нет. Отзыв
+  партиций безопасен благодаря `BlockRebalanceOnPoll`: к моменту ребаланса
+  всё обработанное уже закоммичено. Потерю членства (если обработка пачки
+  дольше rebalance timeout) обработаем на шаге 5b.
+
+### Проверка шага 5a
+
+| Проверка | Наблюдение |
+|---|---|
+| Старт группы на топике с ≈4400 старыми записями | каждому поду по партиции. Lag 0, закоммиченные оффсеты 1968 / 1667 / 797 = high watermark. В sink 4432 строки = сумма HW, 4432 разных `event_id`, 0 дублей. По прогонам числа совпадают с записями в Kafka (446, 444, 122, …) |
+| Нарушения порядка в той же загрузке | 1216, все в `t3b-nokey` (прогон без ключа). В прогонах с ключом 0 |
+| Живой прогон `t5a-live` (4500 событий) с SIGTERM `consumer-2` и его перезапуском | партиция 1: `consumer-2` обработал до 1990 и остановился в 20:43:45.1; `consumer-1` начал **с 1991** в 20:43:46.0; перезапущенный `consumer-2` получил партицию назад **с 2479**. В sink 4500 из 4500, 0 дублей, 0 нарушений |
+| Postgres на паузе 15 с посреди прогона `t5a-sinkdown` | `sink write failed, retrying … timeout` у всех трёх подов, затем обработка продолжилась. 1800 из 1800, 0 дублей |
+
+Корректная остановка дублей не даёт: всё обработанное закоммичено до выхода
+из группы. Повторная доставка ожидается при `kill -9` (эксперимент 1).
+
 ## Поток события и точки повторной доставки
 
 ```
@@ -532,6 +623,12 @@ producer ──(acks=all, idempotent)──▶ events[p] ──▶ consumer
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | compose (postgres, sink-init) | БД sink (по умолчанию `sink`/`sink`/`sink`) |
 | `POSTGRES_HOST_PORT` | compose | порт Postgres на хосте (15432) |
 | `SINK_TEST_DSN` | `go test ./internal/sink` | DSN для интеграционных тестов; без него тесты пропускаются |
+| `CONSUMER_POD` | consumer (задан в compose) | имя пода, пишется в sink |
+| `CONSUMER_GROUP` | consumer | `events-processor` |
+| `SINK_DSN` | consumer | DSN Postgres; в compose собирается из `POSTGRES_*` |
+| `MAX_POLL_RECORDS` | consumer | размер пачки (50) |
+| `SESSION_TIMEOUT_MS` | consumer | session timeout группы (10 000) |
+| `LOG_LEVEL` | consumer | `info` или `debug` (`debug` логирует каждый коммит) |
 
 ## Эксперименты
 

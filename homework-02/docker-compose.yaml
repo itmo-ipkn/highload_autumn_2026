@@ -53,6 +53,26 @@ x-producer: &producer
     MAX_BUFFERED_RECORDS: ${MAX_BUFFERED_RECORDS:-1000}
     KAFKA_BROKERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
 
+x-consumer: &consumer
+  image: highload-hw2-app:local
+  build: .
+  entrypoint: ["/usr/local/bin/consumer"]
+  restart: "no"
+  logging: *logging
+  mem_limit: 128m
+  stop_grace_period: 20s
+  depends_on:
+    kafka-init: {condition: service_completed_successfully}
+    sink-init: {condition: service_completed_successfully}
+  environment: &consumer-env
+    KAFKA_BROKERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
+    CONSUMER_GROUP: events-processor
+    PROCESSING_DELAY_MS: ${PROCESSING_DELAY_MS:-20}
+    MAX_POLL_RECORDS: ${MAX_POLL_RECORDS:-50}
+    SESSION_TIMEOUT_MS: ${SESSION_TIMEOUT_MS:-10000}
+    LOG_LEVEL: ${LOG_LEVEL:-info}
+    SINK_DSN: postgres://${POSTGRES_USER:-sink}:${POSTGRES_PASSWORD:-sink}@postgres:5432/${POSTGRES_DB:-sink}?sslmode=disable
+
 services:
   kafka-1:
     <<: *kafka-common
@@ -145,6 +165,18 @@ services:
   producer-3:
     <<: *producer
     environment: {<<: *producer-env, PRODUCER_ID: 3}
+
+  consumer-1:
+    <<: *consumer
+    environment: {<<: *consumer-env, CONSUMER_POD: consumer-1}
+
+  consumer-2:
+    <<: *consumer
+    environment: {<<: *consumer-env, CONSUMER_POD: consumer-2}
+
+  consumer-3:
+    <<: *consumer
+    environment: {<<: *consumer-env, CONSUMER_POD: consumer-3}
 
 volumes:
   kafka-1-data:
