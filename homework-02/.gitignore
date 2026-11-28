@@ -1,0 +1,16 @@
+# Secrets and local run settings
+.env
+
+# Build artifacts
+/bin/
+*.exe
+*.test
+*.out
+
+# Experiment output collected locally
+/runs/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
