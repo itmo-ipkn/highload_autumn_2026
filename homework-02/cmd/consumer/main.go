@@ -26,6 +26,8 @@ func main() {
 		Pod:             r.Required("CONSUMER_POD"),
 		Brokers:         envcfg.SplitList(r.String("KAFKA_BROKERS", "kafka-1:9092,kafka-2:9092,kafka-3:9092")),
 		Topic:           r.String("EVENTS_TOPIC", "events"),
+		DLTTopic:        r.String("DLT_TOPIC", "events.dlt"),
+		Attempts:        r.Int("PROCESSING_ATTEMPTS", 3),
 		Group:           r.String("CONSUMER_GROUP", "events-processor"),
 		ProcessingDelay: time.Duration(r.Int("PROCESSING_DELAY_MS", 20)) * time.Millisecond,
 		MaxPollRecords:  r.Int("MAX_POLL_RECORDS", 50),
@@ -35,6 +37,9 @@ func main() {
 	dsn := r.Required("SINK_DSN")
 	if cfg.ProcessingDelay < 0 {
 		r.Add(errors.New("PROCESSING_DELAY_MS: must be >= 0"))
+	}
+	if cfg.Attempts < 1 {
+		r.Add(errors.New("PROCESSING_ATTEMPTS: must be >= 1"))
 	}
 	if cfg.MaxPollRecords < 1 {
 		r.Add(errors.New("MAX_POLL_RECORDS: must be >= 1"))
@@ -60,7 +65,8 @@ func main() {
 		log.Error("create consumer", "err", err)
 		os.Exit(1)
 	}
-	log.Info("consumer starting", "group", cfg.Group, "topic", cfg.Topic, "brokers", cfg.Brokers,
+	log.Info("consumer starting", "group", cfg.Group, "topic", cfg.Topic, "dlt_topic", cfg.DLTTopic,
+		"attempts", cfg.Attempts, "brokers", cfg.Brokers,
 		"processing_delay", cfg.ProcessingDelay, "max_poll_records", cfg.MaxPollRecords,
 		"session_timeout", cfg.SessionTimeout)
 

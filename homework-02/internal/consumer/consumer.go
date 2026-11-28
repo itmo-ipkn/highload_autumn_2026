@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -25,7 +26,9 @@ type Config struct {
 	Pod             string
 	Brokers         []string
 	Topic           string
+	DLTTopic        string
 	Group           string
+	Attempts        int
 	ProcessingDelay time.Duration
 	MaxPollRecords  int
 	SessionTimeout  time.Duration
@@ -41,12 +44,10 @@ type Stats struct {
 	Commits       atomic.Int64
 	CommitFailure atomic.Int64
 	Aborted       atomic.Int64
+	ProcFailures  atomic.Int64
+	DLTPublished  atomic.Int64
+	DLTRetries    atomic.Int64
 }
-
-type PermanentError struct{ Err error }
-
-func (e PermanentError) Error() string { return "permanent: " + e.Err.Error() }
-func (e PermanentError) Unwrap() error { return e.Err }
 
 var errAborted = errors.New("batch aborted for rebalance")
 
@@ -79,6 +80,7 @@ type Consumer struct {
 	log   *slog.Logger
 	store *sink.Store
 	cl    *kgo.Client
+	dlt   *kgo.Client
 	adm   *kadm.Client
 	Stats Stats
 
@@ -111,11 +113,24 @@ func New(cfg Config, log *slog.Logger, store *sink.Store) (*Consumer, error) {
 	if err != nil {
 		return nil, fmt.Errorf("create kafka client: %w", err)
 	}
-	c.cl, c.adm = cl, kadm.NewClient(cl)
+	dlt, err := kgo.NewClient(
+		kgo.SeedBrokers(cfg.Brokers...),
+		kgo.ClientID(cfg.Pod+"-dlt"),
+		kgo.DefaultProduceTopic(cfg.DLTTopic),
+		kgo.RequiredAcks(kgo.AllISRAcks()),
+		kgo.AllowIdempotentProduceCancellation(),
+		kgo.ProducerLinger(0),
+	)
+	if err != nil {
+		cl.Close()
+		return nil, fmt.Errorf("create dlt client: %w", err)
+	}
+	c.cl, c.dlt, c.adm = cl, dlt, kadm.NewClient(cl)
 	return c, nil
 }
 
 func (c *Consumer) Run(ctx context.Context) error {
+	defer c.dlt.Close()
 	defer c.cl.CloseAllowingRebalance()
 
 	stopReport := make(chan struct{})
@@ -216,15 +231,39 @@ func (c *Consumer) processBatch(ctx context.Context, abort <-chan struct{}, fetc
 }
 
 func (c *Consumer) process(ctx context.Context, abort <-chan struct{}, r *kgo.Record) error {
-	e, err := event.Decode(r.Value)
-	if err != nil {
-		return PermanentError{err}
-	}
+	e, decodeErr := event.Decode(r.Value)
 
-	if err := sleep(ctx, abort, c.cfg.ProcessingDelay); err != nil {
+	var procErr error
+	for attempt := 1; attempt <= c.cfg.Attempts; attempt++ {
+		if err := sleep(ctx, abort, c.cfg.ProcessingDelay); err != nil {
+			return err
+		}
+		procErr = handle(e, decodeErr)
+		if procErr == nil {
+			return c.writeSink(ctx, abort, e, r)
+		}
+		c.Stats.ProcFailures.Add(1)
+		c.log.Warn("processing failed", "attempt", attempt, "of", c.cfg.Attempts,
+			"partition", r.Partition, "offset", r.Offset, "event_id", e.EventID, "err", procErr)
+	}
+	return c.publishDLT(ctx, abort, r, e, procErr)
+}
+
+func handle(e event.Event, decodeErr error) error {
+	if decodeErr != nil {
+		return decodeErr
+	}
+	poison, err := e.IsPoison()
+	if err != nil {
 		return err
 	}
+	if poison {
+		return errors.New("poison event: processing always fails")
+	}
+	return nil
+}
 
+func (c *Consumer) writeSink(ctx context.Context, abort <-chan struct{}, e event.Event, r *kgo.Record) error {
 	rec := sink.Record{Event: e, Pod: c.cfg.Pod, Topic: r.Topic, Partition: r.Partition, Offset: r.Offset}
 	backoff := 100 * time.Millisecond
 	for attempt := 1; ; attempt++ {
@@ -249,6 +288,51 @@ func (c *Consumer) process(ctx context.Context, abort <-chan struct{}, r *kgo.Re
 		c.Stats.SinkRetries.Add(1)
 		c.log.Warn("sink write failed, retrying", "attempt", attempt, "backoff", backoff,
 			"partition", r.Partition, "offset", r.Offset, "err", err)
+		if err := sleep(ctx, abort, backoff); err != nil {
+			return err
+		}
+		backoff = min(backoff*2, 5*time.Second)
+	}
+}
+
+func (c *Consumer) publishDLT(ctx context.Context, abort <-chan struct{}, r *kgo.Record, e event.Event, cause error) error {
+	headers := []kgo.RecordHeader{
+		{Key: "dlt.error", Value: []byte(cause.Error())},
+		{Key: "dlt.original.topic", Value: []byte(r.Topic)},
+		{Key: "dlt.original.partition", Value: []byte(strconv.Itoa(int(r.Partition)))},
+		{Key: "dlt.original.offset", Value: []byte(strconv.FormatInt(r.Offset, 10))},
+		{Key: "dlt.attempts", Value: []byte(strconv.Itoa(c.cfg.Attempts))},
+		{Key: "dlt.consumer.pod", Value: []byte(c.cfg.Pod)},
+		{Key: "dlt.failed.at", Value: []byte(time.Now().UTC().Format(time.RFC3339Nano))},
+	}
+	if e.EventID != "" {
+		headers = append(headers, kgo.RecordHeader{Key: "dlt.event_id", Value: []byte(e.EventID)})
+	}
+	headers = append(headers, r.Headers...)
+
+	backoff := 200 * time.Millisecond
+	for attempt := 1; ; attempt++ {
+		out := &kgo.Record{Key: r.Key, Value: r.Value, Headers: headers}
+		pctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+		go func() {
+			select {
+			case <-abort:
+				cancel()
+			case <-pctx.Done():
+			}
+		}()
+		res, err := c.dlt.ProduceSync(pctx, out).First()
+		cancel()
+		if err == nil {
+			c.Stats.DLTPublished.Add(1)
+			c.log.Info("sent to dlt", "partition", r.Partition, "offset", r.Offset, "event_id", e.EventID,
+				"user_id", e.UserID, "seq", e.Seq, "dlt_partition", res.Partition, "dlt_offset", res.Offset,
+				"err", cause.Error())
+			return nil
+		}
+		c.Stats.DLTRetries.Add(1)
+		c.log.Warn("dlt publish failed or uncertain; source offset not committed, retrying",
+			"attempt", attempt, "partition", r.Partition, "offset", r.Offset, "err", err)
 		if err := sleep(ctx, abort, backoff); err != nil {
 			return err
 		}
@@ -403,6 +487,8 @@ func (c *Consumer) report() {
 		"duplicates", c.Stats.Duplicates.Load(), "out_of_order", c.Stats.OutOfOrder.Load(),
 		"sink_retries", c.Stats.SinkRetries.Load(), "commits", c.Stats.Commits.Load(),
 		"commit_failures", c.Stats.CommitFailure.Load(), "aborted_batches", c.Stats.Aborted.Load(),
+		"processing_failures", c.Stats.ProcFailures.Load(), "dlt_published", c.Stats.DLTPublished.Load(),
+		"dlt_retries", c.Stats.DLTRetries.Load(),
 		"pending_commit", pending)
 }
 
