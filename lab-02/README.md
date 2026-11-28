@@ -69,22 +69,6 @@ KAFKA_AUTO_CREATE_TOPICS_ENABLE=false
 
 сервис init-topics создаёт топики
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```bash
 docker compose exec broker-1 /opt/kafka/bin/kafka-topics.sh --describe --bootstrap-server broker-2:9092 --topic events
 Topic: events   TopicId: rBmpP9crSfOIQhDj2rxZJg   PartitionCount: 3   ReplicationFactor: 3   Configs: min.insync.replicas=2
