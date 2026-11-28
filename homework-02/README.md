@@ -974,10 +974,12 @@ GITHUB_LOGIN=fadet scripts/exp1-kill-consumer.sh
 2. Через 30 с снимает `kafka-consumer-groups --describe` и выбирает
    владельца партиции с наибольшим lag.
 3. `docker compose kill -s SIGKILL <consumer-N>`.
-4. 25 с раз в секунду снимает состояние группы (`group-after-kill.txt`):
-   когда партиция сменила владельца, как менялся lag.
-5. Через 40 с после kill снова запускает убитый консьюмер
-   (`docker compose start`).
+4. Снимает состояние группы 25 раз подряд (`group-after-kill.txt`): когда
+   партиция сменила владельца, как менялся lag. Пауза между снимками 1 с,
+   но каждый вызов CLI запускает JVM, поэтому на деле снимок примерно раз в
+   2,4 с, всего около 60 с.
+5. После снимков (и не раньше чем через 40 с после kill) снова запускает
+   убитый консьюмер (`docker compose start`).
 6. Ждёт, пока продюсеры завершатся и lag станет 0. Собирает логи
    (`assigned`, `revoked`, `first record`, `duplicate discarded`,
    `sent to dlt`).
@@ -1005,4 +1007,137 @@ GITHUB_LOGIN=fadet scripts/exp1-kill-consumer.sh
 
 #### Результат
 
-Будет заполнено на шаге 8b по фактическим логам и выводу `verify`.
+Прогон `exp1-20261129-002051`. Время — UTC из логов, для первой строки
+`verify` — MSK. Артефакты: `runs/exp1-20261129-002051/` (в `.gitignore`), ниже
+ключевые выдержки.
+
+**Перед kill** (21:21:43.5, через 30 с после старта продюсеров):
+
+```
+p0 committed=14886 end=14888 lag=2   owner=consumer-1
+p1 committed=11639 end=11873 lag=234 owner=consumer-2
+p2 committed=11033 end=11139 lag=106 owner=consumer-3
+21:21:43.527 kill -9 consumer-2 (owns partition 1)
+21:21:43.806 killed consumer-2
+```
+
+Перегрузка сработала как задумано: backlog накопился на p1 (234) и p2 (106),
+жертвой выбран `consumer-2`.
+
+**Состояние p1 после kill** (`group-after-kill.txt`):
+
+```
+21:21:43.902 committed=11689 end=11962 lag=273 owner=consumer-2
+21:21:51.197 committed=11689 end=12312 lag=623 owner=consumer-2
+21:21:53.641 committed=11689 end=12428 lag=739 owner=consumer-1
+21:21:56.078 committed=11839 end=12545 lag=706 owner=consumer-1
+```
+
+**Логи консьюмеров:**
+
+```
+consumer-2 21:21:42.800 INFO "sent to dlt" … partition=1 offset=11671        ← последняя строка убитого пода
+consumer-3 21:21:53.587 INFO "batch aborted: rebalance is waiting" completed="p2=11507" rewind="p2=11508"
+consumer-3 21:21:53.588 INFO "rewound fetch position to first unfinished record" offsets="p2=11508"
+consumer-1 21:21:53.595 INFO "partitions assigned" partitions=[1] committed="p1=11689" generation=23
+consumer-1 21:21:53.599 INFO "partition first record after assignment" partition=1 offset=11689
+consumer-1 21:21:53.622 INFO "duplicate discarded" … seq=111 partition=1 offset=11689 same_content=true
+   … ещё 17 строк, оффсеты 11690–11706 …
+consumer-1 21:21:54.014 INFO "duplicate discarded" … seq=112 partition=1 offset=11707 same_content=true
+```
+
+**Сверка sink** (`sink.txt`):
+
+```
+victim rows at or after resume offset              19  11689 11707
+duplicate attempts on that partition               19  11689 11707 consumer-1
+victim rows not matched by a duplicate attempt      0
+```
+
+В `events_sink` по p1: `consumer-2` записал оффсеты 10367–11707, `consumer-1`
+— с 11708. Строки 11689–11707 остались за `consumer-2` (оригинал), а попытки
+`consumer-1` записаны в `duplicate_attempts`.
+
+**`verify`** (после завершения продюсеров, lag 0):
+
+```
+fadet 2026-11-29 00:23:12 MSK +03:00
+run: exp1-20261129-002051  expected: 3 producers x 10 users x 300 events = 9000
+boundary:
+  group events-processor: state=Stable lag=0 [p0=0 p1=0 p2=0] (before) / 0 [p0=0 p1=0 p2=0] (after)
+  events end offsets: p0=16108 p1=13967 p2=13057
+  events.dlt read without consumer group up to high watermarks p0=170 p1=132 p2=154
+  sink read in one REPEATABLE READ snapshot after the DLT read
+status: FINAL (lag 0, events topic unchanged during verification)
+completeness (sink + events.dlt, DLT deduplicated by event_id):
+  sink events: 8814
+  dlt events: 186 distinct (186 records, 0 extra copies, 0 without required headers)
+  accounted: 9000/9000  missing: 0
+  users without any event: 0
+  users with gaps: 0
+  seq conflicts (same user+seq, different event_id): 0
+  events both in sink and dlt: 0
+  unexpected events (outside the run's users/seq range): 0
+duplicates discarded by the sink:
+  attempts: 19 (distinct event_ids: 19, different content: 0)
+ordering (sink insert order per user; duplicates and dlt excluded):
+  violations: 0 in 0 users (stored out_of_order flags: 0)
+result: OK
+```
+
+#### Сравнение с гипотезой
+
+| № | Гипотеза | Наблюдение | Итог |
+|---|---|---|---|
+| 1 | ребаланс через ~10–11 с | kill 21:21:43.806, `partitions assigned` у `consumer-1` 21:21:53.595: **9,8 с**. До этого `describe` продолжал показывать `owner=consumer-2`: участник ещё числился в группе, lag p1 рос 273 → 739 | подтверждена. Чуть меньше 10 с, потому что session timeout отсчитывается от последнего heartbeat, который был до kill (интервал 1 с) |
+| 2 | переназначается только осиротевшая партиция | `consumer-1` получил `[1]`, свою p0 сохранил; `consumer-3` сохранил p2, но его пачка была прервана и откачена на 11508 | подтверждена |
+| 3 | новый владелец начинает с закоммиченного `X` | `committed=p1=11689`, первая запись 11689 | подтверждена |
+| 4 | повтор = записи убитого с оффсетом `≥ X`, 0–49 штук, каждая — строка в `duplicate_attempts` | 19 записей 11689–11707: 19 строк в `duplicate_attempts` (pod `consumer-1`, `same_content=true`), строк без пары 0. Poison в окне не было, лишних копий в DLT 0 | подтверждена |
+| 5 | потерь нет, `verify` OK | `FINAL`, `accounted 9000/9000`, `attempts: 19`, `result: OK`, код 0 | подтверждена |
+| 6 | нарушений порядка нет | `violations: 0` | подтверждена |
+| 7 | на убитом поде нет `revoked`/`stopped`/итогов | последняя строка `consumer-2` — 21:21:42.800, дальше до перезапуска ни одной | подтверждена |
+
+**Расхождения и уточнения:**
+
+- **Консьюмеры перезапустились в начале эксперимента.** В 21:21:08
+  `docker compose up -d` в скрипте пересоздал `consumer-1..3` (generation 22,
+  назначения p0 / p1 / p2 с закоммиченных 14008 / 10367 / 9757). Причина:
+  образ `highload-hw2-app:local` был пересобран на шаге 7 вместе с `verify`.
+  Код консьюмера с шага 6 не менялся. Продюсеры стартовали в 21:21:11, после
+  этого ребаланса, поэтому на эксперимент он не повлиял.
+
+- **Оффсет «перед kill» ≠ `X`.** Снимок за 0,3 с до kill показывал
+  `committed=11639`, а новый владелец начал с 11689: между снимком и kill
+  `consumer-2` успел закоммитить ещё одну пачку. Поэтому скрипт берёт `X`
+  из лога `partitions assigned` нового владельца, а не из снимка.
+  Значения согласуются: убитый под успел обработать 19 записей новой пачки
+  (≈ 22 мс на запись, около 0,4 с) до SIGKILL.
+- **Почему lag p1 продолжал расти после переназначения** (до 1296 к
+  21:22:25). `consumer-1` в одиночку обрабатывал p0 и p1 последовательно,
+  около 50 событий/с на обе партиции, а продюсеры ещё работали. В
+  21:22:10–21:22:18 коммиты p1 стояли на 12382: `consumer-1` в это время
+  вставил 337 записей p0 и ни одной из p1 (очередные poll вернули пачки p0).
+  После остановки продюсеров backlog рассосался.
+- **Тайминги скрипта отличаются от описанных.** 25 снимков группы заняли
+  около 59 с, а не 25: каждый вызов `kafka-consumer-groups.sh` запускает JVM
+  (≈ 2,4 с). Поэтому `docker compose start consumer-2` был вызван через 77 с
+  после kill, а не через 40. Сообщение `consumer starting` появилось ещё через
+  9,4 с, в 21:23:09.8. К этому моменту продюсеры закончили и p1 была
+  обработана до конца. Cooperative-sticky вернул p1 перезапущенному
+  `consumer-2` (`consumer-1 revoked [1]`, `consumer-2 assigned [1]
+  committed=p1=13967`), но обрабатывать там было уже нечего. Повторное
+  подключение под нагрузкой в этом прогоне не наблюдалось.
+
+**Вывод.** Kafka гарантировала сохранность закоммиченного оффсета и
+исключение мёртвого участника по session timeout. Приложение превратило
+повторную доставку незакоммиченного хвоста (19 записей) в 19 учтённых
+дублей, без потерь и без нарушений порядка. Окно повторной доставки — это
+ровно часть пачки, обработанная после последнего коммита.
+
+#### Скриншоты
+
+Не больше двух, их снимает автор работы:
+
+1. `scripts/exp1-show.sh runs/exp1-20261129-002051`: таймлайн, переназначение
+   p1, первая запись 11689, дубли 11689–11707, сверка sink.
+2. `GITHUB_LOGIN=fadet RUN_ID=exp1-20261129-002051 docker compose run --rm --no-deps verify`.
