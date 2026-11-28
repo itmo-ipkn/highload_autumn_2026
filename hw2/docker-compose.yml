@@ -41,6 +41,18 @@ x-producer-env: &producer-env
   KEY_MODE: ${KEY_MODE:-user_id}
   RATE: ${RATE:-40}
 
+x-consumer: &consumer
+  <<: *app
+  command: [python, consumer.py]
+  volumes: [sink:/sink]
+  stop_grace_period: 135s
+
+x-consumer-env: &consumer-env
+  <<: *app-env
+  SINK_PATH: /sink/events.sqlite
+  PROCESSING_DELAY_MS: ${PROCESSING_DELAY_MS:-30}
+  COMMIT_INTERVAL: ${COMMIT_INTERVAL:-3}
+
 services:
   broker-1:
     <<: *broker
