@@ -98,7 +98,18 @@ services:
     <<: *producer
     environment: {<<: *producer-env, POD_ID: 3}
 
+  consumer-1:
+    <<: *consumer
+    environment: {<<: *consumer-env, POD_ID: 1}
+  consumer-2:
+    <<: *consumer
+    environment: {<<: *consumer-env, POD_ID: 2}
+  consumer-3:
+    <<: *consumer
+    environment: {<<: *consumer-env, POD_ID: 3}
+
 volumes:
   broker-1:
   broker-2:
   broker-3:
+  sink:
