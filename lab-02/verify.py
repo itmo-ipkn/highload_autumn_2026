@@ -91,14 +91,14 @@ def main() -> None:
                 gaps.append(
                     f"{user_id} с seq {seq} нет в топиках"
                 )
-    print(f"Эксперимент 1: {len(gaps)} записей")
+    print(f"проверка 1: {len(gaps)} записей")
     for line in gaps[:10]:
         print(f"{line}")
 
     # Check1
 
     duplicates = sum(row[2] for row in stats)
-    print(f"Эксперимент 2: {duplicates}")
+    print(f"проверка 2: {duplicates}")
 
     # Check3
 
@@ -108,7 +108,7 @@ def main() -> None:
         if seq < last_seq.get(user_id, 0):
             violations += 1
         last_seq[user_id] = max(last_seq.get(user_id, 0), seq)
-    print(f"Эксперимент 3: {violations}")
+    print(f"проверка 3: {violations}")
 
     ok = not gaps and not violations
     print("Итог: ", "PASS" if ok else "FAIL")
