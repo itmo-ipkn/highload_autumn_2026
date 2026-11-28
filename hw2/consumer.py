@@ -4,10 +4,13 @@ import os
 import sqlite3
 import time
 
-from confluent_kafka import Consumer, KafkaException, TopicPartition
+from confluent_kafka import Consumer, KafkaException, Producer, TopicPartition
 
-from common import BOOTSTRAP, EVENTS, GROUP, SINK, Shutdown, configure_logging
+from common import BOOTSTRAP, DLT, EVENTS, GROUP, SINK, Shutdown, configure_logging, producer_config
 
+
+class PoisonEvent(Exception):
+    pass
 
 def open_sink(path):
     db = sqlite3.connect(path, timeout=15)
