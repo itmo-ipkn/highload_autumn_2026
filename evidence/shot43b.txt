@@ -1,0 +1,9 @@
+$ docker compose logs producer-1 | grep 'started instance'
+producer-1  | [main] INFO ProducerApp - started instance=producer-1 keyMode=none rate=20/s users=10 topic=events
+$ kafka-console-consumer.sh --topic events --from-beginning | grep '"user_id":"u-1-0"' | cut -f1 | sort | uniq -c
+  (KEY_MODE=user_id, events of this run)
+    447 Partition:0
+  (KEY_MODE=none, events of this run)
+    650 Partition:0
+     38 Partition:1
+     35 Partition:2

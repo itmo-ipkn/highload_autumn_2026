@@ -1,0 +1,12 @@
+$ docker compose start kafka-1 kafka-2
+$ kafka-topics.sh --describe --topic events | grep Partition:
+	Topic: events	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 3,1,2	Elr: 	LastKnownElr: 
+	Topic: events	Partition: 1	Leader: 3	Replicas: 1,2,3	Isr: 3,1,2	Elr: 	LastKnownElr: 
+	Topic: events	Partition: 2	Leader: 3	Replicas: 2,3,1	Isr: 3,1,2	Elr: 	LastKnownElr: 
+
+$ GITHUB_LOGIN=stanislav ./verify.sh
+GitHub login: stanislav | verified at 2026-11-28 19:23:21 UTC
+users=30 source_events=17958 sink_events=17601 dlt_events=357 users_with_gaps=0
+duplicate_drops=1
+dlt_reasons={poison=357}
+total_out_of_order_pairs=0
