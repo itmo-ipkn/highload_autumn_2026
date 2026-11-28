@@ -180,6 +180,24 @@ services:
     <<: *consumer
     environment: {<<: *consumer-env, CONSUMER_POD: consumer-3}
 
+  verify:
+    image: highload-hw2-app:local
+    build: .
+    entrypoint: ["/usr/local/bin/verify"]
+    profiles: [tools]
+    restart: "no"
+    environment:
+      GITHUB_LOGIN: ${GITHUB_LOGIN:-}
+      TZ: ${TZ:-Europe/Moscow}
+      RUN_ID: ${RUN_ID:-}
+      PRODUCERS: ${PRODUCERS:-3}
+      USERS_PER_PRODUCER: ${USERS_PER_PRODUCER:-10}
+      EVENTS_PER_USER: ${EVENTS_PER_USER:-300}
+      KAFKA_BROKERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
+      DLT_TOPIC: events.dlt
+      CONSUMER_GROUP: events-processor
+      SINK_DSN: postgres://${POSTGRES_USER:-sink}:${POSTGRES_PASSWORD:-sink}@postgres:5432/${POSTGRES_DB:-sink}?sslmode=disable
+
 volumes:
   kafka-1-data:
   kafka-2-data:
