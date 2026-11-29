@@ -1,0 +1,52 @@
+name: bigdata-lab
+
+x-hadoop: &hadoop
+  image: apache/hadoop:3.5.0
+  platform: linux/amd64
+  user: root
+  environment: &hadoop-env
+    HADOOP_HEAPSIZE_MAX: "512"
+    CORE-SITE.XML_fs.defaultFS: hdfs://namenode:9000
+    HDFS-SITE.XML_dfs.replication: "3"
+    HDFS-SITE.XML_dfs.namenode.name.dir: /data/name
+    HDFS-SITE.XML_dfs.datanode.data.dir: /data/data
+
+services:
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    command: [hdfs, namenode]
+    environment:
+      <<: *hadoop-env
+      ENSURE_NAMENODE_DIR: /data/name/current
+    ports:
+      - "127.0.0.1:9870:9870"
+    volumes:
+      - namenode-data:/data
+
+  datanode1:
+    <<: *hadoop
+    hostname: datanode1
+    command: [hdfs, datanode]
+    volumes:
+      - datanode1-data:/data
+
+  datanode2:
+    <<: *hadoop
+    hostname: datanode2
+    command: [hdfs, datanode]
+    volumes:
+      - datanode2-data:/data
+
+  datanode3:
+    <<: *hadoop
+    hostname: datanode3
+    command: [hdfs, datanode]
+    volumes:
+      - datanode3-data:/data
+
+volumes:
+  namenode-data:
+  datanode1-data:
+  datanode2-data:
+  datanode3-data:
