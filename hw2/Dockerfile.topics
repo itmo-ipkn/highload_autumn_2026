@@ -1,0 +1,3 @@
+FROM apache/kafka:4.1.1
+COPY --chmod=0444 topics.sh /topics.sh
+ENTRYPOINT ["sh", "/topics.sh"]
