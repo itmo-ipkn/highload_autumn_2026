@@ -1,0 +1,56 @@
+x-hadoop: &hadoop
+  image: apache/hadoop:3.5.0
+  user: root
+  restart: always
+
+x-datanode: &datanode
+  <<: *hadoop
+  depends_on:
+    - namenode
+  entrypoint: ["/init-datanode.sh"]
+
+services:
+   namenode:
+      <<: *hadoop
+      container_name: namenode
+      hostname: namenode
+      ports:
+        - "9870:9870"
+      volumes:
+        - namenode_volume:/opt/hadoop/data/nameNode
+        - ./config:/opt/hadoop/etc/hadoop
+        - ./entrypoints/start-hdfs.sh:/start-hdfs.sh
+      entrypoint: ["/start-hdfs.sh"]
+
+   datanode1:
+      <<: *datanode
+      container_name: datanode1
+      hostname: datanode1
+      volumes:
+        - datanode1_volume:/opt/hadoop/data/dataNode
+        - ./config:/opt/hadoop/etc/hadoop
+        - ./entrypoints/init-datanode.sh:/init-datanode.sh
+
+   datanode2:
+      <<: *datanode
+      container_name: datanode2
+      hostname: datanode2
+      volumes:
+        - datanode2_volume:/opt/hadoop/data/dataNode
+        - ./config:/opt/hadoop/etc/hadoop
+        - ./entrypoints/init-datanode.sh:/init-datanode.sh
+
+   datanode3:
+      <<: *datanode
+      container_name: datanode3
+      hostname: datanode3
+      volumes:
+        - datanode3_volume:/opt/hadoop/data/dataNode
+        - ./config:/opt/hadoop/etc/hadoop
+        - ./entrypoints/init-datanode.sh:/init-datanode.sh
+
+volumes:
+  namenode_volume:
+  datanode1_volume:
+  datanode2_volume:
+  datanode3_volume:
