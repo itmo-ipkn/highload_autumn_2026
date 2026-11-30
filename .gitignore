@@ -6,5 +6,6 @@ prometheus_client_data/
 .DS_Store
 
 *.env
+*.csv
 users.acl
 prometheus_users.yml

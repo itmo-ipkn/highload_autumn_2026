@@ -6,3 +6,4 @@ venv/
 **/*.pot
 **/*.pyc
 **/*.pid
+**/*.csv
