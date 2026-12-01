@@ -7,6 +7,10 @@ repositories {
     mavenCentral()
 }
 
+dependencies {
+    compileOnly("org.apache.hadoop:hadoop-client-api:3.5.0")
+}
+
 kotlin {
     jvmToolchain(17)
 }
