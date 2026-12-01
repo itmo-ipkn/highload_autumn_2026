@@ -8,6 +8,7 @@ x-hadoop: &hadoop
     HADOOP_HEAPSIZE_MAX: "512"
     CORE-SITE.XML_fs.defaultFS: hdfs://namenode:9000
     HDFS-SITE.XML_dfs.replication: "3"
+    HDFS-SITE.XML_dfs.blocksize: "33554432"
     HDFS-SITE.XML_dfs.namenode.name.dir: /data/name
     HDFS-SITE.XML_dfs.datanode.data.dir: /data/data
 
@@ -23,6 +24,12 @@ services:
       - "127.0.0.1:9870:9870"
     volumes:
       - namenode-data:/data
+    healthcheck:
+      test: [CMD, curl, -fsS, -o, /dev/null, "http://localhost:9870/"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
 
   datanode1:
     <<: *hadoop
@@ -44,6 +51,26 @@ services:
     command: [hdfs, datanode]
     volumes:
       - datanode3-data:/data
+
+  hdfs-init:
+    <<: *hadoop
+    image: bigdata-lab-init:local
+    build:
+      context: .
+      dockerfile: hadoop/Dockerfile
+    command: [sh, /opt/init-hdfs.sh]
+    environment:
+      <<: *hadoop-env
+      GENERATOR_SEED: "${GENERATOR_SEED:-100}"
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode1:
+        condition: service_started
+      datanode2:
+        condition: service_started
+      datanode3:
+        condition: service_started
 
 volumes:
   namenode-data:
