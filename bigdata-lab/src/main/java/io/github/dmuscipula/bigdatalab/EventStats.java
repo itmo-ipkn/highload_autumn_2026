@@ -78,6 +78,7 @@ public class EventStats extends Configured implements Tool {
         Job job = Job.getInstance(getConf(), "event stats");
         job.setJarByClass(EventStats.class);
         job.setMapperClass(EventMapper.class);
+        job.setCombinerClass(EventReducer.class);
         job.setReducerClass(EventReducer.class);
         job.setOutputKeyClass(Text.class);
         job.setOutputValueClass(Text.class);

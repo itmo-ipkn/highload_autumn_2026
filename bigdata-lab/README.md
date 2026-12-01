@@ -1,6 +1,6 @@
 # bigdata-lab
 
-ДЗ №3 по курсу «Высоконагруженные системы». Сейчас подготовлены HDFS и автоматическая загрузка событий.
+ДЗ №3 по курсу «Высоконагруженные системы».
 
 ## Запуск
 
@@ -16,10 +16,8 @@ docker-compose logs -f hdfs-init
 
 ```sh
 docker-compose ps -a
-docker-compose exec namenode hdfs fsck /input/events.csv -files -blocks -locations
 ```
 
-Ожидаются статус `HEALTHY`, восемь блоков и `Live_repl=3` у каждого блока.
 Веб-интерфейс NameNode: http://localhost:9870.
 
 ## Данные
@@ -29,23 +27,21 @@ Kotlin-генератор создаёт CSV без заголовка разм�
 Seed задаётся через переменную окружения `GENERATOR_SEED`, по умолчанию `100`.
 
 Выбран блок 32 МиБ: файл разбивается на восемь блоков, их расположение удобно проверить через `fsck`. Для каждого блока задано три копии.
-`hdfs-init` дожидается готовности HDFS, генерирует и загружает `/input/events.csv`, затем ожидает появления трёх копий каждого блока. При повторном запуске существующий файл сохраняется.
-
-Остановка с сохранением томов:
-
-```sh
-docker-compose stop
-```
+`hdfs-init` автоматически генерирует и загружает `/input/events.csv`, затем дожидается трёх копий каждого блока. При повторном запуске существующий файл сохраняется.
 
 ## Размещение блоков
 
-Скриншот после команды `docker-compose exec namenode hdfs fsck /input/events.csv -files -blocks -locations`.
+```sh
+docker-compose exec namenode hdfs fsck /input/events.csv -files -blocks -locations
+```
+
+Ожидаются статус `HEALTHY`, восемь блоков и `Live_repl=3` у каждого блока.
 
 ![Блоки и расположение реплик events.csv](hdfs-blocks.png)
 
 ## MapReduce
 
-После сборки образа командой `docker-compose up -d --build` из `bigdata-lab`:
+Команды ниже выполняются из `bigdata-lab`:
 
 ```sh
 ./mapreduce /input/events.csv /output/events
@@ -57,4 +53,87 @@ docker-compose exec namenode hdfs dfs -cat /output/events/part-r-00000
 Java-задача считает количество событий и сумму `amount` по типам. Формат результата: `type`, количество, сумма, разделённые табуляцией.
 Суммы складываются через `BigDecimal`. Строки с неверным числом полей, пустыми полями или некорректной суммой пропускаются и учитываются в пользовательском Counter `BAD_ROWS`.
 
-Вычисления выполняются в local-режиме MapReduce внутри клиентского контейнера, вход и результат хранятся в HDFS. Для запуска используется образ init-сервиса с другой командой. Загрузка данных при этом не вызывается.
+Вычисления выполняются в local-режиме MapReduce внутри клиентского контейнера, вход и результат хранятся в HDFS.
+
+### Сравнение с combiner
+
+Оба прогона были выполнены на `/input/events.csv`. Прогон без combiner был сделан до его подключения, на коммите `8bf0ffc`. В текущей версии combiner включён.
+
+```sh
+./mapreduce /input/events.csv /output/events-combined
+```
+
+| Счётчик | Без combiner | С combiner |
+| --- | ---: | ---: |
+| Map output records | 5 251 794 | 5 251 794 |
+| Reduce input records | 5 251 794 | 24 |
+| BAD_ROWS | 5 257 | 5 257 |
+
+`Map output records` считает записи, выданные Mapper до combiner, поэтому его значение не изменилось. Без combiner все эти записи поступили в Reducer. С combiner количество и сумма предварительно складывались по типу события у каждой Map-задачи.
+
+В этом прогоне combiner оставил по три записи от каждой из восьми Map-задач — по одной на тип события. Поэтому `Reduce input records` уменьшился до `8 × 3 = 24`. Итоговые количества и суммы совпали.
+
+![Счётчики MapReduce с combiner](mapreduce-with-combiner.png)
+
+## Остановка DataNode
+
+Гипотеза перед экспериментом с `/input/events.csv`:
+
+При одном остановленном DataNode чтение файла и запуск задачи должно продолжится, а under-replicated blocks, полагаю, будет равен 8, т.к. у нас 8 блоков на трех DataNodes и dfs.replication=3.
+
+После возвращения DataNode under-replicated blocks будет 0.
+
+### Остановка и проверка реплик
+
+```sh
+docker-compose stop datanode3
+docker-compose ps -a datanode3
+docker-compose exec namenode hdfs fsck /input/events.csv -files -blocks -locations
+```
+
+Проверка `fsck` повторялась до появления `Under-replicated blocks: 8`, `Live_repl=2` у всех восьми блоков и `Missing blocks=0`.
+
+![Восемь блоков с недостаточной репликацией](hdfs-under-replicated.png)
+
+### Чтение файла и запуск задачи
+
+Полное чтение файла было проверено при остановленном `datanode3`:
+
+```sh
+docker-compose exec -T namenode hdfs dfs -cat /input/events.csv > /dev/null
+echo $?
+```
+
+Команда завершилась с кодом `0`.
+
+Затем была запущена задача с новым выходным каталогом:
+
+```sh
+./mapreduce /input/events.csv /output/events-two-nodes
+docker-compose exec -T namenode hdfs dfs -cat /output/events-two-nodes/part-r-00000
+```
+
+Условие завершения задачи: сообщение `completed successfully`. Счётчик `Map input records` составил `5 257 051`, на выходе было три записи. Количество и сумма по каждому типу совпали с результатом при трёх работающих DataNode.
+
+### Возвращение DataNode
+
+```sh
+docker-compose start datanode3
+docker-compose exec namenode hdfs fsck /input/events.csv -files -blocks -locations
+```
+
+Проверка повторялась до появления трёх DataNode, `Live_repl=3` у всех восьми блоков, `Under-replicated blocks=0` и `Missing blocks=0`.
+
+### Вывод
+
+Гипотеза подтвердилась: при остановке одного DataNode чтение файла и задача продолжили работать, результат не изменился. После возвращения узла восстановились три копии каждого блока и `Under-replicated blocks=0`.
+
+Изменение отчёта после остановки появилось с задержкой: потребовалось время на обнаружение отказа по heartbeat и фоновое обновление учёта реплик.
+
+## Остановка стенда
+
+Остановка с сохранением томов:
+
+```sh
+docker-compose stop
+```
