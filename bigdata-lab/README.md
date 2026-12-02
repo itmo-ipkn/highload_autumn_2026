@@ -130,6 +130,35 @@ docker-compose exec namenode hdfs fsck /input/events.csv -files -blocks -locatio
 
 Изменение отчёта после остановки появилось с задержкой: потребовалось время на обнаружение отказа по heartbeat и фоновое обновление учёта реплик.
 
+## ClickHouse
+
+Используется образ `clickhouse/clickhouse-server:26.8.52.10`. Данные хранятся в именованном томе `clickhouse-data`, подключённом к `/var/lib/clickhouse`.
+Порт `8123` используется для HTTP-запросов, `9000` — для подключения клиента по родному протоколу ClickHouse. Оба порта доступны с этого компьютера.
+Пользователь — `default`. Значение `CLICKHOUSE_PASSWORD` берётся из окружения или `.env` рядом с Compose. Если переменная не задана либо пуста, используется `clickhouse`. Файл `.env` необязателен и исключён из Git.
+
+Из `bigdata-lab`:
+
+```sh
+docker-compose up -d --wait clickhouse
+docker-compose ps clickhouse
+```
+
+Условие готовности — статус `healthy`: сервер успешно выполнил `SELECT 1`.
+
+Проверка через клиент внутри контейнера. Он использует переменную `CLICKHOUSE_PASSWORD`:
+
+```sh
+docker-compose exec -T clickhouse clickhouse-client --user default --query "SELECT version()"
+```
+
+Ожидаемый результат — `26.8.52.10`. Проверка через HTTP с компьютера:
+
+```sh
+curl --fail --user default --data-binary 'SELECT 1' http://localhost:8123/
+```
+
+Пароль вводится по запросу. Ожидаемый результат — `1`.
+
 ## Остановка стенда
 
 Остановка с сохранением томов:
