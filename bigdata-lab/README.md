@@ -159,6 +159,52 @@ curl --fail --user default --data-binary 'SELECT 1' http://localhost:8123/
 
 Пароль вводится по запросу. Ожидаемый результат — `1`.
 
+SQL-файлы из `clickhouse/init` выполняются при старте контейнера. После их добавления или изменения нужен повторный старт с сохранением тома:
+
+```sh
+docker-compose up -d --force-recreate --wait clickhouse
+```
+
+### Таблица events
+
+Таблица `default.events` автоматически создаётся из `clickhouse/init/01_schema.sql`. `CREATE TABLE IF NOT EXISTS` сохраняет уже существующую таблицу.
+
+`PARTITION BY toYYYYMM(event_time)` разделяет данные по месяцам для удобства управления ими. `ORDER BY (event_type, event_time)` сортирует каждую порцию данных сначала по типу события, затем по времени. События одного типа оказываются рядом, что помогает отбирать покупки по `event_type = 'purchase'`.
+
+Просмотр созданной схемы:
+
+```sh
+docker-compose exec -T clickhouse clickhouse-client --user default --query "SHOW CREATE TABLE default.events FORMAT TSVRaw"
+```
+
+### Пользователь analyst_ro
+
+`clickhouse/init/02_users.sql` создаёт пользователя `analyst_ro` с паролем `analyst`. В SQL хранится SHA-256-хеш пароля. Пользователю разрешён только `SELECT` из `default.events`.
+
+Профиль `analyst_profile` задаёт `readonly=1`, до `2 000 000 000` байт памяти (2 ГБ) и до 30 секунд на запрос. Квота `analyst_quota` ограничивает число запросов до 100 на часовой интервал.
+
+Проверка чтения:
+
+```sh
+docker-compose exec -T clickhouse clickhouse-client --user analyst_ro --password analyst --query "SELECT count() FROM default.events"
+```
+
+Изменение данных и повышение лимитов этому пользователю запрещены.
+
+### Наполнение
+
+`clickhouse/init/03_seed.sql` добавляет 10 миллионов событий через `INSERT ... SELECT ... FROM numbers(10000000)`. Повторная вставка пропускается, если в таблице уже не меньше 10 миллионов строк.
+
+Время распределено с 1 сентября по 30 ноября 2026 года, `user_id` — от `1` до `100000`, страны — `RU`, `US`, `DE`, `FR`, `CN`.
+Ожидаемые доли типов: `view` — 60%, `click` — 25%, `add_to_cart` — 10%, `purchase` — 4%, `refund` — 1%.
+Для `view` и `click` сумма равна нулю. Для остальных типов перемножаются два случайных целых числа от 1 до 1000, затем результат делится на 100. Это даёт неравномерные суммы от `0.01` до `10000.00`.
+
+Проверка количества строк и периода:
+
+```sh
+docker-compose exec -T clickhouse clickhouse-client --user analyst_ro --password analyst --query "SELECT count(), min(event_time), max(event_time) FROM default.events"
+```
+
 ## Остановка стенда
 
 Остановка с сохранением томов:

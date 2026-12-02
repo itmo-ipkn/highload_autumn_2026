@@ -77,13 +77,15 @@ services:
     environment:
       CLICKHOUSE_PASSWORD: "${CLICKHOUSE_PASSWORD:-clickhouse}"
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+      CLICKHOUSE_ALWAYS_RUN_INITDB_SCRIPTS: "1"
     ports:
       - "127.0.0.1:8123:8123"
       - "127.0.0.1:9000:9000"
     volumes:
       - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: [CMD-SHELL, 'clickhouse-client --password "$$CLICKHOUSE_PASSWORD" --query "SELECT 1"']
+      test: [CMD-SHELL, 'clickhouse-client --host clickhouse --password "$$CLICKHOUSE_PASSWORD" --query "SELECT 1"']
       interval: 5s
       timeout: 5s
       retries: 30
