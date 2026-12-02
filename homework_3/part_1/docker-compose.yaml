@@ -7,50 +7,81 @@ x-datanode: &datanode
   <<: *hadoop
   depends_on:
     - namenode
+  healthcheck:
+    test: ["CMD", "curl", "-f", "http://localhost:9864"]
+    interval: 15s
+    timeout: 5s
+    retries: 5
+    start_period: 30s
   entrypoint: ["/init-datanode.sh"]
 
 services:
-   namenode:
-      <<: *hadoop
-      container_name: namenode
-      hostname: namenode
-      ports:
-        - "9870:9870"
-      volumes:
-        - namenode_volume:/opt/hadoop/data/nameNode
-        - ./config:/opt/hadoop/etc/hadoop
-        - ./entrypoints/start-hdfs.sh:/start-hdfs.sh
-      entrypoint: ["/start-hdfs.sh"]
+  namenode:
+    <<: *hadoop
+    container_name: namenode
+    hostname: namenode
+    ports:
+      - "9870:9870"
+    volumes:
+      - namenode_volume:/opt/hadoop/data/nameNode
+      - ./config:/opt/hadoop/etc/hadoop
+      - ./entrypoints/start-hdfs.sh:/start-hdfs.sh
+    healthcheck:
+      test: ["CMD-SHELL", "hdfs dfsadmin -safemode get | grep -q 'Safe mode is OFF'"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    entrypoint: ["/start-hdfs.sh"]
 
-   datanode1:
-      <<: *datanode
-      container_name: datanode1
-      hostname: datanode1
-      volumes:
-        - datanode1_volume:/opt/hadoop/data/dataNode
-        - ./config:/opt/hadoop/etc/hadoop
-        - ./entrypoints/init-datanode.sh:/init-datanode.sh
+  datanode1:
+    <<: *datanode
+    container_name: datanode1
+    hostname: datanode1
+    volumes:
+      - datanode1_volume:/opt/hadoop/data/dataNode
+      - ./config:/opt/hadoop/etc/hadoop
+      - ./entrypoints/init-datanode.sh:/init-datanode.sh
 
-   datanode2:
-      <<: *datanode
-      container_name: datanode2
-      hostname: datanode2
-      volumes:
-        - datanode2_volume:/opt/hadoop/data/dataNode
-        - ./config:/opt/hadoop/etc/hadoop
-        - ./entrypoints/init-datanode.sh:/init-datanode.sh
+  datanode2:
+    <<: *datanode
+    container_name: datanode2
+    hostname: datanode2
+    volumes:
+      - datanode2_volume:/opt/hadoop/data/dataNode
+      - ./config:/opt/hadoop/etc/hadoop
+      - ./entrypoints/init-datanode.sh:/init-datanode.sh
 
-   datanode3:
-      <<: *datanode
-      container_name: datanode3
-      hostname: datanode3
-      volumes:
-        - datanode3_volume:/opt/hadoop/data/dataNode
-        - ./config:/opt/hadoop/etc/hadoop
-        - ./entrypoints/init-datanode.sh:/init-datanode.sh
+  datanode3:
+    <<: *datanode
+    container_name: datanode3
+    hostname: datanode3
+    volumes:
+      - datanode3_volume:/opt/hadoop/data/dataNode
+      - ./config:/opt/hadoop/etc/hadoop
+      - ./entrypoints/init-datanode.sh:/init-datanode.sh
+
+  generator:
+    build:
+      context: ./generator
+    image: csv_generator
+    pull_policy: never
+    restart: on-failure:3
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - ./generator/entrypoint.sh:/entrypoint.sh
+      - ./generator/hdfscli_config.cfg:/hdfscli_config.cfg
+      - generator_volume:/data
+    environment:
+      GENERATION_ENABLED: yes
+      HDFSCLI_CONFIG: /hdfscli_config.cfg
+    entrypoint: ["/entrypoint.sh"]
 
 volumes:
   namenode_volume:
   datanode1_volume:
   datanode2_volume:
   datanode3_volume:
+  generator_volume:
