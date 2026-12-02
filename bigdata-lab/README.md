@@ -205,6 +205,34 @@ docker-compose exec -T clickhouse clickhouse-client --user analyst_ro --password
 docker-compose exec -T clickhouse clickhouse-client --user analyst_ro --password analyst --query "SELECT count(), min(event_time), max(event_time) FROM default.events"
 ```
 
+### Аналитические запросы
+
+В `clickhouse/queries.sql` находятся три запроса: число событий по типу и часу, топ-10 пользователей по сумме покупок и перцентили `amount` по странам.
+
+Запуск из `bigdata-lab`:
+
+```sh
+docker-compose exec -T clickhouse clickhouse-client \
+  --user analyst_ro --password analyst \
+  --multiquery --echo --time --format PrettyCompact < clickhouse/queries.sql
+```
+
+`--echo` выводит текст каждого запроса, `--time` — время его выполнения в секундах по измерению клиента. В первом запросе `LIMIT 15` сокращает вывод для скриншота.
+
+Массив `amount_quantiles` содержит p50, p90 и p99 в этом порядке. Функция [quantiles](https://clickhouse.com/docs/reference/functions/aggregate-functions/quantiles) возвращает приближённые значения, которые могут различаться между запусками. Нулевой p50 ожидаем: около 85% событий — это `view` и `click` с нулевой суммой.
+
+Скриншоты запросов и результатов на 10 миллионах событий:
+
+![Число событий по типу и часу](clickhouse-events-by-hour.png)
+
+![Топ-10 пользователей по сумме покупок](clickhouse-top-buyers.png)
+
+![Перцентили суммы по странам](clickhouse-amount-quantiles.png)
+
+В показанном прогоне на таблице из 10 миллионов событий каждый из трёх агрегирующих запросов выполнился менее чем за 0.2 секунды по измерению клиента.
+
+Можно предположить, что в построчной БД такие запросы, вероятно, выполнялись бы дольше.
+
 ## Остановка стенда
 
 Остановка с сохранением томов:
