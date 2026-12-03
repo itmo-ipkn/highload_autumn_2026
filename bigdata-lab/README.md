@@ -233,6 +233,24 @@ docker-compose exec -T clickhouse clickhouse-client \
 
 Можно предположить, что в построчной БД такие запросы, вероятно, выполнялись бы дольше.
 
+## Redis
+
+Используется образ `redis:7.4.12-alpine`, порт `6379` доступен с этого компьютера. Каталог `/data` подключён к именованному тому `redis-data`.
+
+`appendonly yes` включает AOF — журнал изменений для восстановления состояния. `appendfsync everysec` задаёт сброс журнала на устойчивое хранилище примерно раз в секунду. При аварии возможна потеря примерно последней секунды изменений.
+
+Для лимитера выбраны `maxmemory 64mb` (64 МиБ) и `maxmemory-policy noeviction`. Если ключи будут вытесняться, то счетчик запросов может сброситься.
+
+Из `bigdata-lab`:
+
+```sh
+docker-compose up -d --wait redis
+docker-compose exec -T redis redis-cli PING
+docker-compose exec -T redis redis-cli CONFIG GET appendonly appendfsync maxmemory maxmemory-policy
+```
+
+Ожидаются `PONG`, `appendonly=yes`, `appendfsync=everysec`, `maxmemory=67108864` и `maxmemory-policy=noeviction`. `maxmemory` выводится в байтах.
+
 ## Остановка стенда
 
 Остановка с сохранением томов:
