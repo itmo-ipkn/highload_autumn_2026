@@ -1,0 +1,27 @@
+FROM golang:1.26-alpine AS builder
+
+WORKDIR /app
+
+COPY go.mod ./
+RUN go mod download
+
+COPY cmd/ ./cmd/
+COPY internal/ ./internal/
+
+RUN CGO_ENABLED=0 GOOS=linux go build -o /out/mapper ./cmd/mapper
+RUN CGO_ENABLED=0 GOOS=linux go build -o /out/combiner ./cmd/combiner
+RUN CGO_ENABLED=0 GOOS=linux go build -o /out/reducer ./cmd/reducer
+
+FROM hdfs-mr-hadoop:local
+
+USER root
+
+RUN mkdir -p /opt/go/bin
+COPY --from=builder /out/* /opt/go/bin/
+
+RUN chmod 0755 /opt/go/bin/* && chown -R hadoop /opt/go/bin
+
+ENV PATH="/opt/go/bin:${PATH}"
+
+USER hadoop
+WORKDIR /opt/hadoop

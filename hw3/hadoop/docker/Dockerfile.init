@@ -1,0 +1,24 @@
+FROM golang:1.26-alpine AS builder
+
+WORKDIR /app
+
+COPY go.mod ./
+RUN go mod download
+
+COPY cmd/ ./cmd/
+COPY internal/ ./internal/
+
+RUN CGO_ENABLED=0 GOOS=linux go build -o /out/csv_generator ./cmd/csv_generator
+
+FROM hdfs-mr-hadoop:local
+
+USER root
+
+COPY --from=builder /out/csv_generator /opt/go/bin/csv_generator
+
+RUN chmod 0755 /opt/go/bin/csv_generator && chown -R hadoop /opt/go/bin
+
+ENV PATH="/opt/go/bin:${PATH}"
+
+USER hadoop
+WORKDIR /opt/hadoop
