@@ -65,6 +65,8 @@ services:
     build:
       context: ./generator
     image: csv_generator
+    container_name: generator
+    hostname: generator
     pull_policy: never
     restart: on-failure:3
     depends_on:
@@ -74,10 +76,56 @@ services:
       - ./generator/entrypoint.sh:/entrypoint.sh
       - ./generator/hdfscli_config.cfg:/hdfscli_config.cfg
       - generator_volume:/data
+    env_file:
+      - .env
     environment:
-      GENERATION_ENABLED: yes
       HDFSCLI_CONFIG: /hdfscli_config.cfg
     entrypoint: ["/entrypoint.sh"]
+
+  resourcemanager:
+    <<: *hadoop
+    container_name: resourcemanager
+    hostname: resourcemanager
+    ports:
+      - "8088:8088"
+    volumes:
+      - ./config:/opt/hadoop/etc/hadoop
+      - ./mapred:/tmp/mapred
+    command: ["yarn", "resourcemanager"]
+
+  historyserver:
+    <<: *hadoop
+    container_name: historyserver
+    hostname: historyserver
+    ports:
+      - "19888:19888"
+    volumes:
+      - ./config:/opt/hadoop/etc/hadoop
+    command: ["mapred", "historyserver"]
+
+  nodemanager1:
+    <<: *hadoop
+    container_name: nodemanager1
+    hostname: nodemanager1
+    volumes:
+      - ./config:/opt/hadoop/etc/hadoop
+    command: ["yarn", "nodemanager"]
+
+  nodemanager2:
+    <<: *hadoop
+    container_name: nodemanager2
+    hostname: nodemanager2
+    volumes:
+      - ./config:/opt/hadoop/etc/hadoop
+    command: ["yarn", "nodemanager"]
+
+  nodemanager3:
+    <<: *hadoop
+    container_name: nodemanager3
+    hostname: nodemanager3
+    volumes:
+      - ./config:/opt/hadoop/etc/hadoop
+    command: ["yarn", "nodemanager"]
 
 volumes:
   namenode_volume:
