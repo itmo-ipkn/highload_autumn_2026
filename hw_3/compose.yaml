@@ -1,0 +1,59 @@
+x-hadoop-build: &hadoop-build
+  context: ./hadoop
+  args:
+    HADOOP_BASE: ${HADOOP_BASE:-apache/hadoop:3.4.1}
+    CENTOS_MIRROR: ${CENTOS_MIRROR:-https://mirror.yandex.ru/centos/7.9.2009}
+
+services:
+  namenode:
+    build: *hadoop-build
+    hostname: namenode
+    command: [bash, /lab/node.sh, namenode]
+    ports: ['9870:9870']
+    volumes: [nn:/data/name, './hadoop:/lab:ro']
+  datanode1: &dn
+    build: *hadoop-build
+    hostname: datanode1
+    command: [bash, /lab/node.sh, datanode]
+    depends_on: [namenode]
+    volumes: [dn1:/data/data, './hadoop:/lab:ro']
+  datanode2:
+    <<: *dn
+    hostname: datanode2
+    volumes: [dn2:/data/data, './hadoop:/lab:ro']
+  datanode3:
+    <<: *dn
+    hostname: datanode3
+    volumes: [dn3:/data/data, './hadoop:/lab:ro']
+  hdfs-init:
+    build: *hadoop-build
+    command: [bash, /lab/init.sh]
+    depends_on: [datanode1, datanode2, datanode3]
+    volumes: ['./hadoop:/lab:ro']
+  clickhouse:
+    image: ${CLICKHOUSE_IMAGE:-clickhouse/clickhouse-server:25.3.8.23}
+    ports: ['8123:8123', '9000:9000']
+    environment:
+      CLICKHOUSE_PASSWORD: DefaultLab_2026
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: '1'
+    volumes: [ch:/var/lib/clickhouse, './clickhouse:/docker-entrypoint-initdb.d:ro']
+  redis:
+    image: ${REDIS_IMAGE:-redis:7.4.2-alpine}
+    command: [redis-server, --appendonly, 'yes', --maxmemory, 128mb, --maxmemory-policy, noeviction]
+    ports: ['127.0.0.1:6379:6379']
+    volumes: [redis:/data]
+  redis-load:
+    build:
+      context: ./redis
+      args:
+        PYTHON_BASE: ${PYTHON_BASE:-python:3.12-slim}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://mirror.yandex.ru/pypi/web/simple/}
+    profiles: [tools]
+    depends_on: [redis]
+volumes:
+  nn:
+  dn1:
+  dn2:
+  dn3:
+  ch:
+  redis:

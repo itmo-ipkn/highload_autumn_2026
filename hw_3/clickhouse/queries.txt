@@ -1,0 +1,3 @@
+SELECT event_type,toStartOfHour(event_time) AS hour,count() AS events FROM lab.events GROUP BY event_type,hour ORDER BY hour,event_type LIMIT 25;
+SELECT user_id,sum(amount) AS total FROM lab.events WHERE event_type='purchase' GROUP BY user_id ORDER BY total DESC LIMIT 10;
+SELECT country,quantiles(0.5,0.9,0.99)(amount) AS q FROM lab.events GROUP BY country ORDER BY country;
