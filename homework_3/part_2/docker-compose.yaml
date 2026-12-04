@@ -1,0 +1,16 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.9
+    container_name: clickhouse
+    hostname: clickhouse
+    env_file:
+      - .env
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./sql:/docker-entrypoint-initdb.d
+
+volumes:
+  clickhouse_data:
