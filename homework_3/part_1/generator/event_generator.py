@@ -12,6 +12,8 @@ class EventType(enum.Enum):
     RETURNED = "returned"
     LOST = "lost"
     FOUND = "found"
+    RESERVED = "reserved"
+    SHIPPED = "shipped"
 
 
 @dataclass
@@ -35,12 +37,7 @@ class Event:
 class EventGenerator:
     def __init__(self, event_count: int, user_count: int = 100) -> None:
         self.event_count = event_count
-        self.event_types: list[EventType] = [
-            EventType.FOUND,
-            EventType.LOST,
-            EventType.RETURNED,
-            EventType.SOLD,
-        ]
+        self.event_types: list[EventType] = [e_type for e_type in EventType]
         self.users: list[uuid.UUID] = [uuid.uuid4() for _ in range(user_count)]
         self.max_time_gap_ms = 5000
         self.time_lower_bound = datetime(2026, 9, 1, 0, 0, tzinfo=timezone.utc)
