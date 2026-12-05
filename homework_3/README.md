@@ -32,15 +32,15 @@
 **Эксперимент:** гипотеза подтверждена, файл доступен к чтению, задача запускается и завершается успешно.Скриншоты не приложены в силу отсутствия какой-либо новой информации на них по сравнению с уже приведенными. При восстановлении ноды репликация тоже восстанавливается.
 
 ### Запуск
-- Копируем переменные окружения:
+- Копируем переменные окружения
 ```sh
 make cp_env
 ```
-- Собираем образ генератора:
+- Собираем образ генератора
 ```sh
 make build
 ```
-- Запускаем все сервисы:
+- Запускаем все сервисы
 ```sh
 docker compose up -d
 ```
@@ -69,6 +69,101 @@ make cat_results_with_combiner
 make rm_outdated_results
 ```
 - Останавливаем все сервисы
+```sh
+docker compose down
+```
+
+## Часть 2. Clickhouse
+### Описание
+Сервис аналитики на основе `Clickhouse`. База данных инициализируется при первом запуске на основе представленных скриптов.
+
+1. `01_schema.sql` - создание таблицы `events`.
+```sql
+CREATE TABLE IF NOT EXISTS events
+(
+    event_time DateTime,
+    event_type LowCardinality(String),
+    user_id UInt64,
+    country LowCardinality(String),
+    amount Decimal(12, 2)
+)
+ENGINE = MergeTree
+PARTITION BY toYYYYMM(event_time)
+ORDER BY event_time;
+```
+2. `02_users.sql` - создание пользователя `analyst_ro` (с предустановленным паролем `my_password`).
+```sql
+CREATE SETTINGS PROFILE IF NOT EXISTS analyst_profile
+SETTINGS
+    readonly = 1,
+    max_memory_usage = 2147483648,
+    max_execution_time = 30;
+
+CREATE USER IF NOT EXISTS analyst_ro IDENTIFIED WITH sha256_hash BY '0C268556C1680BEF0640AAC1E7187566704208398DA31F03D18C74F5C5BE5053' SALT '4FB16307F5E10048196966DD7E6876AE53DE6A1D1F625488482C75F14A5097C7' PROFILE 'analyst_profile';
+
+CREATE QUOTA IF NOT EXISTS analyst_quota FOR INTERVAL 1 hour MAX queries = 100 TO analyst_ro;
+```
+Пароль пользователя `default` задается при инициации БД значением из переменных окружения.
+
+3. `03_seed.sql` - наполнение таблицы events 10_000_000 записей.
+
+### Аналитические запросы и результат их выполнения
+1. Число событий по `event_type` и `toStartOfHour(event_time)`.
+```sql
+SELECT
+    toStartOfHour(event_time),
+    event_type,
+    count(event_type)
+FROM events
+GROUP BY
+    toStartOfHour(event_time),
+    event_type
+ORDER BY toStartOfHour(event_time) ASC
+FORMAT PrettyCompact
+SETTINGS output_format_pretty_max_rows = 50;
+```
+![first_query](./part_2/screenshots/first_query.jpg)
+
+2. Топ-10 пользователей по сумме `amount` среди `purchase`.
+```sql
+SELECT
+    user_id,
+    SUM(amount) AS total
+FROM events
+WHERE
+    event_type='purchase'
+GROUP BY user_id
+ORDER BY total DESC
+LIMIT 10;
+```
+![second_query](./part_2/screenshots/second_query.jpg)
+
+3. quantiles(0.5, 0.9, 0.99)(amount) по странам.
+```sql
+SELECT
+    country,
+    event_type,
+    quantiles(0.5, 0.9, 0.99)(amount)
+FROM events
+GROUP BY
+    country,
+    event_type
+ORDER BY
+    country ASC,
+    event_type ASC;
+```
+![third_query](./part_2/screenshots/third_query.jpg)
+
+### Запуск
+- Копируем переменные окружения:
+```sh
+make cp_env
+```
+- Запускаем сервис
+```sh
+docker compose up -d
+```
+- Останавливаем сервис
 ```sh
 docker compose down
 ```
