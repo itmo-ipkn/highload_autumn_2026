@@ -2,12 +2,13 @@
 
 ## Summary
 
-- 3 независимых хранилища блоков
-- YARN ResourceManager
-- YARN worker для map/reduce контейнеров
-- Hadoop Streaming client для запуска Go mapper/combiner/reducer
-- Одноразовый сервис для генерации csv
-- Сервис с job history
+- HDFS: 1 NameNode и 3 DataNode с отдельными persistent volumes
+- Репликация HDFS: 3 копии каждого блока
+- YARN ResourceManager для управления вычислительными задачами
+- NodeManager для запуска MapReduce-контейнеров
+- Hadoop Streaming для запуска Go mapper, combiner и reducer
+- Одноразовый init-сервис для генерации CSV и загрузки файла в HDFS
+- JobHistory Server для просмотра истории MapReduce jobs
 
 ## Запуск
 
@@ -44,9 +45,6 @@ docker compose exec namenode hdfs dfs -stat 'path=%n bytes=%b block_size=%o repl
 ```
 ![Скриншот 1](screenshots/1_hdfs_fsck.png)
 
-![Скриншот 2](screenshots/2_hdfs_dfs.png)
-
-
 ## 2. Go MapReduce
 
 Реализация находится в `cmd/mapper`, `cmd/combiner`, `cmd/reducer`.
@@ -59,7 +57,7 @@ Mapper читает строки CSV из `stdin`. Проверяются:
 2. `event_id` и `user_id` — целые числа;
 3. `type` - один из: "PAGE_VIEW", "BUTTON_CLICK", "SEARCH", "FORM_SUBMIT", "DOWNLOAD"
 4. `produced_at`- RFC3339 timestamp;
-5. `amount` - `math/big.Rat`
+5. `amount` - приводится к `math/big.Rat`
 
 ### Запуск с комбайнером и без него
 
@@ -80,7 +78,7 @@ hadoop jar /opt/hadoop/share/hadoop/tools/lib/hadoop-streaming-3.5.0.jar \
 '
 
 # удалить результаты, если был запуск
-docker compose run --rm -T job hdfs dfs -cat "/results/counter-debug/part-*"
+docker compose run --rm -T job hdfs dfs -rm -r -f /results/counter-debug-combiner
 
 # запуск с комбайнером
 docker compose run --rm -T job bash -c '
@@ -95,9 +93,7 @@ hadoop jar /opt/hadoop/share/hadoop/tools/lib/hadoop-streaming-3.5.0.jar \
 '
 ```
 
-![Скриншот 3](screenshots/3_map_reduce_results.png)
-
-![Скриншот 4](screenshots/4_map_reduce_results_with_combiner.png)
+![Скриншот 2](screenshots/2_map_reduce_results_with_combiner.png)
 
 Количество `Map output records` одинаково в обоих запусках, поскольку этот счётчик учитывает записи, сформированные Mapper до локальной агрегации. При использовании Combiner количество `Reduce input records` уменьшилось до 35 за счет предварительной агрегации данных по ключу до передачи результатов Reducer через Shuffle. Количество некорректных записей в обоих запусках одинаковое — 398. Оба запуска сформировали по 5 итоговых записей — по одной для каждого типа события. Результаты агрегации с Combiner и без него совпадают.
 
@@ -106,10 +102,10 @@ hadoop jar /opt/hadoop/share/hadoop/tools/lib/hadoop-streaming-3.5.0.jar \
 ### Гипотеза до эксперимента
 
 При `dfs.replication=3` и трёх DataNode остановка одного узла должна привести к следующему:
-- Будет только два live DataNode, блоки файла останутся доступны, но только в двух копиях
-- under-replicated blocks покажет 7, так как файл разбит на 7 блоков и не доступна 1 реплика
-- чтение всего файла и Hadoop Streaming job должны завершиться успешно
-- после запуска прежнего DataNode с тем же постоянным volume он снова зарегистрируется, и under-replicated blocks вернется к нулю
+- Будут доступны только две DataNode, каждый блок файла будет иметь две доступные реплики вместо требуемых трех
+- `Under-replicated blocks` покажет 7, так как файл разбит на 7 блоков и не доступна 1 реплика
+- Чтение всего файла и Hadoop Streaming job должны завершиться успешно
+- после запуска прежнего DataNode с тем же persistent volume HDFS должен восстановить третью реплику каждого блока, и `Under-replicated blocks` вернется к нулю
 
 ### Запуск эксперимента
 
@@ -123,15 +119,16 @@ docker compose exec namenode hdfs fsck /data/events/events.csv \
   -files -blocks -locations
 
 # удалить результаты, если был запуск
-docker compose run --rm -T job hdfs dfs -rm -r -f /results/counter-debug
+docker compose run --rm -T job hdfs dfs -rm -r -f /results/counter-debug-combiner
 
-docker compose run --rm -T job bash -lc '
+docker compose run --rm -T job bash -c '
 hadoop jar /opt/hadoop/share/hadoop/tools/lib/hadoop-streaming-3.5.0.jar \
   -D mapreduce.job.reduces=1 \
-  -files /opt/go/bin/mapper,/opt/go/bin/reducer \
+  -files /opt/go/bin/mapper,/opt/go/bin/combiner,/opt/go/bin/reducer \
   -input /data/events/events.csv \
-  -output /results/datanode-failure-test \
+  -output /results/counter-debug-combiner \
   -mapper ./mapper \
+  -combiner ./combiner \
   -reducer ./reducer
 '
 
@@ -141,9 +138,7 @@ docker compose exec namenode hdfs fsck /data/events/events.csv \
   -files -blocks -locations
 ```
 
-![Скриншот 5](screenshots/5_state_1_node_stopped.png)
+![Скриншот 3](screenshots/3_state_1_node_stopped.png)
 
 результат выполнения тот же что и в
-![Скриншот 3](screenshots/3_map_reduce_results.png)
-
-![Скриншот 6](screenshots/6_state_after_node_started.png)
+![Скриншот 2](screenshots/2_map_reduce_results_with_combiner.png)

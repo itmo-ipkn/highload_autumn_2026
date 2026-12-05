@@ -51,10 +51,6 @@ FROM system.quota_limits
 WHERE quota_name = 'analyst_quota';
 ```
 
-![Скриншот 1](screenshots/1_analyst_quota.png)
-
-![Скриншот 2](screenshots/2_analyst_quota.png)
-
 ## Queries
 
 ```bash
@@ -68,8 +64,6 @@ docker compose exec -it clickhouse clickhouse-client \
 SELECT * FROM analytics.events LIMIT 5;
 ```
 
-![Скриншот 3](screenshots/3_db_check.png)
-
 Строки упорядочены за счет ORDER BY, в столбцах event_type и country одинаковые значения.
 
 Запросы в скрипте queries.sql
@@ -77,13 +71,13 @@ SELECT * FROM analytics.events LIMIT 5;
 a. Число событий по event_type и toStartOfHour(event_time)
 Добавлен лимит для ограничения отображения.
 
-![Скриншот 4](screenshots/4_events_count.png)
+![Скриншот 1](screenshots/4_events_count.png)
 
 b. Топ-10 пользователей по сумме amount среди purchase
 
-![Скриншот 5](screenshots/5_top_10.png)
+![Скриншот 2](screenshots/5_top_10.png)
 
 c. Квантили (0.5, 0.9, 0.99) суммы amount по странам
 Так как view и click самые частые события и amount для них 0, то медиана (p50) - 0.
 
-![Скриншот 6](screenshots/6_quantiles.png)
+![Скриншот 3](screenshots/6_quantiles.png)
