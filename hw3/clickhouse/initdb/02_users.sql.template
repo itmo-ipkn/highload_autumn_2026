@@ -1,0 +1,19 @@
+CREATE SETTINGS PROFILE IF NOT EXISTS analyst_profile
+SETTINGS
+    readonly = 1,
+    max_memory_usage = 2147483648,
+    max_execution_time = 30 
+TO NONE;
+
+CREATE QUOTA IF NOT EXISTS analyst_quota
+KEYED BY user_name
+FOR INTERVAL 1 hour MAX queries = 100
+TO NONE;
+
+CREATE USER IF NOT EXISTS analyst_ro
+IDENTIFIED WITH sha256_hash BY '${ANALYST_RO_SHA256}'
+DEFAULT DATABASE analytics
+SETTINGS PROFILE 'analyst_profile';
+
+GRANT SELECT ON analytics.* TO analyst_ro;
+ALTER QUOTA analyst_quota TO analyst_ro;
