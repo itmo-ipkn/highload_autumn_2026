@@ -1,10 +1,10 @@
 # bigdata-lab
 
-ДЗ №3 по курсу «Высоконагруженные системы».
+ДЗ №3 по курсу «Высоконагруженные системы». В лабораторной используются HDFS и MapReduce, ClickHouse и Redis.
 
 ## Запуск
 
-Нужны Docker и Docker Compose. Из корня репозитория:
+Нужны Docker и Docker Compose. Выполните из корня репозитория:
 
 ```sh
 cd bigdata-lab
@@ -12,7 +12,7 @@ docker-compose up -d --build
 docker-compose logs -f hdfs-init
 ```
 
-Условие завершения загрузки: `hdfs-init` завершился с кодом `0`. После этого просмотр логов можно закрыть через `Ctrl+C`.
+Когда в логах появится размер файла и число копий, закройте просмотр через `Ctrl+C`. Проверьте, что `hdfs-init` завершился с кодом `0`:
 
 ```sh
 docker-compose ps -a
@@ -23,13 +23,15 @@ docker-compose ps -a
 ## Данные
 
 Kotlin-генератор создаёт CSV без заголовка размером около 250 МиБ. Порядок полей: `event_id,user_id,type,produced_at,amount`.
-Типы событий: `purchase`, `refund`, `transfer`. Каждая тысячная строка содержит только два поля и предназначена для проверки Counter битых строк в MapReduce.
-Seed задаётся через переменную окружения `GENERATOR_SEED`, по умолчанию `100`.
+Типы событий: `purchase`, `refund`, `transfer`. В каждой тысячной строке оставлены только два поля, чтобы проверить счётчик битых строк в MapReduce.
+Начальное значение генератора задаётся через `GENERATOR_SEED`, по умолчанию `100`.
 
 Выбран блок 32 МиБ: файл разбивается на восемь блоков, их расположение удобно проверить через `fsck`. Для каждого блока задано три копии.
 `hdfs-init` автоматически генерирует и загружает `/input/events.csv`, затем дожидается трёх копий каждого блока. При повторном запуске существующий файл сохраняется.
 
 ## Размещение блоков
+
+Проверьте блоки файла и расположение реплик:
 
 ```sh
 docker-compose exec namenode hdfs fsck /input/events.csv -files -blocks -locations
@@ -37,11 +39,11 @@ docker-compose exec namenode hdfs fsck /input/events.csv -files -blocks -locatio
 
 Ожидаются статус `HEALTHY`, восемь блоков и `Live_repl=3` у каждого блока.
 
-![Блоки и расположение реплик events.csv](hdfs-blocks.png)
+<a href="hdfs-blocks.png"><img src="hdfs-blocks.png" width="820" alt="Блоки и расположение реплик events.csv"></a>
 
 ## MapReduce
 
-Команды ниже выполняются из `bigdata-lab`:
+Выполните из `bigdata-lab`:
 
 ```sh
 ./mapreduce /input/events.csv /output/events
@@ -53,7 +55,7 @@ docker-compose exec namenode hdfs dfs -cat /output/events/part-r-00000
 Java-задача считает количество событий и сумму `amount` по типам. Формат результата: `type`, количество, сумма, разделённые табуляцией.
 Суммы складываются через `BigDecimal`. Строки с неверным числом полей, пустыми полями или некорректной суммой пропускаются и учитываются в пользовательском Counter `BAD_ROWS`.
 
-Вычисления выполняются в local-режиме MapReduce внутри клиентского контейнера, вход и результат хранятся в HDFS.
+MapReduce выполняется в локальном режиме внутри клиентского контейнера. Вход и результат хранятся в HDFS.
 
 ### Сравнение с combiner
 
@@ -73,7 +75,30 @@ Java-задача считает количество событий и сумм
 
 В этом прогоне combiner оставил по три записи от каждой из восьми Map-задач — по одной на тип события. Поэтому `Reduce input records` уменьшился до `8 × 3 = 24`. Итоговые количества и суммы совпали.
 
-![Счётчики MapReduce с combiner](mapreduce-with-combiner.png)
+<a href="mapreduce-with-combiner.png"><img src="mapreduce-with-combiner.png" width="700" alt="Счётчики MapReduce с combiner"></a>
+
+<details>
+<summary>Как повторить прогон без combiner</summary>
+
+Оставьте текущий стенд HDFS запущенным. Из `bigdata-lab` создайте отдельную рабочую копию на коммите `8bf0ffc`, соберите образ и запустите задачу на том же файле:
+
+```sh
+git worktree add --detach ../../hw3-without-combiner 8bf0ffc &&
+(
+  cd ../../hw3-without-combiner/bigdata-lab &&
+  docker-compose build hdfs-init &&
+  ./mapreduce /input/events.csv /output/events-without-combiner
+)
+```
+
+Обе версии используют один тег образа `bigdata-lab-init:local`. Из текущей папки `bigdata-lab` пересоберите образ с combiner и удалите временную рабочую копию:
+
+```sh
+docker-compose build hdfs-init
+git worktree remove ../../hw3-without-combiner
+```
+
+</details>
 
 ## Остановка DataNode
 
@@ -93,7 +118,7 @@ docker-compose exec namenode hdfs fsck /input/events.csv -files -blocks -locatio
 
 Проверка `fsck` повторялась до появления `Under-replicated blocks: 8`, `Live_repl=2` у всех восьми блоков и `Missing blocks=0`.
 
-![Восемь блоков с недостаточной репликацией](hdfs-under-replicated.png)
+<a href="hdfs-under-replicated.png"><img src="hdfs-under-replicated.png" width="820" alt="Восемь блоков с недостаточной репликацией"></a>
 
 ### Чтение файла и запуск задачи
 
@@ -136,7 +161,7 @@ docker-compose exec namenode hdfs fsck /input/events.csv -files -blocks -locatio
 Порт `8123` используется для HTTP-запросов, `9000` — для подключения клиента по родному протоколу ClickHouse. Оба порта доступны с этого компьютера.
 Пользователь — `default`. Значение `CLICKHOUSE_PASSWORD` берётся из окружения или `.env` рядом с Compose. Если переменная не задана либо пуста, используется `clickhouse`. Файл `.env` необязателен и исключён из Git.
 
-Из `bigdata-lab`:
+Выполните из `bigdata-lab`:
 
 ```sh
 docker-compose up -d --wait clickhouse
@@ -145,33 +170,35 @@ docker-compose ps clickhouse
 
 Условие готовности — статус `healthy`: сервер успешно выполнил `SELECT 1`.
 
-Проверка через клиент внутри контейнера. Он использует переменную `CLICKHOUSE_PASSWORD`:
+Проверьте версию через клиент внутри контейнера. Он использует переменную `CLICKHOUSE_PASSWORD`:
 
 ```sh
 docker-compose exec -T clickhouse clickhouse-client --user default --query "SELECT version()"
 ```
 
-Ожидаемый результат — `26.8.52.10`. Проверка через HTTP с компьютера:
+Ожидаемый результат — `26.8.52.10`. Для проверки через HTTP выполните с компьютера:
 
 ```sh
 curl --fail --user default --data-binary 'SELECT 1' http://localhost:8123/
 ```
 
-Пароль вводится по запросу. Ожидаемый результат — `1`.
+Введите пароль по запросу. Ожидаемый результат — `1`.
 
-SQL-файлы из `clickhouse/init` выполняются при старте контейнера. После их добавления или изменения нужен повторный старт с сохранением тома:
+SQL-файлы из `clickhouse/init` выполняются при старте контейнера. После добавления или изменения скриптов пересоздайте контейнер с сохранением тома:
 
 ```sh
 docker-compose up -d --force-recreate --wait clickhouse
 ```
 
+Команды `CREATE … IF NOT EXISTS` сохраняют определения уже созданных таблицы, пользователя, профиля и квоты. Чтобы изменить их в существующей базе, выполните соответствующие команды `ALTER`.
+
 ### Таблица events
 
-Таблица `default.events` автоматически создаётся из `clickhouse/init/01_schema.sql`. `CREATE TABLE IF NOT EXISTS` сохраняет уже существующую таблицу.
+Таблица `default.events` автоматически создаётся из `clickhouse/init/01_schema.sql`.
 
 `PARTITION BY toYYYYMM(event_time)` разделяет данные по месяцам для удобства управления ими. `ORDER BY (event_type, event_time)` сортирует каждую порцию данных сначала по типу события, затем по времени. События одного типа оказываются рядом, что помогает отбирать покупки по `event_type = 'purchase'`.
 
-Просмотр созданной схемы:
+Проверьте схему таблицы:
 
 ```sh
 docker-compose exec -T clickhouse clickhouse-client --user default --query "SHOW CREATE TABLE default.events FORMAT TSVRaw"
@@ -183,7 +210,7 @@ docker-compose exec -T clickhouse clickhouse-client --user default --query "SHOW
 
 Профиль `analyst_profile` задаёт `readonly=1`, до `2 000 000 000` байт памяти (2 ГБ) и до 30 секунд на запрос. Квота `analyst_quota` ограничивает число запросов до 100 на часовой интервал.
 
-Проверка чтения:
+Проверьте чтение от имени `analyst_ro`:
 
 ```sh
 docker-compose exec -T clickhouse clickhouse-client --user analyst_ro --password analyst --query "SELECT count() FROM default.events"
@@ -199,7 +226,7 @@ docker-compose exec -T clickhouse clickhouse-client --user analyst_ro --password
 Ожидаемые доли типов: `view` — 60%, `click` — 25%, `add_to_cart` — 10%, `purchase` — 4%, `refund` — 1%.
 Для `view` и `click` сумма равна нулю. Для остальных типов перемножаются два случайных целых числа от 1 до 1000, затем результат делится на 100. Это даёт неравномерные суммы от `0.01` до `10000.00`.
 
-Проверка количества строк и периода:
+Проверьте количество строк и границы периода:
 
 ```sh
 docker-compose exec -T clickhouse clickhouse-client --user analyst_ro --password analyst --query "SELECT count(), min(event_time), max(event_time) FROM default.events"
@@ -209,7 +236,7 @@ docker-compose exec -T clickhouse clickhouse-client --user analyst_ro --password
 
 В `clickhouse/queries.sql` находятся три запроса: число событий по типу и часу, топ-10 пользователей по сумме покупок и перцентили `amount` по странам.
 
-Запуск из `bigdata-lab`:
+Выполните из `bigdata-lab`:
 
 ```sh
 docker-compose exec -T clickhouse clickhouse-client \
@@ -223,11 +250,11 @@ docker-compose exec -T clickhouse clickhouse-client \
 
 Скриншоты запросов и результатов на 10 миллионах событий:
 
-![Число событий по типу и часу](clickhouse-events-by-hour.png)
+<a href="clickhouse-events-by-hour.png"><img src="clickhouse-events-by-hour.png" width="620" alt="Число событий по типу и часу"></a>
 
-![Топ-10 пользователей по сумме покупок](clickhouse-top-buyers.png)
+<a href="clickhouse-top-buyers.png"><img src="clickhouse-top-buyers.png" width="520" alt="Топ-10 пользователей по сумме покупок"></a>
 
-![Перцентили суммы по странам](clickhouse-amount-quantiles.png)
+<a href="clickhouse-amount-quantiles.png"><img src="clickhouse-amount-quantiles.png" width="620" alt="Перцентили суммы по странам"></a>
 
 В показанном прогоне на таблице из 10 миллионов событий каждый из трёх агрегирующих запросов выполнился менее чем за 0.2 секунды по измерению клиента.
 
@@ -241,7 +268,7 @@ docker-compose exec -T clickhouse clickhouse-client \
 
 Для лимитера выбраны `maxmemory 64mb` (64 МиБ) и `maxmemory-policy noeviction`. Если ключи будут вытесняться, то счетчик запросов может сброситься.
 
-Из `bigdata-lab`:
+Выполните из `bigdata-lab`:
 
 ```sh
 docker-compose up -d --wait redis
@@ -255,7 +282,7 @@ docker-compose exec -T redis redis-cli CONFIG GET appendonly appendfsync maxmemo
 
 [Lua-скрипт](redis/src/main/resources/rate-limit.lua) увеличивает счётчик пользователя через `INCR` и возвращает его новое значение. Первый запрос открывает окно на одну секунду через `EXPIRE`. Следующие запросы увеличивают счётчик, сохраняя исходный срок жизни. Обе команды выполняются на сервере Redis за один вызов.
 
-Проверка из `bigdata-lab`:
+Проверьте счётчик из `bigdata-lab`:
 
 ```sh
 docker-compose exec -T redis redis-cli EVAL "$(cat redis/src/main/resources/rate-limit.lua)" 1 ratelimit:demo
@@ -267,7 +294,7 @@ docker-compose exec -T redis redis-cli EVAL "$(cat redis/src/main/resources/rate
 
 Kotlin-клиент запускает по одной корутине на пользователя. Каждая отправляет попытки по очереди, вызывая Lua-скрипт через `EVAL`. Если счётчик превышает лимит, попытка учитывается как отклонённая. Каждый прогон использует свой набор ключей.
 
-Первый запуск из `bigdata-lab`:
+Для первого запуска выполните из `bigdata-lab`:
 
 ```sh
 docker-compose run --rm --build redis-load
@@ -296,20 +323,34 @@ docker-compose run --rm -e USER_COUNT=100 -e MAX_CONCURRENT_USERS=4 redis-load
 
 1. При лимите 10 из 6000 попыток было разрешено 2000 и отклонено 4000. Команда `docker-compose run --rm redis-load`.
 
-   ![Прогон с лимитом 10](redis-limit-10.png)
+   <a href="redis-limit-10.png"><img src="redis-limit-10.png" width="640" alt="Прогон с лимитом 10"></a>
 
 2. При лимите 30 были разрешены все 6000 попыток. Команда `docker-compose run --rm -e REQUEST_LIMIT=30 redis-load`.
 
-   ![Прогон с лимитом 30](redis-limit-30.png)
+   <a href="redis-limit-30.png"><img src="redis-limit-30.png" width="640" alt="Прогон с лимитом 30"></a>
 
 3. Были выполнены два раунда по 6000 попыток с теми же ключами. После первого раунда клиент подождал одну секунду и проверил, что счётчик первого пользователя истёк. В каждом раунде было разрешено 2000 попыток. Команда `docker-compose run --rm redis-load --repeat-window`.
 
-   ![Повторный раунд после истечения окна](redis-window-reset.png)
+   <a href="redis-window-reset.png"><img src="redis-window-reset.png" width="640" alt="Повторный раунд после истечения окна"></a>
 
-## Остановка стенда
+## Остановка и удаление стенда
 
-Остановка с сохранением томов:
+Чтобы остановить стенд с сохранением томов, выполните:
 
 ```sh
 docker-compose stop
+```
+
+Для удаления контейнеров, сети и томов этой лабораторной выполните из `bigdata-lab`:
+
+```sh
+docker-compose --profile tools down --volumes
+```
+
+Команда удалит данные HDFS и результаты MapReduce, таблицу ClickHouse и журнал AOF Redis. При следующем запуске данные будут созданы заново.
+
+После `down` можно удалить и два локальных образа лабораторной, если они были собраны:
+
+```sh
+docker image rm bigdata-lab-init:local bigdata-lab-redis-load:latest
 ```
