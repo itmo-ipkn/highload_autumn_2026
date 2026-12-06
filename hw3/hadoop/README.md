@@ -21,7 +21,7 @@ docker compose ps
 docker compose exec namenode hdfs dfsadmin -report
 
 # Init-сервис должен завершиться с кодом 0.
-docker compose logs -f init-hdfs
+docker compose logs init-hdfs
 
 # safe mode должен быть OFF
 docker compose exec namenode hdfs dfsadmin -safemode get
@@ -60,6 +60,14 @@ Mapper читает строки CSV из `stdin`. Проверяются:
 5. `amount` - приводится к `math/big.Rat`
 
 ### Запуск с комбайнером и без него
+
+Примечание. Если при первом запуске MapReduce-задачи возникает ошибка "Name node is in safe modeЭ, повторите запуск задачи после выхода NameNode из Safe Mode.
+Проверить состояние можно командой:
+
+```bash
+docker compose exec namenode hdfs dfsadmin -safemode get
+```
+Запускать задачу следует после появления сообщения Safe mode is OFF.
 
 ```bash
 
