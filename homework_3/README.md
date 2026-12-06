@@ -167,3 +167,48 @@ docker compose up -d
 ```sh
 docker compose down
 ```
+
+## Часть 3. Redis
+### Описание
+Leader board service на основе `sorted set`.
+
+Настройки Redis:
+- `appendonly yes` (AOF)
+- `maxmemory`: 1073741824 (1 GB)
+- `maxmemory-policy`: `noeviction`
+
+Выбор политики вытеснения данных обусловлен недопустимостью потери данных данных для таблицы очков участников. В этом режиме при достижении лимита памяти сервис отвечает ошибкой на попытку записи, но продолжает обслуживать запросы на чтение.
+
+### Запуск
+- Копируем переменные окружения:
+```sh
+make cp_env
+```
+- Копируем файл с аутентификационными данными пользователей Redis:
+```sh
+make cp_creds
+```
+- Запускаем сервис
+```sh
+docker compose up -d
+```
+- Останавливаем сервис
+```sh
+docker compose down
+```
+
+### Endpoints
+- `GET /api/v1/leader_board` - текущие топ-10 участников
+- `POST /api/v1/leader_board` - добавление записи
+
+Пример полезной нагрузки POST-запроса на добавление данных:
+```json
+{
+    "username": "leo",
+    "value": 10
+}
+```
+
+Адрес сервиса `http://127.0.0.1:8000/`
+
+![leader_board](./part_3/screenshots/leader_board.jpg)
