@@ -26,6 +26,9 @@
 - [Лекция 8. Системы, ориентированные на пропускную способность](lecture-08/L8.Throughout.pdf) (26 ноября 2026)  
   Batch processing, MapReduce, Spark, YTsaurus, partitioning, shuffle, data/task parallelism, CPU/GPU.
 
+- [Лекция 9. Тестирование высоконагруженных систем](lecture-09/L9.Testing.pdf) (03 декабря 2026)  
+  Open/closed workload, load/stress/spike/soak testing, benchmarking, coordinated omission, fault injection.
+
 ## Материалы семинаров, осень 2026.
 
 - [Семинар 1. Мониторинг высоконагруженных систем](seminar-01/README.md)  (2 октября 2026)
