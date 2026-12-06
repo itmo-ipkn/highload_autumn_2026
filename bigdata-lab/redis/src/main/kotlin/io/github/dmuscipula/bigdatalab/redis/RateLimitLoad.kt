@@ -13,8 +13,7 @@ import kotlinx.coroutines.runBlocking
 import redis.clients.jedis.RedisClient
 
 fun main(args: Array<String>) {
-    val redisPort = System.getenv("REDIS_PORT") ?: "6379"
-    val redisUrl = System.getenv("REDIS_URL") ?: "redis://127.0.0.1:$redisPort"
+    val redisUrl = System.getenv("REDIS_URL") ?: "redis://127.0.0.1:6379"
     val repeatWindow = "--repeat-window" in args
     val requestLimit = readPositiveInt("REQUEST_LIMIT", 10)
     val userCount = readPositiveInt("USER_COUNT", 200)

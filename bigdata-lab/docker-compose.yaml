@@ -103,8 +103,6 @@ services:
       - 64mb
       - --maxmemory-policy
       - noeviction
-    ports:
-      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     volumes:
       - redis-data:/data
     healthcheck:
@@ -113,6 +111,17 @@ services:
       timeout: 3s
       retries: 30
       start_period: 5s
+
+  redis-load:
+    profiles: [tools]
+    build:
+      context: .
+      dockerfile: redis/Dockerfile
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
 
 volumes:
   namenode-data:
