@@ -1,0 +1,95 @@
+name: hadoop-cluster
+
+services:
+  # ── 1. Одноразовый: делает тома доступными для hadoop (uid 1001) ──────────
+  volumes-init:
+    image: apache/hadoop:3.5.0
+    platform: linux/amd64
+    user: "0:0"
+    entrypoint: ["chown", "-R", "1001:100", "/data"]
+    volumes:
+      - namenode-data:/data/namenode
+      - datanode1-data:/data/datanode1
+      - datanode2-data:/data/datanode2
+      - datanode3-data:/data/datanode3
+
+  # ── 2. Одноразовый: создаёт пустое оглавление HDFS ────────────────────────
+  namenode-format:
+    image: apache/hadoop:3.5.0
+    platform: linux/amd64
+    entrypoint: ["bash", "/opt/hw3/format-namenode.sh"]
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hadoop/scripts/format-namenode.sh:/opt/hw3/format-namenode.sh:ro
+      - namenode-data:/data/namenode
+    depends_on:
+      volumes-init:
+        condition: service_completed_successfully
+
+  # ── 3. NameNode: «оглавление» HDFS ─────
+  namenode:
+    image: apache/hadoop:3.5.0
+    platform: linux/amd64
+    entrypoint: ["/opt/hadoop/bin/hdfs", "namenode"]
+    ports:
+      - "127.0.0.1:9870:9870"
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - namenode-data:/data/namenode
+    depends_on:
+      namenode-format:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9870/"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
+  # ── 4. DataNode × 3: хранят блоки, регистрируются у NameNode ──────────────
+  datanode1:
+    image: apache/hadoop:3.5.0
+    hostname: datanode1
+    platform: linux/amd64
+    entrypoint: ["/opt/hadoop/bin/hdfs", "datanode"]
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode1-data:/data/datanode
+    depends_on:
+      namenode:
+        condition: service_healthy
+
+  datanode2:
+    image: apache/hadoop:3.5.0
+    hostname: datanode2
+    platform: linux/amd64
+    entrypoint: ["/opt/hadoop/bin/hdfs", "datanode"]
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode2-data:/data/datanode
+    depends_on:
+      namenode:
+        condition: service_healthy
+
+  datanode3:
+    image: apache/hadoop:3.5.0
+    hostname: datanode3
+    platform: linux/amd64
+    entrypoint: ["/opt/hadoop/bin/hdfs", "datanode"]
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode3-data:/data/datanode
+    depends_on:
+      namenode:
+        condition: service_healthy
+
+# Именованные тома: данные переживают down/up, удаляются только down -v
+volumes:
+  namenode-data:
+  datanode1-data:
+  datanode2-data:
+  datanode3-data:
