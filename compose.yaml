@@ -1,23 +1,23 @@
 name: hadoop-cluster
 
 services:
-  # ── 1. Одноразовый: делает тома доступными для hadoop (uid 1001) ──────────
+  # Выставляет владельца томов: Docker создаёт их от root, Hadoop работает от hadoop.
   volumes-init:
     image: apache/hadoop:3.5.0
     platform: linux/amd64
     user: "0:0"
-    entrypoint: [ "chown", "-R", "1001:100", "/data" ]
+    entrypoint: ["chown", "-R", "1001:100", "/data"]
     volumes:
       - namenode-data:/data/namenode
       - datanode1-data:/data/datanode1
       - datanode2-data:/data/datanode2
       - datanode3-data:/data/datanode3
 
-  # ── 2. Одноразовый: создаёт пустое оглавление HDFS ────────────────────────
+  # Создаёт пустое оглавление HDFS (hdfs namenode -format), если его ещё нет.
   namenode-format:
     image: apache/hadoop:3.5.0
     platform: linux/amd64
-    entrypoint: [ "bash", "/opt/tools/format-namenode.sh" ]
+    entrypoint: ["bash", "/opt/tools/format-namenode.sh"]
     volumes:
       - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
       - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
@@ -27,11 +27,11 @@ services:
       volumes-init:
         condition: service_completed_successfully
 
-  # ── 3. NameNode: «оглавление» HDFS ─────
+  # Имя сервиса должно совпадать с хостом из fs.defaultFS (hdfs://namenode:8020).
   namenode:
     image: apache/hadoop:3.5.0
     platform: linux/amd64
-    entrypoint: [ "/opt/hadoop/bin/hdfs", "namenode" ]
+    entrypoint: ["/opt/hadoop/bin/hdfs", "namenode"]
     ports:
       - "127.0.0.1:9870:9870"
     volumes:
@@ -41,18 +41,18 @@ services:
     depends_on:
       namenode-format:
         condition: service_completed_successfully
+    # healthy = NameNode вышел из safe mode и принимает запись
     healthcheck:
-      test: [ "CMD-SHELL", "/opt/hadoop/bin/hdfs dfsadmin -safemode get | grep -q OFF" ]
+      test: ["CMD-SHELL", "/opt/hadoop/bin/hdfs dfsadmin -safemode get | grep -q OFF"]
       interval: 5s
       timeout: 10s
       retries: 24
 
-  # ── 4. DataNode × 3: хранят блоки, регистрируются у NameNode ──────────────
   datanode1:
     image: apache/hadoop:3.5.0
     hostname: datanode1
     platform: linux/amd64
-    entrypoint: [ "/opt/hadoop/bin/hdfs", "datanode" ]
+    entrypoint: ["/opt/hadoop/bin/hdfs", "datanode"]
     volumes:
       - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
       - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
@@ -65,7 +65,7 @@ services:
     image: apache/hadoop:3.5.0
     hostname: datanode2
     platform: linux/amd64
-    entrypoint: [ "/opt/hadoop/bin/hdfs", "datanode" ]
+    entrypoint: ["/opt/hadoop/bin/hdfs", "datanode"]
     volumes:
       - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
       - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
@@ -78,7 +78,7 @@ services:
     image: apache/hadoop:3.5.0
     hostname: datanode3
     platform: linux/amd64
-    entrypoint: [ "/opt/hadoop/bin/hdfs", "datanode" ]
+    entrypoint: ["/opt/hadoop/bin/hdfs", "datanode"]
     volumes:
       - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
       - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
@@ -87,11 +87,23 @@ services:
       namenode:
         condition: service_healthy
 
+  # hdfs dfs -put не создаёт родительские каталоги — готовим /data заранее.
+  hdfs-dirs:
+    image: apache/hadoop:3.5.0
+    platform: linux/amd64
+    entrypoint: ["/opt/hadoop/bin/hdfs", "dfs", "-mkdir", "-p", "/data"]
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+
   hdfs-upload:
     image: apache/hadoop:3.5.0
     platform: linux/amd64
-    entrypoint: [ "/opt/hadoop/bin/hdfs", "dfs", "-put", "-f" ]
-    command: [ "/local/events.csv", "/data/events.csv" ]
+    entrypoint: ["/opt/hadoop/bin/hdfs", "dfs", "-put", "-f"]
+    command: ["/local/events.csv", "/data/events.csv"]
     volumes:
       - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
       - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
@@ -99,11 +111,14 @@ services:
     depends_on:
       namenode:
         condition: service_healthy
+      hdfs-dirs:
+        condition: service_completed_successfully
 
+  # Чистит результаты прошлых прогонов: MapReduce не пишет в существующий каталог.
   hdfs-clean:
     image: apache/hadoop:3.5.0
     platform: linux/amd64
-    entrypoint: [ "/opt/hadoop/bin/hdfs", "dfs", "-rm", "-r", "-f", "/out" ]
+    entrypoint: ["/opt/hadoop/bin/hdfs", "dfs", "-rm", "-r", "-f", "/out"]
     volumes:
       - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
       - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
@@ -134,9 +149,12 @@ services:
     depends_on:
       namenode:
         condition: service_healthy
+      hdfs-upload:
+        condition: service_completed_successfully
       hdfs-clean:
         condition: service_completed_successfully
-    
+
+  # Тот же job, но с combiner (тот же бинарник в роли -combiner).
   mapreduce-job-combiner:
     build:
       context: .
@@ -162,12 +180,14 @@ services:
     depends_on:
       namenode:
         condition: service_healthy
+      hdfs-upload:
+        condition: service_completed_successfully
       hdfs-clean:
         condition: service_completed_successfully
       mapreduce-job:
         condition: service_completed_successfully
 
-# Именованные тома: данные переживают down/up, удаляются только down -v
+# Данные переживают down/up, удаляются только down -v.
 volumes:
   namenode-data:
   datanode1-data:
