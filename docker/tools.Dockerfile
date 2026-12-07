@@ -11,4 +11,4 @@ RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build bui
 
 FROM scratch
 COPY --from=build /src/build/gen_csv /gen_csv
-ENTRYPOINT ["/gen_csv"]
+COPY --from=build /src/build/mapper /mapper

@@ -9,3 +9,8 @@ add_executable(gen_csv src/gen_csv.cpp)
 if(UNIX AND NOT APPLE)
     target_link_options(gen_csv PRIVATE -static)
 endif()
+
+add_executable(mapper src/mapper.cpp)
+if(UNIX AND NOT APPLE)
+    target_link_options(mapper PRIVATE -static)
+endif()
