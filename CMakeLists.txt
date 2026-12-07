@@ -14,3 +14,8 @@ add_executable(mapper src/mapper.cpp)
 if(UNIX AND NOT APPLE)
     target_link_options(mapper PRIVATE -static)
 endif()
+
+add_executable(reducer src/reducer.cpp)
+if(UNIX AND NOT APPLE)
+    target_link_options(reducer PRIVATE -static)
+endif()
