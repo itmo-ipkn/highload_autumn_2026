@@ -42,9 +42,9 @@ services:
       namenode-format:
         condition: service_completed_successfully
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:9870/"]
+      test: ["CMD-SHELL", "/opt/hadoop/bin/hdfs dfsadmin -safemode get | grep -q OFF"]
       interval: 5s
-      timeout: 3s
+      timeout: 10s
       retries: 24
 
   # ── 4. DataNode × 3: хранят блоки, регистрируются у NameNode ──────────────
@@ -83,6 +83,19 @@ services:
       - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
       - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
       - datanode3-data:/data/datanode
+    depends_on:
+      namenode:
+        condition: service_healthy
+
+  hdfs-upload:
+    image: apache/hadoop:3.5.0
+    platform: linux/amd64
+    entrypoint: ["/opt/hadoop/bin/hdfs", "dfs", "-put", "-f"]
+    command: ["/local/events.csv", "/data/events.csv"]
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./data:/local:ro
     depends_on:
       namenode:
         condition: service_healthy
