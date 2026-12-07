@@ -1,0 +1,115 @@
+x-hadoop: &hadoop
+  image: localhost/ddia-hw3-hadoop:3.4.3
+  build:
+    context: ./hadoop
+    target: runtime
+
+x-datanode: &datanode
+  <<: *hadoop
+  command: [datanode]
+  depends_on:
+    - namenode
+  healthcheck:
+    test: [CMD, bash, -c, 'exec 3<>/dev/tcp/127.0.0.1/9866']
+    interval: 10s
+    timeout: 3s
+    retries: 12
+    start_period: 15s
+
+services:
+  namenode:
+    <<: *hadoop
+    command: [namenode]
+    volumes:
+      - namenode:/var/lib/hadoop/namenode
+    healthcheck:
+      test: [CMD, bash, -c, 'exec 3<>/dev/tcp/127.0.0.1/9870']
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 15s
+
+  datanode1:
+    <<: *datanode
+    hostname: datanode1
+    volumes:
+      - datanode1:/var/lib/hadoop/datanode
+
+  datanode2:
+    <<: *datanode
+    hostname: datanode2
+    volumes:
+      - datanode2:/var/lib/hadoop/datanode
+
+  datanode3:
+    <<: *datanode
+    hostname: datanode3
+    volumes:
+      - datanode3:/var/lib/hadoop/datanode
+
+  hdfs-init:
+    <<: *hadoop
+    command: [init]
+    depends_on:
+      - namenode
+      - datanode1
+      - datanode2
+      - datanode3
+
+  hadoop-client:
+    profiles: [tools]
+    image: localhost/ddia-hw3-hadoop-client:3.4.3
+    build:
+      context: ./hadoop
+      target: client
+    command: [hdfs, dfs, -ls, /]
+
+  clickhouse:
+    image: docker.io/clickhouse/clickhouse-server:25.8.16.34
+    environment:
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Copy .env.example to .env and set CLICKHOUSE_PASSWORD}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: '1'
+    ports:
+      - '127.0.0.1:8123:8123'
+      - '127.0.0.1:9000:9000'
+    volumes:
+      - clickhouse:/var/lib/clickhouse
+      - ./clickhouse/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [CMD-SHELL, 'clickhouse-client --user default --password "$${CLICKHOUSE_PASSWORD}" --query "SELECT 1"']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  redis:
+    image: docker.io/library/redis:7.4.9-bookworm
+    command: [redis-server, /usr/local/etc/redis/redis.conf]
+    volumes:
+      - redis:/data
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    healthcheck:
+      test: [CMD, redis-cli, -e, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  userver:
+    build: ./redis/userver
+    ports:
+      - '127.0.0.1:${USERVER_PORT:-8080}:8080'
+    depends_on:
+      - redis
+    healthcheck:
+      test: [CMD, curl, --fail, --silent, http://127.0.0.1:8080/health]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  namenode:
+  datanode1:
+  datanode2:
+  datanode3:
+  clickhouse:
+  redis:
