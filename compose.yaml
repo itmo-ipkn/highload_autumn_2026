@@ -136,6 +136,36 @@ services:
         condition: service_healthy
       hdfs-clean:
         condition: service_completed_successfully
+    
+  mapreduce-job-combiner:
+    build:
+      context: .
+      dockerfile: docker/hadoop.Dockerfile
+    platform: linux/amd64
+    entrypoint:
+      - /opt/hadoop/bin/hadoop
+      - jar
+      - /opt/hadoop/share/hadoop/tools/lib/hadoop-streaming-3.5.0.jar
+      - -mapper
+      - /opt/tools/mapper
+      - -combiner
+      - /opt/tools/reducer
+      - -reducer
+      - /opt/tools/reducer
+      - -input
+      - /data/events.csv
+      - -output
+      - /out/combiner
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+      hdfs-clean:
+        condition: service_completed_successfully
+      mapreduce-job:
+        condition: service_completed_successfully
 
 # Именованные тома: данные переживают down/up, удаляются только down -v
 volumes:
