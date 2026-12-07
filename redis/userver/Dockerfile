@@ -13,13 +13,14 @@ RUN git clone --depth 1 --branch v3.3 https://github.com/userver-framework/userv
 
 WORKDIR /app
 COPY CMakeLists.txt main.cpp ./
-RUN cmake -S . -B /tmp/build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+RUN --mount=type=cache,target=/root/.cache/ccache \
+    cmake -S . -B /tmp/build -G Ninja -DCMAKE_BUILD_TYPE=Release \
       '-DCMAKE_CXX_FLAGS_RELEASE=-O2 -DNDEBUG' \
     && cmake --build /tmp/build --target leaderboard --parallel 2 \
     && install /tmp/build/leaderboard /usr/local/bin/leaderboard \
     && rm -rf /tmp/build
 
-COPY static_config.yaml ./
+COPY static_config.yaml redis-settings.json ./
 
 USER 10001:10001
 ENTRYPOINT ["/usr/local/bin/leaderboard", "--config", "/app/static_config.yaml"]

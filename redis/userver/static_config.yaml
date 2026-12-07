@@ -22,3 +22,28 @@ components_manager:
       method: GET
       task_processor: main-task-processor
       throttling_enabled: false
+    handler-set-score:
+      path: /leaderboard/{user_id}
+      method: PUT
+      task_processor: main-task-processor
+    handler-get-top:
+      path: /leaderboard/top
+      method: GET
+      task_processor: main-task-processor
+    dns-client:
+      fs-task-processor: fs-task-processor
+    default-secdist-provider:
+      config: /app/redis-settings.json
+    secdist: {}
+    testsuite-support: {}
+    redis:
+      groups:
+        - config_name: leaderboard
+          db: leaderboard
+          sharding_strategy: RedisStandalone
+          allow_reads_from_master: true
+          required: master
+      subscribe_groups: []
+      thread_pools:
+        redis_thread_pool_size: 2
+        sentinel_thread_pool_size: 1

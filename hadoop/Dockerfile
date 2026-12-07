@@ -48,3 +48,9 @@ FROM runtime AS client
 RUN apt-get update \
     && apt-get install -y --no-install-recommends g++ \
     && rm -rf /var/lib/apt/lists/*
+
+COPY streaming/mapper.cpp streaming/smoke.sh /tmp/streaming/
+RUN g++ -std=c++20 -O2 -Wall -Wextra -Wpedantic /tmp/streaming/mapper.cpp \
+      -o /usr/local/bin/events-mapper \
+    && install /tmp/streaming/smoke.sh /usr/local/bin/hadoop-streaming-smoke \
+    && rm -rf /tmp/streaming
