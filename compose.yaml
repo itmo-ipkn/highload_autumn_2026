@@ -12,6 +12,7 @@ services:
       - datanode1-data:/data/datanode1
       - datanode2-data:/data/datanode2
       - datanode3-data:/data/datanode3
+      - events-data:/data/events
 
   # Создаёт пустое оглавление HDFS (hdfs namenode -format), если его ещё нет.
   namenode-format:
@@ -109,6 +110,9 @@ services:
     command: ["/data/events.csv", "5000000"]
     volumes:
       - events-data:/data
+    depends_on:
+      volumes-init:
+        condition: service_completed_successfully
 
   hdfs-upload:
     image: apache/hadoop:3.5.0
