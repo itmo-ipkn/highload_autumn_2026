@@ -2,23 +2,17 @@ import { createClient } from "redis";
 import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 
-const [requestsArg = "5000", usersArg = "1", mode = "load"] =
-  process.argv.slice(2);
-
-const requests = Number(requestsArg);
-
+const [durationArg = "30", rateArg = "200", usersArg = "1", mode = "load"] = process.argv.slice(2);
+const durationSeconds = Number(durationArg);
+const rate = Number(rateArg);
 const users = Number(usersArg);
-
-if (
-  ![requests, users].every((n) => Number.isSafeInteger(n) && n > 0) ||
-  !["load", "ttl"].includes(mode) ||
-  (mode === "ttl" && users !== 1)
-) {
-  console.error(
-    "Usage: load.mjs [requests > 0] [users > 0] [load|ttl]; ttl requires 1 user",
-  );
+if (![durationSeconds, rate, users].every(n => Number.isSafeInteger(n) && n > 0) ||
+    !Number.isSafeInteger(durationSeconds * rate) ||
+    !["load", "ttl"].includes(mode) || (mode === "ttl" && users !== 1)) {
+  console.error("Usage: load.mjs [seconds] [requests/second total] [users] [load|ttl]; positive integers; ttl requires 1 user");
   process.exit(1);
 }
+const requests = durationSeconds * rate;
 
 const limit = 100;
 const windowSeconds = 10;
@@ -49,6 +43,8 @@ try {
   await client.connect();
   console.log({
     requests,
+    durationSeconds,
+    rate,
     users,
     limit,
     windowSeconds,
@@ -64,9 +60,12 @@ try {
 
   const start = performance.now();
 
-  await Promise.all(
-    Array.from({ length: Math.min(50, requests) }, async () => {
-      while (next < requests) {
+  // One small batch every 100 ms; never pile up unfinished batches.
+  for (let tick = 0; tick < durationSeconds * 10; tick++) {
+    await sleep(Math.max(0, start + tick * 100 - performance.now()));
+    const batchEnd = Math.floor((tick + 1) * rate / 10);
+    await Promise.all(Array.from({ length: Math.min(50, batchEnd - next) }, async () => {
+      while (next < batchEnd) {
         const index = next++;
         try {
           const count = await check(index % users);
@@ -77,8 +76,12 @@ try {
           firstError ??= error.message;
         }
       }
-    }),
-  );
+    }));
+    if ((tick + 1) % 10 === 0) {
+      console.log(`second=${(tick + 1) / 10} elapsedMs=${Math.round(performance.now() - start)} allowed=${allowed} rejected=${rejected} errors=${errors}`);
+    }
+  }
+  await sleep(Math.max(0, start + durationSeconds * 1000 - performance.now()));
 
   console.log({
     allowed,
