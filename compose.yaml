@@ -99,6 +99,17 @@ services:
       namenode:
         condition: service_healthy
 
+  # Генерирует датасет (230 МБ) в том: в git данные не храним.
+  data-generate:
+    build:
+      context: .
+      dockerfile: docker/hadoop.Dockerfile
+    platform: linux/amd64
+    entrypoint: ["/opt/tools/gen_csv"]
+    command: ["/data/events.csv", "5000000"]
+    volumes:
+      - events-data:/data
+
   hdfs-upload:
     image: apache/hadoop:3.5.0
     platform: linux/amd64
@@ -107,11 +118,13 @@ services:
     volumes:
       - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
       - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
-      - ./data:/local:ro
+      - events-data:/local:ro
     depends_on:
       namenode:
         condition: service_healthy
       hdfs-dirs:
+        condition: service_completed_successfully
+      data-generate:
         condition: service_completed_successfully
 
   # Чистит результаты прошлых прогонов: MapReduce не пишет в существующий каталог.
@@ -189,6 +202,7 @@ services:
 
 # Данные переживают down/up, удаляются только down -v.
 volumes:
+  events-data:
   namenode-data:
   datanode1-data:
   datanode2-data:

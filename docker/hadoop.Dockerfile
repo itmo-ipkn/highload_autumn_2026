@@ -13,3 +13,4 @@ RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build bui
 FROM apache/hadoop:3.5.0
 COPY --from=build /src/build/mapper /opt/tools/mapper
 COPY --from=build /src/build/reducer /opt/tools/reducer
+COPY --from=build /src/build/gen_csv /opt/tools/gen_csv
