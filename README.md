@@ -150,8 +150,7 @@ view	2989118	0.00
 
 ### 2.4 Отказ DataNode
 
-**Гипотеза (записана до эксперимента).** 
-После `docker compose stop datanode2`
+**Гипотеза (записана до эксперимента).** После `docker compose stop datanode2`
 кластер заметит потерю ноды не сразу: NameNode объявляет DataNode мёртвым через
 `2 × dfs.namenode.heartbeat.recheck-interval + 10 × dfs.heartbeat.interval`.
 С дефолтными значениями это **630 секунд**, поэтому в лаборатории тайм-аут уменьшен
@@ -164,11 +163,32 @@ view	2989118	0.00
 реплики, но новые выходные блоки запишутся в двух копиях и попадут в under-replicated.
 После возврата ноды NameNode досоздаст копии, и `fsck` вернётся к `Status: HEALTHY`.
 
-_(Результаты прогона и расхождения с гипотезой — заполняются после эксперимента.)_
+**Наблюдения.** Опыт на чистом HDFS: в кластере 7 блоков — только датасет. Через 40 секунд после `docker compose stop datanode2`
+отчёт показал `Live datanodes (2)` и `Under replicated blocks: 7`. `fsck` по файлу: у всех
+7 блоков `Live_repl=2`, `Status: HEALTHY`, `Missing blocks: 0` — данные целы.
+
+Чтение при двух живых нодах работает: `hdfs dfs -cat /data/events.csv | wc -l` вернул
+5 000 000 строк. Задача MapReduce при мёртвой ноде завершилась успешно с теми же
+счётчиками (`Reduce input records=4984938`, `Broken lines=15062`, `Reduce output records=5`).
+Её выходной блок записался в двух копиях — недореплицированных блоков стало 8.
+
+После `docker compose start datanode2` примерно через 10 секунд: `Live datanodes (3)`,
+`Under replicated blocks: 0`, `Status: HEALTHY`.
+
+**Расхождения с гипотезой.** Нет: гипотеза предсказала 7 недореплицированных блоков,
+`Live_repl=2` и автоматическое восстановление после возврата ноды — всё подтвердилось.
+
+**Вывод.** `dfs.replication=3` переживает отказ одной ноды без потери данных: чтение,
+вычисления и запись продолжаются. Запись при этом деградирует до двух копий, и после
+возврата ноды NameNode досоздаёт третью автоматически, без ручных команд.
 
 `fsck` при остановленной ноде и после восстановления:
 
 ![fsck при остановленном DataNode](docs/img/part1-datanode.png)
+
+После возврата ноды — третья реплика восстановлена, `Under-replicated blocks: 0`:
+
+![fsck после восстановления репликации](docs/img/part1-datanode-recovered.png)
 
 ## 3. ClickHouse
 
@@ -196,6 +216,6 @@ docker/hadoop.Dockerfile   образ Hadoop + бинарники для MapRedu
 hadoop/conf/               core-site.xml, hdfs-site.xml
 hadoop/scripts/            format-namenode.sh (формат один раз)
 compose.yaml               HDFS-кластер, init-сервисы, задачи MapReduce
-scripts/show-counters.sh  счётчики двух прогонов MapReduce для сравнения
+scripts/show-counters.sh   счётчики двух прогонов MapReduce для сравнения
 docs/img/                  скриншоты для README
 ```
