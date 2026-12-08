@@ -204,6 +204,21 @@ services:
       mapreduce-job:
         condition: service_completed_successfully
 
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.9.49.6-alpine
+    entrypoint: ["/bin/bash", "/opt/init/start.sh"]
+    environment:
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-}
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD:-}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/init:/docker-entrypoint-initdb.d
+      - ./clickhouse/start.sh:/opt/init/start.sh:ro
+
 # Данные переживают down/up, удаляются только down -v.
 volumes:
   events-data:
@@ -211,3 +226,4 @@ volumes:
   datanode1-data:
   datanode2-data:
   datanode3-data:
+  clickhouse-data:
