@@ -15,4 +15,12 @@
     <name>dfs.datanode.data.dir</name>
     <value>/data/datanode</value>
   </property>
+  <property>
+    <name>dfs.namenode.heartbeat.recheck-interval</name>
+    <value>10000</value>
+  </property>
+  <property>
+    <name>dfs.heartbeat.interval</name>
+    <value>1</value>
+  </property>
 </configuration>
