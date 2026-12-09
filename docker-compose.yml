@@ -71,7 +71,9 @@ services:
     image: docker.io/clickhouse/clickhouse-server:25.8.16.34
     environment:
       CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Copy .env.example to .env and set CLICKHOUSE_PASSWORD}
+      CLICKHOUSE_ANALYST_PASSWORD: ${CLICKHOUSE_ANALYST_PASSWORD:-hw3-local-analyst-password}
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: '1'
+      CLICKHOUSE_ALWAYS_RUN_INITDB_SCRIPTS: '1'
     ports:
       - '127.0.0.1:8123:8123'
       - '127.0.0.1:9000:9000'
@@ -79,7 +81,7 @@ services:
       - clickhouse:/var/lib/clickhouse
       - ./clickhouse/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: [CMD-SHELL, 'clickhouse-client --user default --password "$${CLICKHOUSE_PASSWORD}" --query "SELECT 1"']
+      test: [CMD-SHELL, 'clickhouse-client --user default --password "$${CLICKHOUSE_PASSWORD}" --query "SELECT throwIf(count() < 10000000) FROM default.events"']
       interval: 10s
       timeout: 5s
       retries: 12
