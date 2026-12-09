@@ -87,7 +87,58 @@ MapReduce тоже завершился успешно, суммы и `BadRows=4
 
 ## Часть 2. ClickHouse
 
-Пока не выполнена.
+### 1. Запуск
+
+Использую образ `clickhouse/clickhouse-server:25.8.1.5101`, именованный volume
+для `/var/lib/clickhouse` и порты 8123 и 9000. SQL из `clickhouse/init/`
+применяется автоматически в порядке `01_`, `02_`, `03_`.
+
+```bash
+docker compose -f clickhouse/docker-compose.yml up -d --wait
+```
+
+### 2. Таблица events
+
+Создал `lab.events` на MergeTree: `event_time DateTime('UTC')`,
+`event_type LowCardinality(String)`, `user_id UInt64`,
+`country LowCardinality(String)`, `amount Decimal(12,2)`.
+
+`PARTITION BY toYYYYMM(event_time)` разбивает данные по месяцам.
+`ORDER BY (event_type, event_time, user_id)` позволяет быстрее отбирать покупки
+для топ-10: записи одного типа находятся рядом.
+
+### 3. Пользователь и ограничения
+
+Для `default` задан непустой пароль. У `analyst_ro` пароль хранится как SHA-256-хеш,
+есть только SELECT на `lab.events`. Профиль: `readonly=1`, память **2 ГБ**,
+время запроса **30 секунд**. Квота — **100 запросов в час**.
+Попытки записи и отключения readonly отклонены; квота проверена до `QUOTA_EXCEEDED`.
+Учебные пароли указаны в инструкции.
+
+### 4. Данные
+
+Через `INSERT ... SELECT ... FROM numbers(10000000)` загрузил **10 000 000 строк**
+за сентябрь–ноябрь 2026 года. `user_id` — от **1 до 100 000**.
+Типы выбираются через `rand()` с весами 55%, 25%, 12%, 6%, 2%
+для view, click, add_to_cart, purchase и refund.
+Суммы имеют логнормальное распределение с верхней границей 1 000 000;
+для view и click сумма равна нулю. Перезапуск проверен: строки не дублируются.
+
+### 5. Запросы
+
+Выполнил три запроса под `analyst_ro`:
+
+1. [Количество событий по типам и часам](clickhouse/queries/01_events_by_hour.sql) — 10 920 групп.
+
+![Количество событий по типам и часам](docs/images/ClickHouse/ch-1.png)
+
+2. [Топ-10 пользователей по сумме purchase](clickhouse/queries/02_top_buyers.sql) — 10 строк.
+
+![Топ-10 пользователей по сумме покупок](docs/images/ClickHouse/ch-2.png)
+
+3. [quantiles(0.5, 0.9, 0.99) по странам](clickhouse/queries/03_quantiles_by_country.sql) — 5 стран.
+
+![Квантили сумм по странам](docs/images/ClickHouse/ch-3.png)
 
 ## Часть 3. Redis
 
