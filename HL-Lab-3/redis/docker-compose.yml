@@ -1,0 +1,31 @@
+name: hl-lab-3-redis
+
+services:
+  redis:
+    image: redis:7.4.12-alpine
+    command: [redis-server, /usr/local/etc/redis/redis.conf]
+    environment:
+      REDISCLI_AUTH: redis-lab-2026
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+      - ./redis.conf:/usr/local/etc/redis/redis.conf:ro
+    healthcheck:
+      test: [CMD-SHELL, "redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  load:
+    profiles: [tools]
+    build: .
+    environment:
+      REDIS_ADDR: redis:6379
+      REDIS_PASSWORD: redis-lab-2026
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  redis_data:

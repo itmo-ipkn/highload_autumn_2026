@@ -1,0 +1,29 @@
+name: hl-lab-3-clickhouse
+
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8.1.5101
+    environment:
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: default-lab-2026
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./init:/docker-entrypoint-initdb.d:ro
+      - ./queries:/queries:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          clickhouse-client --user default --password "$$CLICKHOUSE_PASSWORD"
+          --query "SELECT throwIf(count() != 10000000, 'Seed is incomplete') FROM lab.events"
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+volumes:
+  clickhouse_data:
