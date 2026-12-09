@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<configuration>
+  <property><name>mapreduce.framework.name</name><value>local</value></property>
+  <property><name>mapreduce.job.reduces</name><value>1</value></property>
+  <property><name>mapreduce.task.io.sort.mb</name><value>64</value></property>
+  <property><name>mapreduce.local.map.tasks.maximum</name><value>1</value></property>
+  <property><name>mapreduce.local.reduce.tasks.maximum</name><value>1</value></property>
+</configuration>
