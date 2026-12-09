@@ -1,0 +1,12 @@
+<configuration>
+  <property><name>dfs.namenode.name.dir</name><value>file:///data/nn</value></property>
+  <property><name>dfs.datanode.data.dir</name><value>file:///data/dn</value></property>
+  <property><name>dfs.replication</name><value>3</value></property>
+  <property><name>dfs.blocksize</name><value>33554432</value></property>
+  <property><name>dfs.heartbeat.interval</name><value>1</value></property>
+  <property><name>dfs.namenode.heartbeat.recheck-interval</name><value>5000</value></property>
+  <property><name>dfs.namenode.safemode.extension</name><value>0</value></property>
+  <property><name>dfs.client.use.datanode.hostname</name><value>true</value></property>
+  <property><name>dfs.datanode.use.datanode.hostname</name><value>true</value></property>
+  <property><name>dfs.namenode.datanode.registration.ip-hostname-check</name><value>false</value></property>
+</configuration>
