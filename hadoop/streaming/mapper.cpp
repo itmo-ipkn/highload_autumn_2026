@@ -1,26 +1,13 @@
 #include <array>
-#include <charconv>
 #include <cstdint>
 #include <iostream>
 #include <optional>
 #include <string>
 #include <string_view>
 
-namespace {
+#include "parse_integer.hpp"
 
-template <typename Number>
-std::optional<Number> ParseInteger(std::string_view text) {
-    if (text.empty()) {
-        return std::nullopt;
-    }
-    Number value{};
-    const auto end = text.data() + text.size();
-    const auto result = std::from_chars(text.data(), end, value);
-    if (result.ec != std::errc{} || result.ptr != end) {
-        return std::nullopt;
-    }
-    return value;
-}
+namespace {
 
 std::optional<std::int64_t> ParseAmount(std::string_view amount) {
     const auto dot = amount.find('.');

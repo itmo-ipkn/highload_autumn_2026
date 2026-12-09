@@ -4,6 +4,12 @@ x-hadoop: &hadoop
     context: ./hadoop
     target: runtime
 
+x-hadoop-tools: &hadoop-tools
+  image: localhost/ddia-hw3-hadoop-client:3.4.3
+  build:
+    context: ./hadoop
+    target: client
+
 x-datanode: &datanode
   <<: *hadoop
   command: [datanode]
@@ -48,8 +54,8 @@ services:
       - datanode3:/var/lib/hadoop/datanode
 
   hdfs-init:
-    <<: *hadoop
-    command: [init]
+    <<: *hadoop-tools
+    command: [hdfs-init]
     depends_on:
       - namenode
       - datanode1
@@ -57,11 +63,8 @@ services:
       - datanode3
 
   hadoop-client:
+    <<: *hadoop-tools
     profiles: [tools]
-    image: localhost/ddia-hw3-hadoop-client:3.4.3
-    build:
-      context: ./hadoop
-      target: client
     command: [hdfs, dfs, -ls, /]
 
   clickhouse:

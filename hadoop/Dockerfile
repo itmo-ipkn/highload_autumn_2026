@@ -49,8 +49,14 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends g++ \
     && rm -rf /var/lib/apt/lists/*
 
-COPY streaming/mapper.cpp streaming/smoke.sh /tmp/streaming/
-RUN g++ -std=c++20 -O2 -Wall -Wextra -Wpedantic /tmp/streaming/mapper.cpp \
-      -o /usr/local/bin/events-mapper \
-    && install /tmp/streaming/smoke.sh /usr/local/bin/hadoop-streaming-smoke \
-    && rm -rf /tmp/streaming
+COPY streaming/ /tmp/streaming/
+RUN set -e; \
+    for program in generator mapper aggregate; do \
+      g++ -std=c++20 -O2 -Wall -Wextra -Wpedantic "/tmp/streaming/$program.cpp" \
+        -o "/usr/local/bin/events-$program"; \
+    done; \
+    install /tmp/streaming/init.sh /usr/local/bin/hdfs-init; \
+    install /tmp/streaming/mapreduce.sh /usr/local/bin/events-mapreduce; \
+    install /tmp/streaming/smoke.sh /usr/local/bin/hadoop-streaming-smoke; \
+    install -D -m 644 /tmp/streaming/sample.txt /usr/local/share/ddia-hw3/sample.txt; \
+    rm -rf /tmp/streaming

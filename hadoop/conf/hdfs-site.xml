@@ -17,6 +17,14 @@
     <value>16777216</value>
   </property>
   <property>
+    <name>dfs.heartbeat.interval</name>
+    <value>1</value>
+  </property>
+  <property>
+    <name>dfs.namenode.heartbeat.recheck-interval</name>
+    <value>2000</value>
+  </property>
+  <property>
     <name>dfs.client.use.datanode.hostname</name>
     <value>true</value>
   </property>
