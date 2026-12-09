@@ -13,8 +13,15 @@ init-сервисами, а не вручную.
 Нужны Docker 24+ (Compose v2) и ~4 ГБ свободной памяти.
 
 ```bash
-cp .env.example .env        # только для частей 2 и 3
 docker compose up -d
+```
+
+Подготовка не требуется: у ClickHouse пароли заданы значениями по умолчанию,
+Redis доступен без авторизации (только с localhost), датасет генерируется сам.
+Если нужны случайные пароли вместо значений по умолчанию:
+
+```bash
+cp .env.example .env && python3 scripts/configure.py
 ```
 
 Датасет для MapReduce-задачи (230 МБ) в git не хранится: его генерирует сервис
@@ -192,7 +199,95 @@ view	2989118	0.00
 
 ## 3. ClickHouse
 
-_(в работе)_
+### 3.1 Что развёрнуто
+
+| Компонент | Реализация |
+|---|---|
+| СУБД | `clickhouse/clickhouse-server:26.9.49.6-alpine` |
+| Данные | именованный том `clickhouse-data` на `/var/lib/clickhouse` |
+| Порты | `127.0.0.1:8123` (HTTP), `127.0.0.1:9000` (native) |
+| Инициализация | `clickhouse/init/*.sql` → `/docker-entrypoint-initdb.d` |
+| Пароли | `clickhouse/start.sh` рендерит `02_users.sql` из шаблона: подставляет sha256-хеш от `ANALYST_PASSWORD` или значения по умолчанию |
+
+Схема, пользователь и данные создаются сами при первом старте: `01_schema.sql`,
+`02_users.sql`, `03_seed.sql` выполняются по порядку, который задают префиксы.
+Пароль `analyst_ro` в открытом виде не хранится нигде — в шаблоне стоит заглушка
+`__ANALYST_HASH__`, хеш считается в `start.sh`, в `/var/lib/clickhouse/access/`
+оказывается только он.
+
+### 3.2 Схема
+
+```sql
+CREATE TABLE events (
+    event_time  DateTime,
+    event_type  LowCardinality(String),
+    user_id     UInt64,
+    country     LowCardinality(String),
+    amount      Decimal(12, 2)
+) ENGINE = MergeTree
+PARTITION BY toYYYYMM(event_time)
+ORDER BY (event_type, event_time);
+```
+
+| Решение | Почему |
+|---|---|
+| `LowCardinality(String)` для `event_type` и `country` | значений мало (5 типов, 10 стран): хранится словарь и короткий номер вместо строки в каждой строке |
+| `Decimal(12, 2)` для `amount` | деньги считаются точно, без ошибок округления, которые даёт `Float64` |
+| `PARTITION BY toYYYYMM(event_time)` | данные за 3 месяца → 3 партиции; запрос за месяц не читает остальные. По дням было бы 90 каталогов и много мелких кусков |
+| `ORDER BY (event_type, event_time)` | два запроса из трёх фильтруют по типу события, поэтому тип первый в ключе: индекс пропускает блоки с `view` и `click`, а это 85 % строк. Внутри типа данные упорядочены по времени — выборка по часам читается подряд |
+
+### 3.3 Пользователь, данные и запросы
+
+Пользователь только для чтения с лимитами:
+
+```sql
+CREATE SETTINGS PROFILE analyst_ro_readonly
+    SETTINGS readonly = 1, max_memory_usage = 2147483648, max_execution_time = 30;
+
+CREATE USER analyst_ro IDENTIFIED WITH sha256_hash BY '<sha256 пароля>'
+    SETTINGS PROFILE analyst_ro_readonly;
+
+CREATE QUOTA analyst_ro_quota FOR INTERVAL 1 HOUR MAX queries = 100 TO analyst_ro;
+```
+
+`readonly = 1` запрещает менять данные, `max_memory_usage` (2 ГиБ) и
+`max_execution_time` (30 с) не дают одному запросу съесть ресурсы сервера,
+квота ограничивает 100 запросов в час.
+
+Данные: 10 000 000 строк за последние 90 дней.
+
+| Тип | Строк | Доля |
+|---|---|---|
+| view | 6 000 363 | 60.0 % |
+| click | 2 499 176 | 25.0 % |
+| add_to_cart | 998 843 | 10.0 % |
+| purchase | 401 199 | 4.0 % |
+| refund | 100 419 | 1.0 % |
+
+Запросы лежат в `clickhouse/queries/*.sql` и запускаются по номеру через
+`./scripts/ch-query.sh <номер>`: скрипт подставляет пароль, передаёт файл в
+`clickhouse-client` и печатает таблицу. Команда `./scripts/ch-query.sh 2` читается
+как «выполни второй запрос».
+
+**1. Сколько событий каждого типа было в каждый час** — отвечает на вопрос о
+нагрузке по времени: `GROUP BY event_type, toStartOfHour(event_time)`. В кадре
+первые 20 строк из полного результата.
+
+![события по типу и часу](docs/img/part2-query1.png)
+
+**2. Кто потратил больше всех** — топ-10 пользователей по сумме `purchase`:
+фильтр по типу, `GROUP BY user_id`, сортировка по убыванию суммы.
+
+![топ-10 пользователей по сумме purchase](docs/img/part2-query2.png)
+
+**3. Как распределены суммы в каждой стране** — `quantiles(0.5, 0.9, 0.99)`
+даёт медиану и «хвост» распределения по странам.
+
+![квантили сумм по странам](docs/img/part2-query3.png)
+
+Медиана равна нулю для всех стран, потому что 85 % событий — `view` и `click`
+с суммой 0, а нули тоже входят в квантили. Это корректный ответ на вопрос
+«как распределены суммы по всем событиям», а не ошибка.
 
 ## 4. Redis
 
@@ -205,6 +300,10 @@ _(в работе)_
   распределённое хранение.
 - Тайм-ауты heartbeat уменьшены (см. 2.4) — это лабораторное значение.
 - Данные для MapReduce-задачи (230 МБ) не хранятся в git: их создаёт сервис `data-generate`.
+- Init-скрипты ClickHouse выполняются только на пустом каталоге данных: после правки
+  SQL нужен `docker compose down -v`.
+- Пароли ClickHouse заданы значениями по умолчанию (`CLICKHOUSE_PASSWORD`, `ANALYST_PASSWORD`)
+  — упрощение лабораторного стенда; в продакшене секреты выносят из репозитория.
 
 ## 6. Структура репозитория
 
@@ -216,6 +315,11 @@ docker/hadoop.Dockerfile   образ Hadoop + бинарники для MapRedu
 hadoop/conf/               core-site.xml, hdfs-site.xml
 hadoop/scripts/            format-namenode.sh (формат один раз)
 compose.yaml               HDFS-кластер, init-сервисы, задачи MapReduce
+clickhouse/start.sh        рендер 02_users.sql с sha256-хешем перед стартом
+clickhouse/init/           01_schema.sql, 02_users.sql.tpl, 03_seed.sql
+clickhouse/queries/        три запроса для скриншотов
 scripts/show-counters.sh   счётчики двух прогонов MapReduce для сравнения
+scripts/ch-query.sh        запуск запроса ClickHouse по номеру
+scripts/configure.py       генерация паролей в .env
 docs/img/                  скриншоты для README
 ```
