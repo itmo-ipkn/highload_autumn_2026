@@ -1,0 +1,63 @@
+name: netinventory-bigdata
+
+x-hadoop: &hadoop
+  image: netinventory-hadoop:local
+  build: ./hadoop
+  environment:
+    HADOOP_CONF_DIR: /lab/hadoop/conf
+    HADOOP_CLIENT_OPTS: -Xmx640m
+  volumes:
+    - ./hadoop:/lab/hadoop:ro
+  networks: [lab]
+
+x-datanode: &datanode
+  <<: *hadoop
+  command: [/lab/hadoop/daemon.sh, datanode]
+  depends_on:
+    namenode:
+      condition: service_healthy
+
+services:
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    command: [/lab/hadoop/daemon.sh, namenode]
+    volumes:
+      - ./hadoop:/lab/hadoop:ro
+      - namenode-data:/data/nn
+    healthcheck:
+      test: [CMD-SHELL, "hdfs dfsadmin -report >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  datanode-1:
+    <<: *datanode
+    hostname: datanode-1
+    volumes:
+      - ./hadoop:/lab/hadoop:ro
+      - datanode-1-data:/data/dn
+
+  datanode-2:
+    <<: *datanode
+    hostname: datanode-2
+    volumes:
+      - ./hadoop:/lab/hadoop:ro
+      - datanode-2-data:/data/dn
+
+  datanode-3:
+    <<: *datanode
+    hostname: datanode-3
+    volumes:
+      - ./hadoop:/lab/hadoop:ro
+      - datanode-3-data:/data/dn
+
+networks:
+  lab:
+    name: netinventory-bigdata
+
+volumes:
+  namenode-data:
+  datanode-1-data:
+  datanode-2-data:
+  datanode-3-data:
