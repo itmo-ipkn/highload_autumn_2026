@@ -90,7 +90,7 @@ services:
       - ./clickhouse:/lab/clickhouse:ro
     networks: [lab]
     healthcheck:
-      test: [CMD-SHELL, 'clickhouse-client --user default --password "$$CLICKHOUSE_PASSWORD" --query "SELECT 1"']
+      test: [CMD-SHELL, 'clickhouse-client --user default --password "$$CLICKHOUSE_PASSWORD" --query "SELECT throwIf((SELECT count() FROM netinventory.events) != 10000000)"']
       interval: 10s
       timeout: 5s
       start_period: 20s
