@@ -96,6 +96,19 @@ services:
       start_period: 20s
       retries: 20
 
+  redis:
+    image: redis:7.4.2-alpine
+    command: [redis-server, /usr/local/etc/redis/redis.conf]
+    volumes:
+      - redis-data:/data
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    networks: [lab]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 networks:
   lab:
     name: netinventory-bigdata
@@ -106,3 +119,4 @@ volumes:
   datanode-2-data:
   datanode-3-data:
   clickhouse-data:
+  redis-data:
