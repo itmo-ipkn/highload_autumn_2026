@@ -109,6 +109,14 @@ services:
       timeout: 3s
       retries: 10
 
+  booking:
+    build: ./redis
+    profiles: [tools]
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks: [lab]
+
 networks:
   lab:
     name: netinventory-bigdata
