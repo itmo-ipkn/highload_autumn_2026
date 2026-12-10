@@ -1,0 +1,11 @@
+{"rows":10000000,"months":3,"min_user":1,"max_user":100000,"invalid_amounts":0}
+month	rows
+202609	3300146
+202610	3404699
+202611	3295155
+event_type	rows
+view	5998623
+click	2500451
+add_to_cart	800272
+purchase	600879
+refund	99775

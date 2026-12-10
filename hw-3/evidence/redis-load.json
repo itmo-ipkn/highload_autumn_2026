@@ -1,0 +1,217 @@
+{
+  "scenario": "ZADD + ZREVRANGE, 8 concurrent clients, no pipeline",
+  "workers": [
+    {
+      "worker": 0,
+      "updates": 5000,
+      "reads": 500,
+      "elapsed_seconds": 2.627,
+      "p99_ms": 1.527
+    },
+    {
+      "worker": 1,
+      "updates": 5000,
+      "reads": 500,
+      "elapsed_seconds": 2.617,
+      "p99_ms": 1.488
+    },
+    {
+      "worker": 2,
+      "updates": 5000,
+      "reads": 500,
+      "elapsed_seconds": 2.633,
+      "p99_ms": 1.501
+    },
+    {
+      "worker": 3,
+      "updates": 5000,
+      "reads": 500,
+      "elapsed_seconds": 2.61,
+      "p99_ms": 1.501
+    },
+    {
+      "worker": 4,
+      "updates": 5000,
+      "reads": 500,
+      "elapsed_seconds": 2.633,
+      "p99_ms": 1.553
+    },
+    {
+      "worker": 5,
+      "updates": 5000,
+      "reads": 500,
+      "elapsed_seconds": 2.633,
+      "p99_ms": 1.556
+    },
+    {
+      "worker": 6,
+      "updates": 5000,
+      "reads": 500,
+      "elapsed_seconds": 2.619,
+      "p99_ms": 1.555
+    },
+    {
+      "worker": 7,
+      "updates": 5000,
+      "reads": 500,
+      "elapsed_seconds": 2.583,
+      "p99_ms": 1.448
+    }
+  ],
+  "operations": 44000,
+  "errors": 0,
+  "seconds": 2.64,
+  "operations_per_second": 16668.8,
+  "p50_ms": 0.399,
+  "p95_ms": 1.086,
+  "p99_ms": 1.519,
+  "players": 8000,
+  "all_scores_verified": true,
+  "top10": [
+    [
+      "player:07:0999",
+      39999.0
+    ],
+    [
+      "player:06:0999",
+      39998.0
+    ],
+    [
+      "player:05:0999",
+      39997.0
+    ],
+    [
+      "player:04:0999",
+      39996.0
+    ],
+    [
+      "player:03:0999",
+      39995.0
+    ],
+    [
+      "player:02:0999",
+      39994.0
+    ],
+    [
+      "player:01:0999",
+      39993.0
+    ],
+    [
+      "player:00:0999",
+      39992.0
+    ],
+    [
+      "player:07:0998",
+      39991.0
+    ],
+    [
+      "player:06:0998",
+      39990.0
+    ]
+  ],
+  "config": {
+    "maxmemory": "134217728",
+    "maxmemory-samples": "5",
+    "maxmemory-policy": "noeviction",
+    "appendfsync": "everysec",
+    "maxmemory-clients": "0",
+    "appendonly": "yes",
+    "maxmemory-eviction-tenacity": "10",
+    "appendfilename": "appendonly.aof",
+    "appenddirname": "appendonlydir"
+  },
+  "memory": {
+    "used_memory": 1907416,
+    "used_memory_human": "1.82M",
+    "used_memory_rss": 10485760,
+    "used_memory_rss_human": "10.00M",
+    "used_memory_peak": 2172936,
+    "used_memory_peak_human": "2.07M",
+    "used_memory_peak_perc": "87.78%",
+    "used_memory_overhead": 1006392,
+    "used_memory_startup": 981184,
+    "used_memory_dataset": 901024,
+    "used_memory_dataset_perc": "97.28%",
+    "allocator_allocated": 4536872,
+    "allocator_active": 14745600,
+    "allocator_resident": 17301504,
+    "allocator_muzzy": 0,
+    "total_system_memory": 8307761152,
+    "total_system_memory_human": "7.74G",
+    "used_memory_lua": 32768,
+    "used_memory_vm_eval": 32768,
+    "used_memory_lua_human": "32.00K",
+    "used_memory_scripts_eval": 0,
+    "number_of_cached_scripts": 0,
+    "number_of_functions": 0,
+    "number_of_libraries": 0,
+    "used_memory_vm_functions": 33792,
+    "used_memory_vm_total": 66560,
+    "used_memory_vm_total_human": "65.00K",
+    "used_memory_functions": 192,
+    "used_memory_scripts": 192,
+    "used_memory_scripts_human": "192B",
+    "maxmemory": 134217728,
+    "maxmemory_human": "128.00M",
+    "maxmemory_policy": "noeviction",
+    "allocator_frag_ratio": 3.81,
+    "allocator_frag_bytes": 6960856,
+    "allocator_rss_ratio": 1.17,
+    "allocator_rss_bytes": 2555904,
+    "rss_overhead_ratio": 0.61,
+    "rss_overhead_bytes": -6815744,
+    "mem_fragmentation_ratio": 5.5,
+    "mem_fragmentation_bytes": 8579568,
+    "mem_not_counted_for_evict": 1024,
+    "mem_replication_backlog": 0,
+    "mem_total_replication_buffers": 0,
+    "mem_clients_slaves": 0,
+    "mem_clients_normal": 23424,
+    "mem_cluster_links": 0,
+    "mem_aof_buffer": 1024,
+    "mem_allocator": "jemalloc-5.3.0",
+    "mem_overhead_db_hashtable_rehashing": 0,
+    "active_defrag_running": 0,
+    "lazyfree_pending_objects": 0,
+    "lazyfreed_objects": 0
+  },
+  "persistence": {
+    "loading": 0,
+    "async_loading": 0,
+    "current_cow_peak": 0,
+    "current_cow_size": 0,
+    "current_cow_size_age": 0,
+    "current_fork_perc": 0.0,
+    "current_save_keys_processed": 0,
+    "current_save_keys_total": 0,
+    "rdb_changes_since_last_save": 40000,
+    "rdb_bgsave_in_progress": 0,
+    "rdb_last_save_time": 1796939837,
+    "rdb_last_bgsave_status": "ok",
+    "rdb_last_bgsave_time_sec": -1,
+    "rdb_current_bgsave_time_sec": -1,
+    "rdb_saves": 0,
+    "rdb_last_cow_size": 0,
+    "rdb_last_load_keys_expired": 0,
+    "rdb_last_load_keys_loaded": 0,
+    "aof_enabled": 1,
+    "aof_rewrite_in_progress": 0,
+    "aof_rewrite_scheduled": 0,
+    "aof_last_rewrite_time_sec": -1,
+    "aof_current_rewrite_time_sec": -1,
+    "aof_last_bgrewrite_status": "ok",
+    "aof_rewrites": 0,
+    "aof_rewrites_consecutive_failures": 0,
+    "aof_last_write_status": "ok",
+    "aof_last_cow_size": 0,
+    "module_fork_in_progress": 0,
+    "module_fork_last_cow_size": 0,
+    "aof_current_size": 2708913,
+    "aof_base_size": 0,
+    "aof_pending_rewrite": 0,
+    "aof_buffer_length": 0,
+    "aof_pending_bio_fsync": 0,
+    "aof_delayed_fsync": 0
+  },
+  "evicted_keys": 0
+}

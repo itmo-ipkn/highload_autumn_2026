@@ -1,0 +1,57 @@
+FSCK started by root (auth:SIMPLE) from /172.18.0.4 for path /events/events.csv at Thu Dec 10 22:05:58 UTC 2026
+
+/events/events.csv 220200976 bytes, replicated: replication=3, 14 block(s):  OK
+0. BP-259536675-172.18.0.4-1796940200632:blk_1073741825_1001 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.6:9866,DS-9a2cd5bd-5e5b-4195-9f7e-2ba0ab0a44e7,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-c17a64f2-5940-4111-8e30-b3d8dc83821d,DISK], DatanodeInfoWithStorage[172.18.0.7:9866,DS-8a613c89-2caf-4e6a-b681-0748a6f6984f,DISK]]
+1. BP-259536675-172.18.0.4-1796940200632:blk_1073741826_1002 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.6:9866,DS-9a2cd5bd-5e5b-4195-9f7e-2ba0ab0a44e7,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-c17a64f2-5940-4111-8e30-b3d8dc83821d,DISK], DatanodeInfoWithStorage[172.18.0.7:9866,DS-8a613c89-2caf-4e6a-b681-0748a6f6984f,DISK]]
+2. BP-259536675-172.18.0.4-1796940200632:blk_1073741827_1003 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.6:9866,DS-9a2cd5bd-5e5b-4195-9f7e-2ba0ab0a44e7,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-c17a64f2-5940-4111-8e30-b3d8dc83821d,DISK], DatanodeInfoWithStorage[172.18.0.7:9866,DS-8a613c89-2caf-4e6a-b681-0748a6f6984f,DISK]]
+3. BP-259536675-172.18.0.4-1796940200632:blk_1073741828_1004 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.6:9866,DS-9a2cd5bd-5e5b-4195-9f7e-2ba0ab0a44e7,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-c17a64f2-5940-4111-8e30-b3d8dc83821d,DISK], DatanodeInfoWithStorage[172.18.0.7:9866,DS-8a613c89-2caf-4e6a-b681-0748a6f6984f,DISK]]
+4. BP-259536675-172.18.0.4-1796940200632:blk_1073741829_1005 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.6:9866,DS-9a2cd5bd-5e5b-4195-9f7e-2ba0ab0a44e7,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-c17a64f2-5940-4111-8e30-b3d8dc83821d,DISK], DatanodeInfoWithStorage[172.18.0.7:9866,DS-8a613c89-2caf-4e6a-b681-0748a6f6984f,DISK]]
+5. BP-259536675-172.18.0.4-1796940200632:blk_1073741830_1006 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-c17a64f2-5940-4111-8e30-b3d8dc83821d,DISK], DatanodeInfoWithStorage[172.18.0.6:9866,DS-9a2cd5bd-5e5b-4195-9f7e-2ba0ab0a44e7,DISK], DatanodeInfoWithStorage[172.18.0.7:9866,DS-8a613c89-2caf-4e6a-b681-0748a6f6984f,DISK]]
+6. BP-259536675-172.18.0.4-1796940200632:blk_1073741831_1007 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.6:9866,DS-9a2cd5bd-5e5b-4195-9f7e-2ba0ab0a44e7,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-c17a64f2-5940-4111-8e30-b3d8dc83821d,DISK], DatanodeInfoWithStorage[172.18.0.7:9866,DS-8a613c89-2caf-4e6a-b681-0748a6f6984f,DISK]]
+7. BP-259536675-172.18.0.4-1796940200632:blk_1073741832_1008 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-c17a64f2-5940-4111-8e30-b3d8dc83821d,DISK], DatanodeInfoWithStorage[172.18.0.6:9866,DS-9a2cd5bd-5e5b-4195-9f7e-2ba0ab0a44e7,DISK], DatanodeInfoWithStorage[172.18.0.7:9866,DS-8a613c89-2caf-4e6a-b681-0748a6f6984f,DISK]]
+8. BP-259536675-172.18.0.4-1796940200632:blk_1073741833_1009 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-c17a64f2-5940-4111-8e30-b3d8dc83821d,DISK], DatanodeInfoWithStorage[172.18.0.6:9866,DS-9a2cd5bd-5e5b-4195-9f7e-2ba0ab0a44e7,DISK], DatanodeInfoWithStorage[172.18.0.7:9866,DS-8a613c89-2caf-4e6a-b681-0748a6f6984f,DISK]]
+9. BP-259536675-172.18.0.4-1796940200632:blk_1073741834_1010 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-c17a64f2-5940-4111-8e30-b3d8dc83821d,DISK], DatanodeInfoWithStorage[172.18.0.6:9866,DS-9a2cd5bd-5e5b-4195-9f7e-2ba0ab0a44e7,DISK], DatanodeInfoWithStorage[172.18.0.7:9866,DS-8a613c89-2caf-4e6a-b681-0748a6f6984f,DISK]]
+10. BP-259536675-172.18.0.4-1796940200632:blk_1073741835_1011 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-c17a64f2-5940-4111-8e30-b3d8dc83821d,DISK], DatanodeInfoWithStorage[172.18.0.6:9866,DS-9a2cd5bd-5e5b-4195-9f7e-2ba0ab0a44e7,DISK], DatanodeInfoWithStorage[172.18.0.7:9866,DS-8a613c89-2caf-4e6a-b681-0748a6f6984f,DISK]]
+11. BP-259536675-172.18.0.4-1796940200632:blk_1073741836_1012 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.6:9866,DS-9a2cd5bd-5e5b-4195-9f7e-2ba0ab0a44e7,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-c17a64f2-5940-4111-8e30-b3d8dc83821d,DISK], DatanodeInfoWithStorage[172.18.0.7:9866,DS-8a613c89-2caf-4e6a-b681-0748a6f6984f,DISK]]
+12. BP-259536675-172.18.0.4-1796940200632:blk_1073741837_1013 len=16777216 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-c17a64f2-5940-4111-8e30-b3d8dc83821d,DISK], DatanodeInfoWithStorage[172.18.0.6:9866,DS-9a2cd5bd-5e5b-4195-9f7e-2ba0ab0a44e7,DISK], DatanodeInfoWithStorage[172.18.0.7:9866,DS-8a613c89-2caf-4e6a-b681-0748a6f6984f,DISK]]
+13. BP-259536675-172.18.0.4-1796940200632:blk_1073741838_1014 len=2097168 Live_repl=3  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-c17a64f2-5940-4111-8e30-b3d8dc83821d,DISK], DatanodeInfoWithStorage[172.18.0.6:9866,DS-9a2cd5bd-5e5b-4195-9f7e-2ba0ab0a44e7,DISK], DatanodeInfoWithStorage[172.18.0.7:9866,DS-8a613c89-2caf-4e6a-b681-0748a6f6984f,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	3
+ Number of racks:		1
+ Total dirs:			0
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	220200976 B
+ Total files:	1
+ Total blocks (validated):	14 (avg. block size 15728641 B)
+ Minimally replicated blocks:	14 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	3
+ Average block replication:	3.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Thu Dec 10 22:05:58 UTC 2026 in 1 milliseconds
+
+
+The filesystem under path '/events/events.csv' is HEALTHY

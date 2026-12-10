@@ -1,0 +1,20 @@
+SQL:
+SELECT user_id, sum(amount) AS total_amount
+FROM hw3.events
+WHERE event_type = 'purchase'
+GROUP BY user_id
+ORDER BY total_amount DESC, user_id
+LIMIT 10;
+
+RESULT:
+user_id	total_amount
+38709	63399.88
+13019	57312.64
+22690	57134.46
+63251	56164.34
+19986	55670.5
+28621	54624.93
+74634	53879.8
+52260	53701.91
+12836	53539.74
+40546	53500.66

@@ -1,0 +1,3 @@
+bytes=220200976
+rows=4533165
+malformed=90

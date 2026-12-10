@@ -1,0 +1,23 @@
+SQL:
+SELECT event_type, toStartOfHour(event_time) AS hour, count() AS events
+FROM hw3.events
+GROUP BY event_type, hour
+ORDER BY hour, event_type;
+
+RESULT:
+event_type	hour	events
+add_to_cart	2026-09-01 00:00:00	377
+click	2026-09-01 00:00:00	1161
+purchase	2026-09-01 00:00:00	305
+refund	2026-09-01 00:00:00	54
+view	2026-09-01 00:00:00	2806
+add_to_cart	2026-09-01 01:00:00	360
+click	2026-09-01 01:00:00	1115
+purchase	2026-09-01 01:00:00	274
+refund	2026-09-01 01:00:00	51
+view	2026-09-01 01:00:00	2727
+add_to_cart	2026-09-01 02:00:00	387
+click	2026-09-01 02:00:00	1124
+purchase	2026-09-01 02:00:00	260
+refund	2026-09-01 02:00:00	54
+view	2026-09-01 02:00:00	2703

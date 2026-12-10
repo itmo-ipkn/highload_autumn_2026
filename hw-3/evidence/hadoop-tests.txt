@@ -1,0 +1,5 @@
+METRIC	MalformedRows	7
+METRIC	MAP_OUTPUT_RECORDS	4
+METRIC	MalformedRows	7
+METRIC	MAP_OUTPUT_RECORDS	4
+PASS: malformed fields, IDs, dates, types, non-finite amounts, precision, overflow, negative amounts, combiner parity

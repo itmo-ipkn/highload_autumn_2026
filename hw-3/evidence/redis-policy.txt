@@ -1,0 +1,1 @@
+PASS: memory limit rejected write #100; all 8000 scores preserved; no evictions; test keys cleaned
