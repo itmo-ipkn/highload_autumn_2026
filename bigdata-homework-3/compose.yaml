@@ -65,6 +65,14 @@ services:
       datanode-3:
         condition: service_started
 
+  hadoop-job:
+    <<: *hadoop
+    profiles: [tools]
+    entrypoint: [/bin/bash, /lab/hadoop/mapreduce.sh]
+    depends_on:
+      hdfs-init:
+        condition: service_completed_successfully
+
 networks:
   lab:
     name: netinventory-bigdata
