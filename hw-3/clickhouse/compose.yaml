@@ -1,0 +1,39 @@
+# Часть 2: ClickHouse. initdb-скрипты выполняются только при пустом /var/lib/clickhouse:
+# чтобы применить их заново, нужен docker compose down -v.
+
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.8.51.4
+    environment:
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?задайте в .env}
+      # без этого default не может выполнить CREATE USER / QUOTA / SETTINGS PROFILE из 02_users.sql
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:8123:8123"
+      - "${BIND_ADDR:-127.0.0.1}:9000:9000"
+    volumes:
+      - ch-data:/var/lib/clickhouse
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+      - ./queries:/queries:ro
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    mem_limit: 4g
+    # готовность - полностью применённый init, а не ответ на ping: упавший на середине init
+    # оставляет непустой каталог данных, и при перезапуске init уже не выполняется
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          clickhouse-client --password "$$CLICKHOUSE_PASSWORD" -q
+          "SELECT (SELECT count() FROM default.events) = 10000000
+          AND (SELECT count() FROM system.users WHERE name = 'analyst_ro') = 1"
+          | grep -qx 1
+      interval: 5s
+      timeout: 10s
+      retries: 60
+      start_period: 60s
+
+volumes:
+  ch-data:

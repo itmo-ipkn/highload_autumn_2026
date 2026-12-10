@@ -1,0 +1,16 @@
+счётчик                          без combiner     с combiner
+Launched map tasks                          8              8
+Map input records                   5 674 329      5 674 329
+Map output records                  5 662 778      5 662 778
+Map output materialized bytes      73 104 745            968
+Combine input records                       0      5 662 778
+Combine output records                      0             40
+Spilled Records                    11 325 556             80
+Reduce shuffle bytes               73 104 745            968
+Reduce input groups                         5              5
+Reduce input records                5 662 778             40
+Reduce output records                       5              5
+BAD_LINES                              11 550         11 550
+elapsed_s                                  32             29
+
+с combiner в reduce пришло в 141 569 раз меньше записей

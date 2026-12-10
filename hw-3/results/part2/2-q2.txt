@@ -1,0 +1,52 @@
+
+== q2 от analyst_ro: топ-10 по сумме purchase
+    ┌─user_id─┬─purchase_amount─┬─purchases─┐
+ 1. │       1 │       138305.86 │      2250 │
+ 2. │       2 │        57086.58 │       978 │
+ 3. │       3 │        41627.75 │       699 │
+ 4. │       4 │        33195.39 │       575 │
+ 5. │       5 │        32822.26 │       525 │
+ 6. │       7 │        28146.07 │       446 │
+ 7. │       6 │        27356.24 │       454 │
+ 8. │       8 │        26605.94 │       439 │
+ 9. │      14 │        21768.35 │       322 │
+10. │      12 │        21342.17 │       337 │
+    └─────────┴─────────────────┴───────────┘
+0.017
+
+== q2: какие гранулы читаются (ключ сортировки начинается с event_type)
+Output: user_id, sum(amount), count()
+
+Limit (preliminary LIMIT)
+│  Limit 10
+│  Offset 0
+└──Sorting (Sorting for ORDER BY)
+   │  Sort description: sum(amount) DESC
+   │  Limit 10
+   └──Aggregating
+      │  Keys: user_id
+      │  Aggregates: sum(amount), count()
+      │  Skip merging: 0
+      └──ReadFromMergeTree (default.events)
+            Read type: Default
+            Parts: 12 | Granules: 95
+            Output: user_id, amount
+            Prewhere filter
+            Prewhere filter column:  event_type = 'purchase'
+            Indexes:
+              Min-Max
+                Condition: true
+                Parts: 12/12
+                Granules: 1222/1222
+              Partition
+                Condition: true
+                Parts: 12/12
+                Granules: 1222/1222
+              PrimaryKey
+                Keys:
+                  event_type
+                Condition: (event_type in ['purchase', 'purchase'])
+                Parts: 12/12
+                Granules: 95/1222
+                Search Algorithm: binary search
+              Ranges: 12

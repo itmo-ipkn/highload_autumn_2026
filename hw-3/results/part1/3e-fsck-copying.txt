@@ -1,0 +1,75 @@
+FSCK started by hadoop (auth:SIMPLE) from /172.18.0.10 for path /data/events/events.csv at Tue Dec 01 14:58:42 UTC 2026
+
+/data/events/events.csv 262144022 bytes, replicated: replication=3, 8 block(s):  Under replicated BP-903729782-172.18.0.4-1796136722513:blk_1073741825_1001. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-903729782-172.18.0.4-1796136722513:blk_1073741826_1002. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-903729782-172.18.0.4-1796136722513:blk_1073741827_1003. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-903729782-172.18.0.4-1796136722513:blk_1073741828_1004. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-903729782-172.18.0.4-1796136722513:blk_1073741829_1005. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-903729782-172.18.0.4-1796136722513:blk_1073741830_1006. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-903729782-172.18.0.4-1796136722513:blk_1073741831_1007. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-903729782-172.18.0.4-1796136722513:blk_1073741832_1008. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+0. BP-903729782-172.18.0.4-1796136722513:blk_1073741825_1001 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-c523ea1a-5ece-4403-b796-e96e0f5333e9,DISK], DatanodeInfoWithStorage[172.18.0.8:9866,DS-8a194b72-50f9-42be-ac5f-e6053ae18c6a,DISK]]
+1. BP-903729782-172.18.0.4-1796136722513:blk_1073741826_1002 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.8:9866,DS-8a194b72-50f9-42be-ac5f-e6053ae18c6a,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-c523ea1a-5ece-4403-b796-e96e0f5333e9,DISK]]
+2. BP-903729782-172.18.0.4-1796136722513:blk_1073741827_1003 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-c523ea1a-5ece-4403-b796-e96e0f5333e9,DISK], DatanodeInfoWithStorage[172.18.0.8:9866,DS-8a194b72-50f9-42be-ac5f-e6053ae18c6a,DISK]]
+3. BP-903729782-172.18.0.4-1796136722513:blk_1073741828_1004 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.8:9866,DS-8a194b72-50f9-42be-ac5f-e6053ae18c6a,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-c523ea1a-5ece-4403-b796-e96e0f5333e9,DISK]]
+4. BP-903729782-172.18.0.4-1796136722513:blk_1073741829_1005 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.8:9866,DS-8a194b72-50f9-42be-ac5f-e6053ae18c6a,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-c523ea1a-5ece-4403-b796-e96e0f5333e9,DISK]]
+5. BP-903729782-172.18.0.4-1796136722513:blk_1073741830_1006 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.8:9866,DS-8a194b72-50f9-42be-ac5f-e6053ae18c6a,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-c523ea1a-5ece-4403-b796-e96e0f5333e9,DISK]]
+6. BP-903729782-172.18.0.4-1796136722513:blk_1073741831_1007 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-c523ea1a-5ece-4403-b796-e96e0f5333e9,DISK], DatanodeInfoWithStorage[172.18.0.8:9866,DS-8a194b72-50f9-42be-ac5f-e6053ae18c6a,DISK]]
+7. BP-903729782-172.18.0.4-1796136722513:blk_1073741832_1008 len=27262998 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.8:9866,DS-8a194b72-50f9-42be-ac5f-e6053ae18c6a,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-c523ea1a-5ece-4403-b796-e96e0f5333e9,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	3
+ Number of racks:		1
+ Total dirs:			0
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	262144022 B
+ Total files:	1
+ Total blocks (validated):	8 (avg. block size 32768002 B)
+ Minimally replicated blocks:	8 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	8 (100.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	3
+ Average block replication:	2.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		8 (33.333332 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Tue Dec 01 14:58:42 UTC 2026 in 1 milliseconds
+
+
+The filesystem under path '/data/events/events.csv' is HEALTHY
+
+== сводка ==
+блок  размер, МБ  живых реплик  DataNode
+   0        32.0             2  datanode-1, datanode-2
+   1        32.0             2  datanode-1, datanode-2
+   2        32.0             2  datanode-1, datanode-2
+   3        32.0             2  datanode-1, datanode-2
+   4        32.0             2  datanode-1, datanode-2
+   5        32.0             2  datanode-1, datanode-2
+   6        32.0             2  datanode-1, datanode-2
+   7        26.0             2  datanode-1, datanode-2
+реплик на DataNode: datanode-1 8, datanode-2 8
+Status: HEALTHY
+Number of data-nodes:	3
+Total blocks (validated):	8 (avg. block size 32768002 B)
+Under-replicated blocks:	8 (100.0 %)
+Missing blocks:		0
