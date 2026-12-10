@@ -52,6 +52,19 @@ services:
       - ./hadoop:/lab/hadoop:ro
       - datanode-3-data:/data/dn
 
+  hdfs-init:
+    <<: *hadoop
+    command: [/lab/hadoop/init.sh]
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode-1:
+        condition: service_started
+      datanode-2:
+        condition: service_started
+      datanode-3:
+        condition: service_started
+
 networks:
   lab:
     name: netinventory-bigdata
