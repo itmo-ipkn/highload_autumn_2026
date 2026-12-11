@@ -29,6 +29,10 @@
 - [Лекция 9. Тестирование высоконагруженных систем](lecture-09/L9.Testing.pdf) (03 декабря 2026)  
   Open/closed workload, load/stress/spike/soak testing, benchmarking, coordinated omission, fault injection.
 
+- [Лекция 10. Тестирование высоконагруженных систем](lecture-10/L10.Latency.pdf) (10 декабря 2026)  
+  Event-driven, async I/O, epoll/io_uring, C10K/C10M, lock-free/wait-free, NUMA, cache locality, false sharing, GC, kernel bypass.
+
+
 ## Материалы семинаров, осень 2026.
 
 - [Семинар 1. Мониторинг высоконагруженных систем](seminar-01/README.md)  (2 октября 2026)
