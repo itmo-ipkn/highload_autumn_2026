@@ -1,0 +1,51 @@
+name: hadoop-lab
+
+services:
+  namenode:
+    image: apache/hadoop:3.3.6
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    env_file: ./hadoop.env
+    environment:
+      ENSURE_NAMENODE_DIR: "/tmp/dfs/name"
+    ports:
+      - "9870:9870"
+
+  datanode1:
+    image: apache/hadoop:3.3.6
+    hostname: datanode1
+    command: ["hdfs", "datanode"]
+    env_file: ./hadoop.env
+    depends_on: [namenode]
+
+  datanode2:
+    image: apache/hadoop:3.3.6
+    hostname: datanode2
+    command: ["hdfs", "datanode"]
+    env_file: ./hadoop.env
+    depends_on: [namenode]
+
+  datanode3:
+    image: apache/hadoop:3.3.6
+    hostname: datanode3
+    command: ["hdfs", "datanode"]
+    env_file: ./hadoop.env
+    depends_on: [namenode]
+
+  hdfs-init:
+    build: .
+    image: part1-hadoop:1.0
+    env_file: ./hadoop.env
+    environment:
+      SIZE_MB: "240"
+    depends_on: [namenode, datanode1, datanode2, datanode3]
+    command: ["bash", "/opt/jobs/init-hdfs.sh"]
+    restart: "no"
+
+  client:
+    image: part1-hadoop:1.0
+    env_file: ./hadoop.env
+    command: ["sleep", "infinity"]
+    depends_on:
+      hdfs-init:
+        condition: service_completed_successfully
