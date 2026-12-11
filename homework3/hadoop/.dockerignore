@@ -1,0 +1,8 @@
+**/build
+**/cmake-build-*
+**/*.local.*
+**/secrets
+**/*.csv
+**/*.csv.gz
+**/*.log
+**/.env*

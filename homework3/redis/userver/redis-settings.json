@@ -1,0 +1,9 @@
+{
+  "redis_settings": {
+    "leaderboard": {
+      "password": "",
+      "shards": [{"name": "leaderboard"}],
+      "sentinels": [{"host": "redis", "port": 6379}]
+    }
+  }
+}
