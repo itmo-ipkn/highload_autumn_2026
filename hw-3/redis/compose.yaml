@@ -1,0 +1,36 @@
+# Часть 3: Redis и нагрузочный скрипт для распределённой блокировки.
+
+services:
+  redis:
+    image: redis:8.4.8
+    # первым аргументом должен быть redis-server: тогда entrypoint образа
+    # сбрасывает права до пользователя redis
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf", "--requirepass", "${REDIS_PASSWORD:?задайте в .env}"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:6379:6379"
+    volumes:
+      - ./redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis-data:/data
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # docker compose run --rm redis-load lock|nolock|pause
+  redis-load:
+    build: ./load
+    image: hw3/redis-load:local
+    profiles: [tools]
+    mem_limit: 256m
+    environment:
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  redis-data:

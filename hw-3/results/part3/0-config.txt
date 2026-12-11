@@ -1,0 +1,21 @@
+== CONFIG GET
+appendonly
+yes
+appendfsync
+everysec
+maxmemory
+268435456
+maxmemory-policy
+noeviction
+== INFO persistence (AOF)
+aof_enabled:1
+aof_rewrite_in_progress:0
+aof_last_bgrewrite_status:ok
+aof_last_write_status:ok
+== AOF на диске
+total 16
+drwx------ 2 redis redis 4096 Dec  1 14:52 .
+drwxr-xr-x 3 redis redis 4096 Dec  1 14:52 ..
+-rw------- 1 redis redis   88 Dec  1 14:52 appendonly.aof.1.base.rdb
+-rw------- 1 redis redis    0 Dec  1 14:52 appendonly.aof.1.incr.aof
+-rw------- 1 redis redis  102 Dec  1 14:52 appendonly.aof.manifest
