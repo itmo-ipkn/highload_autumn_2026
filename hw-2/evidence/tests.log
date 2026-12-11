@@ -1,0 +1,25 @@
+test_competing_consumers_insert_once (test_delivery.DeliveryTest.test_competing_consumers_insert_once) ... ok
+test_crash_after_sink_before_offset_commit_is_deduplicated (test_delivery.DeliveryTest.test_crash_after_sink_before_offset_commit_is_deduplicated) ... ok
+test_dlt_delivery_failure_never_advances_source_offset (test_delivery.DeliveryTest.test_dlt_delivery_failure_never_advances_source_offset) ... WARNING:root:poison attempt=1 event=event-1 error=payload.poison=true
+WARNING:root:poison attempt=2 event=event-1 error=payload.poison=true
+WARNING:root:poison attempt=3 event=event-1 error=payload.poison=true
+ok
+test_failed_commit_retains_offsets_and_lost_assignment_clears (test_delivery.DeliveryTest.test_failed_commit_retains_offsets_and_lost_assignment_clears) ... ok
+test_failed_duplicate_counter_rolls_back_transaction (test_delivery.DeliveryTest.test_failed_duplicate_counter_rolls_back_transaction) ... ok
+test_poison_requires_three_attempts_and_confirmed_dlt (test_delivery.DeliveryTest.test_poison_requires_three_attempts_and_confirmed_dlt) ... WARNING:root:poison attempt=1 event=event-1 error=payload.poison=true
+WARNING:root:poison attempt=2 event=event-1 error=payload.poison=true
+WARNING:root:poison attempt=3 event=event-1 error=payload.poison=true
+WARNING:root:poison attempt=1 event=event-1 error=payload.poison=true
+WARNING:root:poison attempt=2 event=event-1 error=payload.poison=true
+WARNING:root:poison attempt=3 event=event-1 error=payload.poison=true
+ok
+test_revoke_only_commits_processed_partitions (test_delivery.DeliveryTest.test_revoke_only_commits_processed_partitions) ... ok
+test_dlt_completes_sequence_but_does_not_hide_missing_tail (test_delivery.VerifyTest.test_dlt_completes_sequence_but_does_not_hide_missing_tail) ... ok
+test_empty_run_is_not_success (test_delivery.VerifyTest.test_empty_run_is_not_success) ... ok
+test_order_violations_and_dlt_redelivery (test_delivery.VerifyTest.test_order_violations_and_dlt_redelivery) ... ok
+test_wrong_destination_and_identity_are_rejected (test_delivery.VerifyTest.test_wrong_destination_and_identity_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.057s
+
+OK

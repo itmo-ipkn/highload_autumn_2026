@@ -1,0 +1,137 @@
+name: credo7-kafka-hw2
+
+x-kafka-env: &kafka-env
+  CLUSTER_ID: q1Sh-9_ISia_zwGINzRvyQ
+  KAFKA_PROCESS_ROLES: broker,controller
+  KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka1:9093,2@kafka2:9093,3@kafka3:9093
+  KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
+  KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+  KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+  KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+  KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+  KAFKA_MIN_INSYNC_REPLICAS: 2
+  KAFKA_UNCLEAN_LEADER_ELECTION_ENABLE: "false"
+  KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+  KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 1000
+  KAFKA_LOG_DIRS: /var/lib/kafka/data
+  KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+
+x-kafka: &kafka
+  image: apache/kafka:4.1.2
+  healthcheck:
+    test: [CMD-SHELL, "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+    interval: 5s
+    timeout: 10s
+    retries: 30
+    start_period: 15s
+
+x-app-env: &app-env
+  KAFKA_BOOTSTRAP: kafka1:9092,kafka2:9092,kafka3:9092
+  SINK_PATH: /data/sink.db
+  GITHUB_LOGIN: ${GITHUB_LOGIN:-credo7}
+  RUN_ID: ${RUN_ID:-lab}
+  KEY_MODE: ${KEY_MODE:-user_id}
+  EVENTS_PER_PRODUCER: ${EVENTS_PER_PRODUCER:-600}
+  RATE_PER_SECOND: ${RATE_PER_SECOND:-30}
+  USERS_PER_PRODUCER: 5
+  PROCESSING_DELAY_MS: ${PROCESSING_DELAY_MS:-30}
+  COMMIT_EVERY: ${COMMIT_EVERY:-20}
+
+x-app: &app
+  build: .
+  image: credo7-kafka-hw2-app:local
+  environment: *app-env
+  volumes: [sink-data:/data]
+  stop_grace_period: 90s
+  depends_on:
+    init:
+      condition: service_completed_successfully
+
+services:
+  kafka1:
+    <<: *kafka
+    hostname: kafka1
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 1
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka1:9092,EXTERNAL://localhost:19092
+    ports: ["127.0.0.1:19092:9094"]
+    volumes: [kafka1-data:/var/lib/kafka/data]
+  kafka2:
+    <<: *kafka
+    hostname: kafka2
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 2
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka2:9092,EXTERNAL://localhost:29092
+    ports: ["127.0.0.1:29092:9094"]
+    volumes: [kafka2-data:/var/lib/kafka/data]
+  kafka3:
+    <<: *kafka
+    hostname: kafka3
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 3
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka3:9092,EXTERNAL://localhost:39092
+    ports: ["127.0.0.1:39092:9094"]
+    volumes: [kafka3-data:/var/lib/kafka/data]
+
+  topics:
+    image: apache/kafka:4.1.2
+    depends_on:
+      kafka1: {condition: service_healthy}
+      kafka2: {condition: service_healthy}
+      kafka3: {condition: service_healthy}
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        for topic in events events.dlt; do
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka1:9092 --create --if-not-exists --topic "$$topic" --partitions 3 --replication-factor 3 --config min.insync.replicas=2
+        done
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka1:9092 --describe
+  init:
+    build: .
+    image: credo7-kafka-hw2-app:local
+    environment: *app-env
+    volumes: [sink-data:/data]
+    command: [python, -m, app.sink]
+    depends_on:
+      topics: {condition: service_completed_successfully}
+
+  producer1:
+    <<: *app
+    environment: {<<: *app-env, POD_ID: "1"}
+    command: [python, -m, app.producer]
+  producer2:
+    <<: *app
+    environment: {<<: *app-env, POD_ID: "2"}
+    command: [python, -m, app.producer]
+  producer3:
+    <<: *app
+    environment: {<<: *app-env, POD_ID: "3"}
+    command: [python, -m, app.producer]
+  consumer1:
+    <<: *app
+    environment: {<<: *app-env, POD_ID: "1"}
+    restart: on-failure
+  consumer2:
+    <<: *app
+    environment: {<<: *app-env, POD_ID: "2", PROCESSING_DELAY_MS: "${SLOW_DELAY_MS:-70}"}
+    restart: on-failure
+  consumer3:
+    <<: *app
+    environment: {<<: *app-env, POD_ID: "3"}
+    restart: on-failure
+  verify:
+    <<: *app
+    profiles: [tools]
+    command: [python, -m, app.verify]
+
+volumes:
+  kafka1-data:
+  kafka2-data:
+  kafka3-data:
+  sink-data:

@@ -1,0 +1,5 @@
+credo7 2026-12-11T15:39:22.287719+00:00
+localhost:19092: [(1, 'localhost', 19092), (2, 'localhost', 29092), (3, 'localhost', 39092)]
+localhost:29092: [(1, 'localhost', 19092), (2, 'localhost', 29092), (3, 'localhost', 39092)]
+localhost:39092: [(1, 'localhost', 19092), (2, 'localhost', 29092), (3, 'localhost', 39092)]
+All external listeners advertise reachable host addresses: OK

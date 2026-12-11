@@ -1,0 +1,29 @@
+Message key: user_id versus none
+
+$ ./experiments.sh keyed
+
+credo7 2026-12-11T15:39:26+00:00
+generated: 1800
+sink: 1767
+dlt_unique: 33
+duplicates_discarded: 0
+dlt_duplicates: 0
+missing_events: 0
+seq_gaps: {}
+order_violations: 0
+unacknowledged: 0
+ok: true
+
+$ ./experiments.sh unkeyed
+
+credo7 2026-12-11T15:46:54+00:00
+generated: 1800
+sink: 1774
+dlt_unique: 26
+duplicates_discarded: 0
+dlt_duplicates: 0
+missing_events: 0
+seq_gaps: {}
+order_violations: 1010
+unacknowledged: 0
+ok: true

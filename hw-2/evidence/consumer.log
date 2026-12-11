@@ -1,0 +1,195 @@
+credo7 2026-12-11T15:39:57Z scenario=consumer
+HYPOTHESIS: SIGKILL causes rebalance and replay after last commit; unique sink + DLT keep every event.
+ Image credo7-kafka-hw2-app:local Building 
+ Image credo7-kafka-hw2-app:local Built 
+ Volume credo7-hw2-consumer_kafka1-data Creating 
+ Volume credo7-hw2-consumer_kafka3-data Creating 
+ Volume credo7-hw2-consumer_kafka1-data Creating 
+ Volume credo7-hw2-consumer_kafka3-data Creating 
+ Volume credo7-hw2-consumer_sink-data Creating 
+ Volume credo7-hw2-consumer_kafka2-data Creating 
+ Network credo7-hw2-consumer_default Creating 
+ Volume credo7-hw2-consumer_kafka2-data Creating 
+ Volume credo7-hw2-consumer_sink-data Creating 
+ Network credo7-hw2-consumer_default Creating 
+ Volume credo7-hw2-consumer_kafka1-data Created 
+ Volume credo7-hw2-consumer_kafka1-data Created 
+ Volume credo7-hw2-consumer_sink-data Created 
+ Volume credo7-hw2-consumer_sink-data Created 
+ Volume credo7-hw2-consumer_kafka3-data Created 
+ Volume credo7-hw2-consumer_kafka3-data Created 
+ Volume credo7-hw2-consumer_kafka2-data Created 
+ Volume credo7-hw2-consumer_kafka2-data Created 
+ Network credo7-hw2-consumer_default Created 
+ Network credo7-hw2-consumer_default Created 
+ Container credo7-hw2-consumer-kafka3-1 Creating 
+ Container credo7-hw2-consumer-kafka2-1 Creating 
+ Container credo7-hw2-consumer-kafka1-1 Creating 
+ Container credo7-hw2-consumer-kafka1-1 Created 
+ Container credo7-hw2-consumer-kafka2-1 Created 
+ Container credo7-hw2-consumer-kafka3-1 Created 
+ Container credo7-hw2-consumer-topics-1 Creating 
+ Container credo7-hw2-consumer-topics-1 Created 
+ Container credo7-hw2-consumer-init-1 Creating 
+ Container credo7-hw2-consumer-init-1 Created 
+ Container credo7-hw2-consumer-producer3-1 Creating 
+ Container credo7-hw2-consumer-producer2-1 Creating 
+ Container credo7-hw2-consumer-consumer2-1 Creating 
+ Container credo7-hw2-consumer-producer1-1 Creating 
+ Container credo7-hw2-consumer-consumer1-1 Creating 
+ Container credo7-hw2-consumer-consumer3-1 Creating 
+ Container credo7-hw2-consumer-consumer1-1 Created 
+ Container credo7-hw2-consumer-producer2-1 Created 
+ Container credo7-hw2-consumer-producer1-1 Created 
+ Container credo7-hw2-consumer-producer3-1 Created 
+ Container credo7-hw2-consumer-consumer2-1 Created 
+ Container credo7-hw2-consumer-consumer3-1 Created 
+ Container credo7-hw2-consumer-kafka2-1 Starting 
+ Container credo7-hw2-consumer-kafka3-1 Starting 
+ Container credo7-hw2-consumer-kafka1-1 Starting 
+ Container credo7-hw2-consumer-kafka2-1 Started 
+ Container credo7-hw2-consumer-kafka3-1 Started 
+ Container credo7-hw2-consumer-kafka1-1 Started 
+ Container credo7-hw2-consumer-kafka2-1 Waiting 
+ Container credo7-hw2-consumer-kafka3-1 Waiting 
+ Container credo7-hw2-consumer-kafka1-1 Waiting 
+ Container credo7-hw2-consumer-kafka2-1 Healthy 
+ Container credo7-hw2-consumer-kafka3-1 Healthy 
+ Container credo7-hw2-consumer-kafka1-1 Healthy 
+ Container credo7-hw2-consumer-topics-1 Starting 
+ Container credo7-hw2-consumer-topics-1 Started 
+ Container credo7-hw2-consumer-topics-1 Waiting 
+ Container credo7-hw2-consumer-topics-1 Exited 
+ Container credo7-hw2-consumer-init-1 Starting 
+ Container credo7-hw2-consumer-init-1 Started 
+ Container credo7-hw2-consumer-init-1 Waiting 
+ Container credo7-hw2-consumer-init-1 Waiting 
+ Container credo7-hw2-consumer-init-1 Waiting 
+ Container credo7-hw2-consumer-init-1 Waiting 
+ Container credo7-hw2-consumer-init-1 Waiting 
+ Container credo7-hw2-consumer-init-1 Waiting 
+ Container credo7-hw2-consumer-init-1 Exited 
+ Container credo7-hw2-consumer-init-1 Exited 
+ Container credo7-hw2-consumer-consumer1-1 Starting 
+ Container credo7-hw2-consumer-consumer2-1 Starting 
+ Container credo7-hw2-consumer-init-1 Exited 
+ Container credo7-hw2-consumer-producer1-1 Starting 
+ Container credo7-hw2-consumer-init-1 Exited 
+ Container credo7-hw2-consumer-producer2-1 Starting 
+ Container credo7-hw2-consumer-init-1 Exited 
+ Container credo7-hw2-consumer-init-1 Exited 
+ Container credo7-hw2-consumer-producer3-1 Starting 
+ Container credo7-hw2-consumer-consumer3-1 Starting 
+ Container credo7-hw2-consumer-consumer1-1 Started 
+ Container credo7-hw2-consumer-consumer2-1 Started 
+ Container credo7-hw2-consumer-producer1-1 Started 
+ Container credo7-hw2-consumer-producer2-1 Started 
+ Container credo7-hw2-consumer-producer3-1 Started 
+ Container credo7-hw2-consumer-consumer3-1 Started 
+consumer1-1  | 2026-12-11 15:40:17,289 INFO sink user=consumer-p1-u1 seq=40 partition=0 offset=39 inserted=True
+consumer1-1  | 2026-12-11 15:40:17,456 INFO sink user=consumer-p1-u1 seq=41 partition=0 offset=40 inserted=True
+consumer1-1  | 2026-12-11 15:40:17,624 INFO sink user=consumer-p1-u1 seq=42 partition=0 offset=41 inserted=True
+consumer1-1  | 2026-12-11 15:40:17,792 INFO sink user=consumer-p1-u1 seq=43 partition=0 offset=42 inserted=True
+consumer1-1  | 2026-12-11 15:40:17,961 INFO sink user=consumer-p1-u1 seq=44 partition=0 offset=43 inserted=True
+consumer1-1  | 2026-12-11 15:40:18,133 INFO sink user=consumer-p1-u1 seq=45 partition=0 offset=44 inserted=True
+consumer1-1  | 2026-12-11 15:40:18,140 INFO committed [(0, 45)]
+consumer1-1  | 2026-12-11 15:40:18,309 INFO sink user=consumer-p1-u1 seq=46 partition=0 offset=45 inserted=True
+ Container credo7-hw2-consumer-consumer1-1 Killing 
+ Container credo7-hw2-consumer-consumer1-1 Killed 
+consumer3-1  | 2026-12-11 15:40:27,985 INFO sink user=consumer-p2-u4 seq=99 partition=2 offset=405 inserted=True
+consumer3-1  | 2026-12-11 15:40:28,019 INFO sink user=consumer-p3-u0 seq=105 partition=2 offset=406 inserted=True
+consumer3-1  | 2026-12-11 15:40:28,055 INFO sink user=consumer-p3-u2 seq=105 partition=2 offset=407 inserted=True
+consumer3-1  | 2026-12-11 15:40:28,090 INFO sink user=consumer-p2-u2 seq=100 partition=2 offset=408 inserted=True
+consumer3-1  | 2026-12-11 15:40:28,159 INFO sink user=consumer-p3-u0 seq=106 partition=2 offset=409 inserted=True
+consumer3-1  | 2026-12-11 15:40:28,189 INFO sink user=consumer-p2-u4 seq=100 partition=2 offset=410 inserted=True
+consumer3-1  | 2026-12-11 15:40:28,226 INFO sink user=consumer-p3-u2 seq=106 partition=2 offset=411 inserted=True
+consumer3-1  | 2026-12-11 15:40:28,233 INFO committed [(2, 412)]
+consumer3-1  | 2026-12-11 15:40:28,266 INFO sink user=consumer-p2-u2 seq=101 partition=2 offset=412 inserted=True
+consumer3-1  | 2026-12-11 15:40:28,333 INFO sink user=consumer-p2-u4 seq=101 partition=2 offset=413 inserted=True
+consumer3-1  | 2026-12-11 15:40:28,367 INFO sink user=consumer-p3-u0 seq=107 partition=2 offset=414 inserted=True
+consumer3-1  | 2026-12-11 15:40:28,404 INFO sink user=consumer-p3-u2 seq=107 partition=2 offset=415 inserted=True
+consumer3-1  | 2026-12-11 15:40:28,435 INFO sink user=consumer-p2-u2 seq=102 partition=2 offset=416 inserted=True
+consumer3-1  | 2026-12-11 15:40:28,501 INFO sink user=consumer-p2-u4 seq=102 partition=2 offset=417 inserted=True
+consumer3-1  | 2026-12-11 15:40:28,532 INFO sink user=consumer-p3-u0 seq=108 partition=2 offset=418 inserted=True
+consumer2-1  | 2026-12-11 15:40:27,519 INFO sink user=consumer-p2-u0 seq=22 partition=1 offset=239 inserted=True
+consumer2-1  | 2026-12-11 15:40:27,590 INFO sink user=consumer-p1-u2 seq=25 partition=1 offset=240 inserted=True
+consumer2-1  | 2026-12-11 15:40:27,660 INFO sink user=consumer-p2-u1 seq=22 partition=1 offset=241 inserted=True
+consumer2-1  | 2026-12-11 15:40:27,732 INFO sink user=consumer-p1-u3 seq=25 partition=1 offset=242 inserted=True
+consumer2-1  | 2026-12-11 15:40:27,810 INFO sink user=consumer-p3-u3 seq=27 partition=1 offset=243 inserted=True
+consumer2-1  | 2026-12-11 15:40:27,881 INFO sink user=consumer-p2-u3 seq=22 partition=1 offset=244 inserted=True
+consumer2-1  | 2026-12-11 15:40:27,952 INFO sink user=consumer-p3-u4 seq=27 partition=1 offset=245 inserted=True
+consumer2-1  | 2026-12-11 15:40:28,024 INFO sink user=consumer-p1-u4 seq=25 partition=1 offset=246 inserted=True
+consumer2-1  | 2026-12-11 15:40:28,095 INFO sink user=consumer-p1-u0 seq=26 partition=1 offset=247 inserted=True
+consumer2-1  | 2026-12-11 15:40:28,166 INFO sink user=consumer-p2-u0 seq=23 partition=1 offset=248 inserted=True
+consumer2-1  | 2026-12-11 15:40:28,237 INFO sink user=consumer-p3-u1 seq=28 partition=1 offset=249 inserted=True
+consumer2-1  | 2026-12-11 15:40:28,308 INFO sink user=consumer-p2-u1 seq=23 partition=1 offset=250 inserted=True
+consumer2-1  | 2026-12-11 15:40:28,379 INFO sink user=consumer-p1-u2 seq=26 partition=1 offset=251 inserted=True
+consumer2-1  | 2026-12-11 15:40:28,450 INFO sink user=consumer-p3-u3 seq=28 partition=1 offset=252 inserted=True
+consumer2-1  | 2026-12-11 15:40:28,520 INFO sink user=consumer-p1-u3 seq=26 partition=1 offset=253 inserted=True
+ Container credo7-hw2-consumer-kafka2-1 Waiting 
+ Container credo7-hw2-consumer-kafka3-1 Waiting 
+ Container credo7-hw2-consumer-kafka1-1 Waiting 
+ Container credo7-hw2-consumer-kafka1-1 Healthy 
+ Container credo7-hw2-consumer-kafka3-1 Healthy 
+ Container credo7-hw2-consumer-kafka2-1 Healthy 
+ Container credo7-hw2-consumer-topics-1 Starting 
+ Container credo7-hw2-consumer-topics-1 Started 
+ Container credo7-hw2-consumer-topics-1 Waiting 
+ Container credo7-hw2-consumer-topics-1 Exited 
+ Container credo7-hw2-consumer-init-1 Starting 
+ Container credo7-hw2-consumer-init-1 Started 
+ Container credo7-hw2-consumer-init-1 Waiting 
+ Container credo7-hw2-consumer-init-1 Exited 
+ Container credo7-hw2-consumer-consumer1-1 Starting 
+ Container credo7-hw2-consumer-consumer1-1 Started 
+ Container credo7-hw2-consumer-verify-run-22cbec97d037 Creating 
+ Container credo7-hw2-consumer-verify-run-22cbec97d037 Created 
+credo7 2026-12-11T15:40:33+00:00
+{
+  "generated": 1800,
+  "sink": 1768,
+  "dlt_unique": 32,
+  "dlt_records": 32,
+  "dlt_duplicates": 0,
+  "duplicates_discarded": 1,
+  "order_violations": 0,
+  "missing_events": 0,
+  "missing_sample": [],
+  "seq_gaps": {},
+  "unexpected_events": 0,
+  "invalid_events": 0,
+  "per_consumer": {
+    "3": 519,
+    "2": 1129,
+    "1": 120
+  },
+  "ok": true,
+  "unacknowledged": 0
+}
+
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                     HOST            CLIENT-ID
+events-processor events          0          120             120             0               consumer-1-e9813c5d-fa80-42ea-8ee9-b3db266fed41 /172.19.0.5     consumer-1
+events-processor events          1          1196            1200            4               consumer-2-a468e584-ee8b-4442-b02e-a4090a3c0583 /172.19.0.6     consumer-2
+events-processor events          2          480             480             0               consumer-3-79d62b8c-220b-4a83-bdc3-6572b1b9c39c /172.19.0.10    consumer-3
+ Container credo7-hw2-consumer-producer2-1 Stopping 
+ Container credo7-hw2-consumer-consumer1-1 Stopping 
+ Container credo7-hw2-consumer-producer3-1 Stopping 
+ Container credo7-hw2-consumer-consumer3-1 Stopping 
+ Container credo7-hw2-consumer-producer1-1 Stopping 
+ Container credo7-hw2-consumer-consumer2-1 Stopping 
+ Container credo7-hw2-consumer-producer3-1 Stopped 
+ Container credo7-hw2-consumer-producer2-1 Stopped 
+ Container credo7-hw2-consumer-producer1-1 Stopped 
+ Container credo7-hw2-consumer-consumer1-1 Stopped 
+ Container credo7-hw2-consumer-consumer3-1 Stopped 
+ Container credo7-hw2-consumer-consumer2-1 Stopped 
+ Container credo7-hw2-consumer-init-1 Stopping 
+ Container credo7-hw2-consumer-init-1 Stopped 
+ Container credo7-hw2-consumer-topics-1 Stopping 
+ Container credo7-hw2-consumer-topics-1 Stopped 
+ Container credo7-hw2-consumer-kafka3-1 Stopping 
+ Container credo7-hw2-consumer-kafka1-1 Stopping 
+ Container credo7-hw2-consumer-kafka2-1 Stopping 
+ Container credo7-hw2-consumer-kafka1-1 Stopped 
+ Container credo7-hw2-consumer-kafka3-1 Stopped 
+ Container credo7-hw2-consumer-kafka2-1 Stopped 
