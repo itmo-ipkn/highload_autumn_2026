@@ -1,0 +1,1 @@
+Full file read with datanode3 stopped: exit status 0.

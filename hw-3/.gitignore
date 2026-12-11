@@ -1,0 +1,9 @@
+.env
+__pycache__/
+evidence/*.log
+evidence/*-full.tsv
+evidence/*.webm
+!evidence/screencast.webm
+evidence/*.mp4
+evidence/report.html
+node_modules/

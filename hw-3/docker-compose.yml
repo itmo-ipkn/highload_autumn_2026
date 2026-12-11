@@ -1,0 +1,126 @@
+name: highload-hw3
+
+x-hadoop: &hadoop
+  image: highload-hw3-hadoop:3.4.1
+  pull_policy: never
+  environment:
+    HADOOP_HEAPSIZE_MAX: "512"
+  volumes:
+    - ./hadoop/conf:/opt/hadoop/etc/hadoop:ro
+  mem_limit: 1g
+
+x-datanode: &datanode
+  <<: *hadoop
+  command: [hdfs, datanode]
+  depends_on:
+    namenode:
+      condition: service_healthy
+
+services:
+  namenode:
+    <<: *hadoop
+    build: ./hadoop
+    hostname: namenode
+    command: [bash, /opt/lab/namenode.sh]
+    ports:
+      - "127.0.0.1:9870:9870"
+    volumes:
+      - ./hadoop/conf:/opt/hadoop/etc/hadoop:ro
+      - namenode:/data/name
+    healthcheck:
+      test: [CMD-SHELL, "curl -fsS http://localhost:9870/ >/dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  datanode1:
+    <<: *datanode
+    hostname: datanode1
+    volumes:
+      - ./hadoop/conf:/opt/hadoop/etc/hadoop:ro
+      - datanode1:/data/datanode
+
+  datanode2:
+    <<: *datanode
+    hostname: datanode2
+    volumes:
+      - ./hadoop/conf:/opt/hadoop/etc/hadoop:ro
+      - datanode2:/data/datanode
+
+  datanode3:
+    <<: *datanode
+    hostname: datanode3
+    volumes:
+      - ./hadoop/conf:/opt/hadoop/etc/hadoop:ro
+      - datanode3:/data/datanode
+
+  hadoop-init:
+    <<: *hadoop
+    command: [bash, /opt/lab/init.sh]
+    mem_limit: 3g
+    environment:
+      HADOOP_HEAPSIZE_MAX: "2048"
+    volumes:
+      - ./hadoop/conf:/opt/hadoop/etc/hadoop:ro
+      - generated:/data/generated
+    depends_on:
+      datanode1:
+        condition: service_started
+      datanode2:
+        condition: service_started
+      datanode3:
+        condition: service_started
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8.4.13
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    environment:
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-hw3-local-admin-only}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes:
+      - clickhouse:/var/lib/clickhouse
+      - ./clickhouse/init:/docker-entrypoint-initdb.d:ro
+      - ./clickhouse/seed.sql:/opt/lab/seed.sql:ro
+    mem_limit: 4g
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    healthcheck:
+      test: [CMD-SHELL, "clickhouse-client --password \"$$CLICKHOUSE_PASSWORD\" --query 'SELECT count() = 10000000 FROM hw3.events' | grep -qx 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 90
+
+  redis:
+    image: redis:7.4.6-alpine
+    command: [sh, -c, "test -s /usr/local/etc/redis/redis.conf && exec redis-server /usr/local/etc/redis/redis.conf"]
+    volumes:
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis:/data
+    mem_limit: 256m
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+
+  redis-load:
+    build: ./redis
+    command: [python, /app/load.py]
+    volumes:
+      - ./evidence:/evidence
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  namenode:
+  datanode1:
+  datanode2:
+  datanode3:
+  generated:
+  clickhouse:
+  redis:

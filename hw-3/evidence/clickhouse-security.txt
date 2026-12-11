@@ -1,0 +1,11 @@
+name	value
+max_execution_time	30
+max_memory_usage	2000000000
+readonly	1
+
+INSERT by analyst_ro correctly rejected.
+CREATE QUOTA analyst_hourly
+CREATE QUOTA analyst_hourly FOR INTERVAL 1 hour MAX queries = 100 TO analyst_ro
+name	auth_type
+analyst_ro	['sha256_password']
+Hourly quota: excess query correctly rejected with QUOTA_EXCEEDED.

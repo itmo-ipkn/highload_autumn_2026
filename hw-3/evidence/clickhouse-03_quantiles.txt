@@ -1,0 +1,13 @@
+SQL:
+SELECT country, quantiles(0.5, 0.9, 0.99)(amount) AS amount_quantiles
+FROM hw3.events
+GROUP BY country
+ORDER BY country;
+
+RESULT:
+country	amount_quantiles
+BR	[0,112.34,7761.34]
+DE	[0,74.1,7551.85]
+IN	[0,103.18,7758.36]
+RU	[0,151.5,7555.96]
+US	[0,110.87,7643.83]
