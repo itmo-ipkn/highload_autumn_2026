@@ -218,6 +218,44 @@ services:
       - clickhouse-data:/var/lib/clickhouse
       - ./clickhouse/init:/docker-entrypoint-initdb.d
       - ./clickhouse/start.sh:/opt/init/start.sh:ro
+  
+  redis:
+    image: redis:8.12.2-alpine
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - allkeys-lru
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+
+  redis-load:
+    build:
+      context: .
+      dockerfile: docker/redis-client.Dockerfile
+    command:
+      - --host
+      - redis
+      - --requests
+      - "20000"
+      - --users
+      - "50"
+      - --limit
+      - "100"
+      - --window
+      - "60"
+      - --threads
+      - "8"
+    depends_on:
+      redis:
+        condition: service_started
 
 # Данные переживают down/up, удаляются только down -v.
 volumes:
@@ -227,3 +265,4 @@ volumes:
   datanode2-data:
   datanode3-data:
   clickhouse-data:
+  redis-data:
