@@ -1,0 +1,130 @@
+name: netinventory-bigdata
+
+x-hadoop: &hadoop
+  image: netinventory-hadoop:local
+  build: ./hadoop
+  environment:
+    HADOOP_CONF_DIR: /lab/hadoop/conf
+    HADOOP_CLIENT_OPTS: -Xmx640m
+  volumes:
+    - ./hadoop:/lab/hadoop:ro
+  networks: [lab]
+
+x-datanode: &datanode
+  <<: *hadoop
+  command: [/lab/hadoop/daemon.sh, datanode]
+  depends_on:
+    namenode:
+      condition: service_healthy
+
+services:
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    command: [/lab/hadoop/daemon.sh, namenode]
+    volumes:
+      - ./hadoop:/lab/hadoop:ro
+      - namenode-data:/data/nn
+    healthcheck:
+      test: [CMD-SHELL, "hdfs dfsadmin -report >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  datanode-1:
+    <<: *datanode
+    hostname: datanode-1
+    volumes:
+      - ./hadoop:/lab/hadoop:ro
+      - datanode-1-data:/data/dn
+
+  datanode-2:
+    <<: *datanode
+    hostname: datanode-2
+    volumes:
+      - ./hadoop:/lab/hadoop:ro
+      - datanode-2-data:/data/dn
+
+  datanode-3:
+    <<: *datanode
+    hostname: datanode-3
+    volumes:
+      - ./hadoop:/lab/hadoop:ro
+      - datanode-3-data:/data/dn
+
+  hdfs-init:
+    <<: *hadoop
+    command: [/lab/hadoop/init.sh]
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode-1:
+        condition: service_started
+      datanode-2:
+        condition: service_started
+      datanode-3:
+        condition: service_started
+
+  hadoop-job:
+    <<: *hadoop
+    profiles: [tools]
+    entrypoint: [/bin/bash, /lab/hadoop/mapreduce.sh]
+    depends_on:
+      hdfs-init:
+        condition: service_completed_successfully
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8.12.129
+    environment:
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-netinventory-admin-local}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+      CLICKHOUSE_ALWAYS_RUN_INITDB_SCRIPTS: "1"
+      ANALYST_PASSWORD: netinventory-analyst-local
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/init:/docker-entrypoint-initdb.d:ro
+      - ./clickhouse:/lab/clickhouse:ro
+    networks: [lab]
+    healthcheck:
+      test: [CMD-SHELL, 'clickhouse-client --user default --password "$$CLICKHOUSE_PASSWORD" --query "SELECT throwIf((SELECT count() FROM netinventory.events) != 10000000)"']
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 20
+
+  redis:
+    image: redis:7.4.2-alpine
+    command: [redis-server, /usr/local/etc/redis/redis.conf]
+    volumes:
+      - redis-data:/data
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    networks: [lab]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  booking:
+    build: ./redis
+    profiles: [tools]
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks: [lab]
+
+networks:
+  lab:
+    name: netinventory-bigdata
+
+volumes:
+  namenode-data:
+  datanode-1-data:
+  datanode-2-data:
+  datanode-3-data:
+  clickhouse-data:
+  redis-data:
