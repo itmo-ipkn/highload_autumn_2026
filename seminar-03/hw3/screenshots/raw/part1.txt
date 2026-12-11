@@ -1,0 +1,572 @@
+### SCREENSHOT 1 — cluster, block size, replication factor and the block locations
+$ docker compose exec -T client bash -c "hdfs getconf -confKey fs.defaultFS; hdfs getconf -confKey dfs.replication; hdfs getconf -confKey dfs.blocksize"
+hdfs://namenode:9000
+3
+33554432
+
+$ docker compose exec -T client bash -c "hdfs dfsadmin -report"
+Configured Capacity: 3243303530496 (2.95 TB)
+Present Capacity: 3002678585706 (2.73 TB)
+DFS Remaining: 3001277177856 (2.73 TB)
+DFS Used: 1401407850 (1.31 GB)
+DFS Used%: 0.05%
+Replicated Blocks:
+	Under replicated blocks: 0
+	Blocks with corrupt replicas: 0
+	Missing blocks: 0
+	Missing blocks (with replication factor 1): 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+Erasure Coded Block Groups: 
+	Low redundancy block groups: 0
+	Block groups with corrupt internal blocks: 0
+	Missing block groups: 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+
+-------------------------------------------------
+Live datanodes (3):
+
+Name: 172.23.0.5:9866 (hw3-datanode1-1.hw3_default)
+Hostname: datanode1
+Decommission Status : Normal
+Configured Capacity: 1081101176832 (1006.85 GB)
+DFS Used: 467191646 (445.55 MB)
+Non DFS Used: 25215961250 (23.48 GB)
+DFS Remaining: 1000425668608 (931.72 GB)
+DFS Used%: 0.04%
+DFS Remaining%: 92.54%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+Cache Remaining%: 0.00%
+Xceivers: 0
+Last contact: Fri Dec 11 20:34:19 UTC 2026
+Last Block Report: Fri Dec 11 19:30:28 UTC 2026
+Num of Blocks: 27
+
+
+Name: 172.23.0.7:9866 (hw3-datanode3-1.hw3_default)
+Hostname: datanode3
+Decommission Status : Normal
+Configured Capacity: 1081101176832 (1006.85 GB)
+DFS Used: 467116294 (445.48 MB)
+Non DFS Used: 25215737594 (23.48 GB)
+DFS Remaining: 1000425967616 (931.72 GB)
+DFS Used%: 0.04%
+DFS Remaining%: 92.54%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+Cache Remaining%: 0.00%
+Xceivers: 0
+Last contact: Fri Dec 11 20:34:18 UTC 2026
+Last Block Report: Fri Dec 11 20:30:12 UTC 2026
+Num of Blocks: 27
+
+
+Name: 172.23.0.8:9866 (hw3-datanode2-1.hw3_default)
+Hostname: datanode2
+Decommission Status : Normal
+Configured Capacity: 1081101176832 (1006.85 GB)
+DFS Used: 467099910 (445.46 MB)
+Non DFS Used: 25216179962 (23.48 GB)
+DFS Remaining: 1000425541632 (931.72 GB)
+DFS Used%: 0.04%
+DFS Remaining%: 92.54%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+Cache Remaining%: 0.00%
+Xceivers: 0
+Last contact: Fri Dec 11 20:34:17 UTC 2026
+Last Block Report: Fri Dec 11 19:30:28 UTC 2026
+Num of Blocks: 27
+
+$ docker compose exec -T client bash -c "hdfs fsck /data/events.csv -files -blocks -locations"
+Connecting to namenode via http://namenode:9870/fsck?ugi=hadoop&files=1&blocks=1&locations=1&path=%2Fdata%2Fevents.csv
+FSCK started by hadoop (auth:SIMPLE) from /172.23.0.11 for path /data/events.csv at Fri Dec 11 20:34:23 UTC 2026
+
+/data/events.csv 462199100 bytes, replicated: replication=3, 14 block(s):  OK
+0. BP-1665008920-172.23.0.4-1797017419466:blk_1073741825_1001 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.23.0.5:9866,DS-7bc69626-2f02-42c2-8fd7-afb0c93293b7,DISK], DatanodeInfoWithStorage[172.23.0.8:9866,DS-bb80ee5c-f021-4e00-bd37-5032b86a4b05,DISK], DatanodeInfoWithStorage[172.23.0.7:9866,DS-3c2fb0e3-24b3-4fff-bbe1-a51eae5b0f95,DISK]]
+1. BP-1665008920-172.23.0.4-1797017419466:blk_1073741826_1002 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.23.0.5:9866,DS-7bc69626-2f02-42c2-8fd7-afb0c93293b7,DISK], DatanodeInfoWithStorage[172.23.0.8:9866,DS-bb80ee5c-f021-4e00-bd37-5032b86a4b05,DISK], DatanodeInfoWithStorage[172.23.0.7:9866,DS-3c2fb0e3-24b3-4fff-bbe1-a51eae5b0f95,DISK]]
+2. BP-1665008920-172.23.0.4-1797017419466:blk_1073741827_1003 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.23.0.5:9866,DS-7bc69626-2f02-42c2-8fd7-afb0c93293b7,DISK], DatanodeInfoWithStorage[172.23.0.8:9866,DS-bb80ee5c-f021-4e00-bd37-5032b86a4b05,DISK], DatanodeInfoWithStorage[172.23.0.7:9866,DS-3c2fb0e3-24b3-4fff-bbe1-a51eae5b0f95,DISK]]
+3. BP-1665008920-172.23.0.4-1797017419466:blk_1073741828_1004 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.23.0.8:9866,DS-bb80ee5c-f021-4e00-bd37-5032b86a4b05,DISK], DatanodeInfoWithStorage[172.23.0.5:9866,DS-7bc69626-2f02-42c2-8fd7-afb0c93293b7,DISK], DatanodeInfoWithStorage[172.23.0.7:9866,DS-3c2fb0e3-24b3-4fff-bbe1-a51eae5b0f95,DISK]]
+4. BP-1665008920-172.23.0.4-1797017419466:blk_1073741829_1005 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.23.0.5:9866,DS-7bc69626-2f02-42c2-8fd7-afb0c93293b7,DISK], DatanodeInfoWithStorage[172.23.0.8:9866,DS-bb80ee5c-f021-4e00-bd37-5032b86a4b05,DISK], DatanodeInfoWithStorage[172.23.0.7:9866,DS-3c2fb0e3-24b3-4fff-bbe1-a51eae5b0f95,DISK]]
+5. BP-1665008920-172.23.0.4-1797017419466:blk_1073741830_1006 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.23.0.8:9866,DS-bb80ee5c-f021-4e00-bd37-5032b86a4b05,DISK], DatanodeInfoWithStorage[172.23.0.5:9866,DS-7bc69626-2f02-42c2-8fd7-afb0c93293b7,DISK], DatanodeInfoWithStorage[172.23.0.7:9866,DS-3c2fb0e3-24b3-4fff-bbe1-a51eae5b0f95,DISK]]
+6. BP-1665008920-172.23.0.4-1797017419466:blk_1073741831_1007 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.23.0.5:9866,DS-7bc69626-2f02-42c2-8fd7-afb0c93293b7,DISK], DatanodeInfoWithStorage[172.23.0.8:9866,DS-bb80ee5c-f021-4e00-bd37-5032b86a4b05,DISK], DatanodeInfoWithStorage[172.23.0.7:9866,DS-3c2fb0e3-24b3-4fff-bbe1-a51eae5b0f95,DISK]]
+7. BP-1665008920-172.23.0.4-1797017419466:blk_1073741832_1008 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.23.0.8:9866,DS-bb80ee5c-f021-4e00-bd37-5032b86a4b05,DISK], DatanodeInfoWithStorage[172.23.0.5:9866,DS-7bc69626-2f02-42c2-8fd7-afb0c93293b7,DISK], DatanodeInfoWithStorage[172.23.0.7:9866,DS-3c2fb0e3-24b3-4fff-bbe1-a51eae5b0f95,DISK]]
+8. BP-1665008920-172.23.0.4-1797017419466:blk_1073741833_1009 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.23.0.5:9866,DS-7bc69626-2f02-42c2-8fd7-afb0c93293b7,DISK], DatanodeInfoWithStorage[172.23.0.8:9866,DS-bb80ee5c-f021-4e00-bd37-5032b86a4b05,DISK], DatanodeInfoWithStorage[172.23.0.7:9866,DS-3c2fb0e3-24b3-4fff-bbe1-a51eae5b0f95,DISK]]
+9. BP-1665008920-172.23.0.4-1797017419466:blk_1073741834_1010 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.23.0.5:9866,DS-7bc69626-2f02-42c2-8fd7-afb0c93293b7,DISK], DatanodeInfoWithStorage[172.23.0.8:9866,DS-bb80ee5c-f021-4e00-bd37-5032b86a4b05,DISK], DatanodeInfoWithStorage[172.23.0.7:9866,DS-3c2fb0e3-24b3-4fff-bbe1-a51eae5b0f95,DISK]]
+10. BP-1665008920-172.23.0.4-1797017419466:blk_1073741835_1011 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.23.0.5:9866,DS-7bc69626-2f02-42c2-8fd7-afb0c93293b7,DISK], DatanodeInfoWithStorage[172.23.0.8:9866,DS-bb80ee5c-f021-4e00-bd37-5032b86a4b05,DISK], DatanodeInfoWithStorage[172.23.0.7:9866,DS-3c2fb0e3-24b3-4fff-bbe1-a51eae5b0f95,DISK]]
+11. BP-1665008920-172.23.0.4-1797017419466:blk_1073741836_1012 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.23.0.8:9866,DS-bb80ee5c-f021-4e00-bd37-5032b86a4b05,DISK], DatanodeInfoWithStorage[172.23.0.5:9866,DS-7bc69626-2f02-42c2-8fd7-afb0c93293b7,DISK], DatanodeInfoWithStorage[172.23.0.7:9866,DS-3c2fb0e3-24b3-4fff-bbe1-a51eae5b0f95,DISK]]
+12. BP-1665008920-172.23.0.4-1797017419466:blk_1073741837_1013 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.23.0.5:9866,DS-7bc69626-2f02-42c2-8fd7-afb0c93293b7,DISK], DatanodeInfoWithStorage[172.23.0.8:9866,DS-bb80ee5c-f021-4e00-bd37-5032b86a4b05,DISK], DatanodeInfoWithStorage[172.23.0.7:9866,DS-3c2fb0e3-24b3-4fff-bbe1-a51eae5b0f95,DISK]]
+13. BP-1665008920-172.23.0.4-1797017419466:blk_1073741838_1014 len=25991484 Live_repl=3  [DatanodeInfoWithStorage[172.23.0.5:9866,DS-7bc69626-2f02-42c2-8fd7-afb0c93293b7,DISK], DatanodeInfoWithStorage[172.23.0.8:9866,DS-bb80ee5c-f021-4e00-bd37-5032b86a4b05,DISK], DatanodeInfoWithStorage[172.23.0.7:9866,DS-3c2fb0e3-24b3-4fff-bbe1-a51eae5b0f95,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	3
+ Number of racks:		1
+ Total dirs:			0
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	462199100 B
+ Total files:	1
+ Total blocks (validated):	14 (avg. block size 33014221 B)
+ Minimally replicated blocks:	14 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	3
+ Average block replication:	3.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Fri Dec 11 20:34:23 UTC 2026 in 13 milliseconds
+
+
+The filesystem under path '/data/events.csv' is HEALTHY
+
+
+### SCREENSHOT 2 — the same job twice: without combiner vs with combiner
+$ docker compose exec -T client bash -c "OUTPUT=/output/no_combiner COMBINER=off NAME=no_combiner bash /opt/stream/job.sh"
+$ hadoop jar /opt/hadoop/share/hadoop/tools/lib/hadoop-streaming-3.4.1.jar -D mapred.job.name=hw3-streaming-no_combiner -files mapper.py,reducer.py -input /data/events.csv -output /output/no_combiner -mapper python mapper.py -reducer python reducer.py
+packageJobJar: [/tmp/hadoop-unjar765617550738473219/] [] /tmp/streamjob4249743986133238542.jar tmpDir=null
+2026-12-11 20:34:27 INFO  DefaultNoHARMFailoverProxyProvider:64 - Connecting to ResourceManager at resourcemanager/172.23.0.6:8032
+2026-12-11 20:34:28 INFO  DefaultNoHARMFailoverProxyProvider:64 - Connecting to ResourceManager at resourcemanager/172.23.0.6:8032
+2026-12-11 20:34:28 INFO  JobResourceUploader:907 - Disabling Erasure Coding for path: /tmp/hadoop-yarn/staging/hadoop/.staging/job_1797018249869_0010
+2026-12-11 20:34:29 INFO  FileInputFormat:267 - Total input files to process : 1
+2026-12-11 20:34:29 INFO  JobSubmitter:203 - number of splits:14
+2026-12-11 20:34:29 INFO  deprecation:1462 - mapred.job.name is deprecated. Instead, use mapreduce.job.name
+2026-12-11 20:34:29 INFO  JobSubmitter:299 - Submitting tokens for job: job_1797018249869_0010
+2026-12-11 20:34:29 INFO  JobSubmitter:300 - Executing with tokens: []
+2026-12-11 20:34:29 INFO  Configuration:2898 - resource-types.xml not found
+2026-12-11 20:34:29 INFO  ResourceUtils:476 - Unable to find 'resource-types.xml'.
+2026-12-11 20:34:29 INFO  YarnClientImpl:356 - Submitted application application_1797018249869_0010
+2026-12-11 20:34:29 INFO  Job:1681 - The url to track the job: http://resourcemanager:8088/proxy/application_1797018249869_0010/
+2026-12-11 20:34:29 INFO  Job:1726 - Running job: job_1797018249869_0010
+2026-12-11 20:34:36 INFO  Job:1747 - Job job_1797018249869_0010 running in uber mode : false
+2026-12-11 20:34:36 INFO  Job:1754 -  map 0% reduce 0%
+2026-12-11 20:34:45 INFO  Job:1754 -  map 14% reduce 0%
+2026-12-11 20:34:46 INFO  Job:1754 -  map 21% reduce 0%
+2026-12-11 20:34:48 INFO  Job:1754 -  map 29% reduce 0%
+2026-12-11 20:34:50 INFO  Job:1754 -  map 36% reduce 0%
+2026-12-11 20:34:51 INFO  Job:1754 -  map 43% reduce 0%
+2026-12-11 20:34:53 INFO  Job:1754 -  map 50% reduce 0%
+2026-12-11 20:34:54 INFO  Job:1754 -  map 57% reduce 0%
+2026-12-11 20:34:56 INFO  Job:1754 -  map 64% reduce 0%
+2026-12-11 20:34:57 INFO  Job:1754 -  map 71% reduce 0%
+2026-12-11 20:35:01 INFO  Job:1754 -  map 86% reduce 0%
+2026-12-11 20:35:02 INFO  Job:1754 -  map 93% reduce 0%
+2026-12-11 20:35:03 INFO  Job:1754 -  map 100% reduce 0%
+2026-12-11 20:35:04 INFO  Job:1754 -  map 100% reduce 33%
+2026-12-11 20:35:10 INFO  Job:1754 -  map 100% reduce 79%
+2026-12-11 20:35:16 INFO  Job:1754 -  map 100% reduce 81%
+2026-12-11 20:35:20 INFO  Job:1754 -  map 100% reduce 100%
+2026-12-11 20:35:21 INFO  Job:1765 - Job job_1797018249869_0010 completed successfully
+2026-12-11 20:35:22 INFO  Job:1772 - Counters: 59
+	File System Counters
+		FILE: Number of bytes read=256797012
+		FILE: Number of bytes written=389891649
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+		HDFS: Number of bytes read=462253580
+		HDFS: Number of bytes written=124
+		HDFS: Number of read operations=47
+		HDFS: Number of large read operations=0
+		HDFS: Number of write operations=2
+		HDFS: Number of bytes read erasure-coded=0
+	Job Counters 
+		Killed map tasks=1
+		Launched map tasks=14
+		Launched reduce tasks=1
+		Rack-local map tasks=14
+		Total time spent by all maps in occupied slots (ms)=386736
+		Total time spent by all reduces in occupied slots (ms)=129804
+		Total time spent by all map tasks (ms)=96684
+		Total time spent by all reduce tasks (ms)=32451
+		Total vcore-milliseconds taken by all map tasks=96684
+		Total vcore-milliseconds taken by all reduce tasks=32451
+		Total megabyte-milliseconds taken by all map tasks=49502208
+		Total megabyte-milliseconds taken by all reduce tasks=16614912
+	Map-Reduce Framework
+		Map input records=10000000
+		Map output records=9999000
+		Map output bytes=108400374
+		Map output materialized bytes=128398458
+		Input split bytes=1232
+		Combine input records=0
+		Combine output records=0
+		Reduce input groups=5
+		Reduce shuffle bytes=128398458
+		Reduce input records=9999000
+		Reduce output records=5
+		Spilled Records=29997000
+		Shuffled Maps =14
+		Failed Shuffles=0
+		Merged Map outputs=14
+		GC time elapsed (ms)=2159
+		CPU time spent (ms)=77200
+		Physical memory (bytes) snapshot=3808837632
+		Virtual memory (bytes) snapshot=31545204736
+		Total committed heap usage (bytes)=2614624256
+		Peak Map Physical memory (bytes)=252596224
+		Peak Map Virtual memory (bytes)=2106712064
+		Peak Reduce Physical memory (bytes)=368017408
+		Peak Reduce Virtual memory (bytes)=2127654912
+	DataQuality
+		BadRecords=1000
+		BadRecordsTotal=1000
+		GoodRecords=9999000
+		ReducerOutputRecords=5
+	Shuffle Errors
+		BAD_ID=0
+		CONNECTION=0
+		IO_ERROR=0
+		WRONG_LENGTH=0
+		WRONG_MAP=0
+		WRONG_REDUCE=0
+	File Input Format Counters 
+		Bytes Read=462252348
+	File Output Format Counters 
+		Bytes Written=124
+2026-12-11 20:35:22 INFO  StreamJob:1029 - Output directory: /output/no_combiner
+
+== output: /output/no_combiner/part-00000 ==
+add_to_cart	799808	228068662.10
+click	1502574	0.00
+purchase	697972	59723745.62
+refund	498099	141979360.10
+view	6500547	0.00
+
+$ docker compose exec -T client bash -c "OUTPUT=/output/with_combiner COMBINER=on NAME=with_combiner bash /opt/stream/job.sh"
+$ hadoop jar /opt/hadoop/share/hadoop/tools/lib/hadoop-streaming-3.4.1.jar -D mapred.job.name=hw3-streaming-with_combiner -files mapper.py,combiner.py,reducer.py -input /data/events.csv -output /output/with_combiner -mapper python mapper.py -reducer python reducer.py -combiner python combiner.py
+packageJobJar: [/tmp/hadoop-unjar796013956026510083/] [] /tmp/streamjob1871925973554059544.jar tmpDir=null
+2026-12-11 20:35:29 INFO  DefaultNoHARMFailoverProxyProvider:64 - Connecting to ResourceManager at resourcemanager/172.23.0.6:8032
+2026-12-11 20:35:30 INFO  DefaultNoHARMFailoverProxyProvider:64 - Connecting to ResourceManager at resourcemanager/172.23.0.6:8032
+2026-12-11 20:35:30 INFO  JobResourceUploader:907 - Disabling Erasure Coding for path: /tmp/hadoop-yarn/staging/hadoop/.staging/job_1797018249869_0011
+2026-12-11 20:35:31 INFO  FileInputFormat:267 - Total input files to process : 1
+2026-12-11 20:35:31 INFO  JobSubmitter:203 - number of splits:14
+2026-12-11 20:35:31 INFO  deprecation:1462 - mapred.job.name is deprecated. Instead, use mapreduce.job.name
+2026-12-11 20:35:31 INFO  JobSubmitter:299 - Submitting tokens for job: job_1797018249869_0011
+2026-12-11 20:35:31 INFO  JobSubmitter:300 - Executing with tokens: []
+2026-12-11 20:35:32 INFO  Configuration:2898 - resource-types.xml not found
+2026-12-11 20:35:32 INFO  ResourceUtils:476 - Unable to find 'resource-types.xml'.
+2026-12-11 20:35:32 INFO  YarnClientImpl:356 - Submitted application application_1797018249869_0011
+2026-12-11 20:35:32 INFO  Job:1681 - The url to track the job: http://resourcemanager:8088/proxy/application_1797018249869_0011/
+2026-12-11 20:35:32 INFO  Job:1726 - Running job: job_1797018249869_0011
+2026-12-11 20:35:40 INFO  Job:1747 - Job job_1797018249869_0011 running in uber mode : false
+2026-12-11 20:35:40 INFO  Job:1754 -  map 0% reduce 0%
+2026-12-11 20:35:49 INFO  Job:1754 -  map 14% reduce 0%
+2026-12-11 20:35:52 INFO  Job:1754 -  map 21% reduce 0%
+2026-12-11 20:35:54 INFO  Job:1754 -  map 29% reduce 0%
+2026-12-11 20:35:55 INFO  Job:1754 -  map 36% reduce 0%
+2026-12-11 20:35:57 INFO  Job:1754 -  map 43% reduce 0%
+2026-12-11 20:35:59 INFO  Job:1754 -  map 50% reduce 0%
+2026-12-11 20:36:00 INFO  Job:1754 -  map 57% reduce 0%
+2026-12-11 20:36:02 INFO  Job:1754 -  map 64% reduce 0%
+2026-12-11 20:36:03 INFO  Job:1754 -  map 71% reduce 0%
+2026-12-11 20:36:05 INFO  Job:1754 -  map 79% reduce 0%
+2026-12-11 20:36:06 INFO  Job:1754 -  map 86% reduce 0%
+2026-12-11 20:36:07 INFO  Job:1754 -  map 93% reduce 0%
+2026-12-11 20:36:08 INFO  Job:1754 -  map 100% reduce 31%
+2026-12-11 20:36:09 INFO  Job:1754 -  map 100% reduce 100%
+2026-12-11 20:36:10 INFO  Job:1765 - Job job_1797018249869_0011 completed successfully
+2026-12-11 20:36:11 INFO  Job:1772 - Counters: 60
+	File System Counters
+		FILE: Number of bytes read=6675
+		FILE: Number of bytes written=4713979
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+		HDFS: Number of bytes read=462253580
+		HDFS: Number of bytes written=124
+		HDFS: Number of read operations=47
+		HDFS: Number of large read operations=0
+		HDFS: Number of write operations=2
+		HDFS: Number of bytes read erasure-coded=0
+	Job Counters 
+		Killed map tasks=1
+		Launched map tasks=14
+		Launched reduce tasks=1
+		Rack-local map tasks=14
+		Total time spent by all maps in occupied slots (ms)=420636
+		Total time spent by all reduces in occupied slots (ms)=69980
+		Total time spent by all map tasks (ms)=105159
+		Total time spent by all reduce tasks (ms)=17495
+		Total vcore-milliseconds taken by all map tasks=105159
+		Total vcore-milliseconds taken by all reduce tasks=17495
+		Total megabyte-milliseconds taken by all map tasks=53841408
+		Total megabyte-milliseconds taken by all reduce tasks=8957440
+	Map-Reduce Framework
+		Map input records=10000000
+		Map output records=9999000
+		Map output bytes=108400374
+		Map output materialized bytes=1720
+		Input split bytes=1232
+		Combine input records=9999210
+		Combine output records=280
+		Reduce input groups=5
+		Reduce shuffle bytes=1720
+		Reduce input records=70
+		Reduce output records=5
+		Spilled Records=350
+		Shuffled Maps =14
+		Failed Shuffles=0
+		Merged Map outputs=14
+		GC time elapsed (ms)=1921
+		CPU time spent (ms)=51430
+		Physical memory (bytes) snapshot=3647008768
+		Virtual memory (bytes) snapshot=31562899456
+		Total committed heap usage (bytes)=2562195456
+		Peak Map Physical memory (bytes)=253001728
+		Peak Map Virtual memory (bytes)=2107539456
+		Peak Reduce Physical memory (bytes)=205185024
+		Peak Reduce Virtual memory (bytes)=2102853632
+	DataQuality
+		BadRecords=1000
+		BadRecordsTotal=1000
+		CombinerEmittedKeys=280
+		GoodRecords=9999000
+		ReducerOutputRecords=5
+	Shuffle Errors
+		BAD_ID=0
+		CONNECTION=0
+		IO_ERROR=0
+		WRONG_LENGTH=0
+		WRONG_MAP=0
+		WRONG_REDUCE=0
+	File Input Format Counters 
+		Bytes Read=462252348
+	File Output Format Counters 
+		Bytes Written=124
+2026-12-11 20:36:11 INFO  StreamJob:1029 - Output directory: /output/with_combiner
+
+== output: /output/with_combiner/part-00000 ==
+add_to_cart	799808	228068662.10
+click	1502574	0.00
+purchase	697972	59723745.62
+refund	498099	141979360.10
+view	6500547	0.00
+
+Counters taken from the two jobs above:
+job                                    Map output Combine output   Reduce input
+no combiner                               9999000              0        9999000
+with combiner                             9999000            280             70
+
+Custom counters (DataQuality group), same data, malformed rows skipped:
+	DataQuality
+		BadRecords=1000
+		BadRecordsTotal=1000
+		GoodRecords=9999000
+		ReducerOutputRecords=5
+	DataQuality
+		BadRecords=1000
+		BadRecordsTotal=1000
+		CombinerEmittedKeys=280
+		GoodRecords=9999000
+		ReducerOutputRecords=5
+
+### SCREENSHOT 3 — one DataNode stops: UNDER_REPLICATED, reads and the job still work, recovery
+$ docker compose stop datanode3
+ Container hw3-datanode3-1 Stopping 
+ Container hw3-datanode3-1 Stopped 
+polling until the NameNode declares datanode3 dead (recheck interval 30 s)
+datanode3 declared dead after 110 s
+
+$ docker compose exec -T client bash -c "hdfs dfsadmin -report | grep -E "Live datanodes|Under replicated|Missing replicas|Blocks queued for replication""
+	Under replicated blocks: 35
+Live datanodes (2):
+
+$ docker compose exec -T client bash -c "hdfs fsck /data/events.csv -files -blocks | head -20"
+Connecting to namenode via http://namenode:9870/fsck?ugi=hadoop&files=1&blocks=1&path=%2Fdata%2Fevents.csv
+FSCK started by hadoop (auth:SIMPLE) from /172.23.0.11 for path /data/events.csv at Fri Dec 11 20:38:12 UTC 2026
+
+/data/events.csv 462199100 bytes, replicated: replication=3, 14 block(s):  Under replicated BP-1665008920-172.23.0.4-1797017419466:blk_1073741825_1001. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1665008920-172.23.0.4-1797017419466:blk_1073741826_1002. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1665008920-172.23.0.4-1797017419466:blk_1073741827_1003. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1665008920-172.23.0.4-1797017419466:blk_1073741828_1004. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1665008920-172.23.0.4-1797017419466:blk_1073741829_1005. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1665008920-172.23.0.4-1797017419466:blk_1073741830_1006. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1665008920-172.23.0.4-1797017419466:blk_1073741831_1007. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1665008920-172.23.0.4-1797017419466:blk_1073741832_1008. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1665008920-172.23.0.4-1797017419466:blk_1073741833_1009. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1665008920-172.23.0.4-1797017419466:blk_1073741834_1010. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1665008920-172.23.0.4-1797017419466:blk_1073741835_1011. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1665008920-172.23.0.4-1797017419466:blk_1073741836_1012. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1665008920-172.23.0.4-1797017419466:blk_1073741837_1013. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1665008920-172.23.0.4-1797017419466:blk_1073741838_1014. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+0. BP-1665008920-172.23.0.4-1797017419466:blk_1073741825_1001 len=33554432 Live_repl=2
+1. BP-1665008920-172.23.0.4-1797017419466:blk_1073741826_1002 len=33554432 Live_repl=2
+2. BP-1665008920-172.23.0.4-1797017419466:blk_1073741827_1003 len=33554432 Live_repl=2
+3. BP-1665008920-172.23.0.4-1797017419466:blk_1073741828_1004 len=33554432 Live_repl=2
+
+$ docker compose exec -T client bash -c "hdfs dfs -cat /data/events.csv 2>/dev/null | head -3"
+1,54532,view,2026-11-01T04:43:55Z,0.00
+2,87854,add_to_cart,2026-11-29T15:40:24Z,520.48
+3,35578,view,2026-10-17T16:39:17Z,0.00
+
+$ docker compose exec -T client bash -c "OUTPUT=/output/outage COMBINER=on NAME=outage bash /opt/stream/job.sh"
+$ hadoop jar /opt/hadoop/share/hadoop/tools/lib/hadoop-streaming-3.4.1.jar -D mapred.job.name=hw3-streaming-outage -files mapper.py,combiner.py,reducer.py -input /data/events.csv -output /output/outage -mapper python mapper.py -reducer python reducer.py -combiner python combiner.py
+packageJobJar: [/tmp/hadoop-unjar4662200939030136062/] [] /tmp/streamjob7558136375407704382.jar tmpDir=null
+2026-12-11 20:38:20 INFO  DefaultNoHARMFailoverProxyProvider:64 - Connecting to ResourceManager at resourcemanager/172.23.0.6:8032
+2026-12-11 20:38:20 INFO  DefaultNoHARMFailoverProxyProvider:64 - Connecting to ResourceManager at resourcemanager/172.23.0.6:8032
+2026-12-11 20:38:21 INFO  JobResourceUploader:907 - Disabling Erasure Coding for path: /tmp/hadoop-yarn/staging/hadoop/.staging/job_1797018249869_0012
+2026-12-11 20:38:21 INFO  FileInputFormat:267 - Total input files to process : 1
+2026-12-11 20:38:21 INFO  JobSubmitter:203 - number of splits:14
+2026-12-11 20:38:21 INFO  deprecation:1462 - mapred.job.name is deprecated. Instead, use mapreduce.job.name
+2026-12-11 20:38:22 INFO  JobSubmitter:299 - Submitting tokens for job: job_1797018249869_0012
+2026-12-11 20:38:22 INFO  JobSubmitter:300 - Executing with tokens: []
+2026-12-11 20:38:22 INFO  Configuration:2898 - resource-types.xml not found
+2026-12-11 20:38:22 INFO  ResourceUtils:476 - Unable to find 'resource-types.xml'.
+2026-12-11 20:38:22 INFO  YarnClientImpl:356 - Submitted application application_1797018249869_0012
+2026-12-11 20:38:22 INFO  Job:1681 - The url to track the job: http://resourcemanager:8088/proxy/application_1797018249869_0012/
+2026-12-11 20:38:22 INFO  Job:1726 - Running job: job_1797018249869_0012
+2026-12-11 20:38:30 INFO  Job:1747 - Job job_1797018249869_0012 running in uber mode : false
+2026-12-11 20:38:30 INFO  Job:1754 -  map 0% reduce 0%
+2026-12-11 20:38:40 INFO  Job:1754 -  map 7% reduce 0%
+2026-12-11 20:38:41 INFO  Job:1754 -  map 14% reduce 0%
+2026-12-11 20:38:42 INFO  Job:1754 -  map 21% reduce 0%
+2026-12-11 20:38:43 INFO  Job:1754 -  map 29% reduce 0%
+2026-12-11 20:38:46 INFO  Job:1754 -  map 43% reduce 0%
+2026-12-11 20:38:49 INFO  Job:1754 -  map 50% reduce 0%
+2026-12-11 20:38:51 INFO  Job:1754 -  map 64% reduce 0%
+2026-12-11 20:38:54 INFO  Job:1754 -  map 71% reduce 0%
+2026-12-11 20:38:55 INFO  Job:1754 -  map 79% reduce 0%
+2026-12-11 20:38:57 INFO  Job:1754 -  map 86% reduce 0%
+2026-12-11 20:38:58 INFO  Job:1754 -  map 100% reduce 29%
+2026-12-11 20:38:59 INFO  Job:1754 -  map 100% reduce 100%
+2026-12-11 20:38:59 INFO  Job:1765 - Job job_1797018249869_0012 completed successfully
+2026-12-11 20:39:00 INFO  Job:1772 - Counters: 60
+	File System Counters
+		FILE: Number of bytes read=6675
+		FILE: Number of bytes written=4713769
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+		HDFS: Number of bytes read=462253580
+		HDFS: Number of bytes written=124
+		HDFS: Number of read operations=47
+		HDFS: Number of large read operations=0
+		HDFS: Number of write operations=2
+		HDFS: Number of bytes read erasure-coded=0
+	Job Counters 
+		Killed map tasks=1
+		Launched map tasks=14
+		Launched reduce tasks=1
+		Rack-local map tasks=14
+		Total time spent by all maps in occupied slots (ms)=375408
+		Total time spent by all reduces in occupied slots (ms)=63928
+		Total time spent by all map tasks (ms)=93852
+		Total time spent by all reduce tasks (ms)=15982
+		Total vcore-milliseconds taken by all map tasks=93852
+		Total vcore-milliseconds taken by all reduce tasks=15982
+		Total megabyte-milliseconds taken by all map tasks=48052224
+		Total megabyte-milliseconds taken by all reduce tasks=8182784
+	Map-Reduce Framework
+		Map input records=10000000
+		Map output records=9999000
+		Map output bytes=108400374
+		Map output materialized bytes=1720
+		Input split bytes=1232
+		Combine input records=9999210
+		Combine output records=280
+		Reduce input groups=5
+		Reduce shuffle bytes=1720
+		Reduce input records=70
+		Reduce output records=5
+		Spilled Records=350
+		Shuffled Maps =14
+		Failed Shuffles=0
+		Merged Map outputs=14
+		GC time elapsed (ms)=1272
+		CPU time spent (ms)=48930
+		Physical memory (bytes) snapshot=3670614016
+		Virtual memory (bytes) snapshot=31573553152
+		Total committed heap usage (bytes)=2549612544
+		Peak Map Physical memory (bytes)=250429440
+		Peak Map Virtual memory (bytes)=2109251584
+		Peak Reduce Physical memory (bytes)=204783616
+		Peak Reduce Virtual memory (bytes)=2103898112
+	DataQuality
+		BadRecords=1000
+		BadRecordsTotal=1000
+		CombinerEmittedKeys=280
+		GoodRecords=9999000
+		ReducerOutputRecords=5
+	Shuffle Errors
+		BAD_ID=0
+		CONNECTION=0
+		IO_ERROR=0
+		WRONG_LENGTH=0
+		WRONG_MAP=0
+		WRONG_REDUCE=0
+	File Input Format Counters 
+		Bytes Read=462252348
+	File Output Format Counters 
+		Bytes Written=124
+2026-12-11 20:39:00 INFO  StreamJob:1029 - Output directory: /output/outage
+
+== output: /output/outage/part-00000 ==
+add_to_cart	799808	228068662.10
+click	1502574	0.00
+purchase	697972	59723745.62
+refund	498099	141979360.10
+view	6500547	0.00
+
+$ docker compose start datanode3
+ Container hw3-namenode-1 Waiting 
+ Container hw3-namenode-1 Healthy 
+ Container hw3-datanode3-1 Starting 
+ Container hw3-datanode3-1 Started 
+polling until every block has 3 live replicas again
+write /dev/stdout: The pipe is being closed.
+all replicas back after 17 s
+
+$ docker compose exec -T client bash -c "hdfs dfsadmin -report | grep -E "Live datanodes|Under replicated|Missing replicas|Blocks queued for replication""
+	Under replicated blocks: 0
+Live datanodes (3):
+
+$ docker compose exec -T client bash -c "hdfs fsck /data/events.csv -files -blocks | head -20"
+Connecting to namenode via http://namenode:9870/fsck?ugi=hadoop&files=1&blocks=1&path=%2Fdata%2Fevents.csv
+FSCK started by hadoop (auth:SIMPLE) from /172.23.0.11 for path /data/events.csv at Fri Dec 11 20:39:24 UTC 2026
+
+/data/events.csv 462199100 bytes, replicated: replication=3, 14 block(s):  OK
+0. BP-1665008920-172.23.0.4-1797017419466:blk_1073741825_1001 len=33554432 Live_repl=3
+1. BP-1665008920-172.23.0.4-1797017419466:blk_1073741826_1002 len=33554432 Live_repl=3
+2. BP-1665008920-172.23.0.4-1797017419466:blk_1073741827_1003 len=33554432 Live_repl=3
+3. BP-1665008920-172.23.0.4-1797017419466:blk_1073741828_1004 len=33554432 Live_repl=3
+4. BP-1665008920-172.23.0.4-1797017419466:blk_1073741829_1005 len=33554432 Live_repl=3
+5. BP-1665008920-172.23.0.4-1797017419466:blk_1073741830_1006 len=33554432 Live_repl=3
+6. BP-1665008920-172.23.0.4-1797017419466:blk_1073741831_1007 len=33554432 Live_repl=3
+7. BP-1665008920-172.23.0.4-1797017419466:blk_1073741832_1008 len=33554432 Live_repl=3
+8. BP-1665008920-172.23.0.4-1797017419466:blk_1073741833_1009 len=33554432 Live_repl=3
+9. BP-1665008920-172.23.0.4-1797017419466:blk_1073741834_1010 len=33554432 Live_repl=3
+10. BP-1665008920-172.23.0.4-1797017419466:blk_1073741835_1011 len=33554432 Live_repl=3
+11. BP-1665008920-172.23.0.4-1797017419466:blk_1073741836_1012 len=33554432 Live_repl=3
+12. BP-1665008920-172.23.0.4-1797017419466:blk_1073741837_1013 len=33554432 Live_repl=3
+13. BP-1665008920-172.23.0.4-1797017419466:blk_1073741838_1014 len=25991484 Live_repl=3
+
+
+Status: HEALTHY
+

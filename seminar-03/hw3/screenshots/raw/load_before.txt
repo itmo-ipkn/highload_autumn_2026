@@ -1,0 +1,18 @@
+== load ==
+ops executed              : 12000
+clients                   : 200
+window                    : 60 s, limit 20 requests per client per window
+window number             : 29950334
+allowed / denied          : 4000 / 8000
+throughput                : 1725.3 ops/s
+latency p50/p95/p99       : 0.486 / 0.961 / 2.186 ms
+maxmemory                 : 67108864 (64.00M), policy volatile-lru
+volatile keys written     : 88500
+evicted_keys              : 70 (volatile-lru fired)
+used_memory               : 64.00M (100.0 of maxmemory)
+volatile keys still present: 88425
+checkpoint keys (no TTL)  : 50
+checksum before restart   : 4c7159c58b2fd4096e0d2db40d75fb8f516fe4e7217e05ad024535673de75ddc
+db_size                   : 88671
+total_commands_processed  : 101780
+expired_keys              : 200

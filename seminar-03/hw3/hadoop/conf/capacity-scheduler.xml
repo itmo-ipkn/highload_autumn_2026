@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CapacityScheduler is the default scheduler, and it refuses to start without
+     an explicit queue tree. Because ./hadoop/conf is mounted over
+     /opt/hadoop/etc/hadoop, the image's own capacity-scheduler.xml is replaced,
+     so the queue has to be declared here. -->
+<configuration>
+  <property>
+    <name>yarn.scheduler.capacity.root.queues</name>
+    <value>default</value>
+  </property>
+  <property>
+    <name>yarn.scheduler.capacity.root.capacity</name>
+    <value>100</value>
+  </property>
+  <property>
+    <name>yarn.scheduler.capacity.root.default.capacity</name>
+    <value>100</value>
+  </property>
+  <property>
+    <name>yarn.scheduler.capacity.root.default.maximum-capacity</name>
+    <value>100</value>
+  </property>
+  <property>
+    <name>yarn.scheduler.capacity.root.default.user-limit-factor</name>
+    <value>1</value>
+  </property>
+  <property>
+    <name>yarn.scheduler.capacity.root.default.state</name>
+    <value>RUNNING</value>
+  </property>
+  <property>
+    <name>yarn.scheduler.capacity.root.acl_submit_applications</name>
+    <value>*</value>
+  </property>
+  <property>
+    <name>yarn.scheduler.capacity.root.default.acl_administer_queue</name>
+    <value>*</value>
+  </property>
+  <!-- One DataNode per NodeManager container, so a single split can only be
+       "node local" to one node; a locality degree of 1 keeps the scheduler happy. -->
+  <property>
+    <name>yarn.scheduler.capacity.root.default.maximum-am-resource-percent</name>
+    <value>1.0</value>
+  </property>
+  <property>
+    <name>yarn.scheduler.capacity.node-locality-degree</name>
+    <value>1</value>
+  </property>
+</configuration>

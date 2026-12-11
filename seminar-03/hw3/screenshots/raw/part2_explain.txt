@@ -1,0 +1,28 @@
+Separate measurement (not one of the 9 screenshots), kept as raw evidence.
+
+$ docker compose exec -T clickhouse clickhouse-client -u default --password "hw3_default_2026" --database hw3 --query "EXPLAIN indexes=1 SELECT toStartOfHour(event_time) AS hour, event_type, count() AS events FROM events WHERE event_time >= '2026-11-15' AND event_time < '2026-11-16' AND event_type = 'purchase' GROUP BY hour, event_type FORMAT TabSeparatedRaw"
+Expression ((Project names + Projection))
+  Aggregating
+    Expression (Before GROUP BY)
+      Expression
+        ReadFromMergeTree (hw3.events)
+        Indexes:
+          MinMax
+            Keys: 
+              event_time
+            Condition: and((event_time in (-Inf, 1794787199]), (event_time in [1794700800, +Inf)))
+            Parts: 1/7
+            Granules: 407/1223
+          Partition
+            Keys: 
+              toYYYYMM(event_time)
+            Condition: and((toYYYYMM(event_time) in (-Inf, 202611]), (toYYYYMM(event_time) in [202611, +Inf)))
+            Parts: 1/1
+            Granules: 407/407
+          PrimaryKey
+            Keys: 
+              event_type
+              event_time
+            Condition: and((event_type in ['purchase', 'purchase']), and((event_time in (-Inf, 1794787199]), (event_time in [1794700800, +Inf))))
+            Parts: 1/1
+            Granules: 2/407
