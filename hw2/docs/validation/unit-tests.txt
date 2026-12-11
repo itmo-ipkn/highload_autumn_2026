@@ -1,0 +1,12 @@
+-------------------------------------------------------------------------------
+Test set: ru.itmo.highload.KafkaHomeworkApplicationTest
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.742 s -- in ru.itmo.highload.KafkaHomeworkApplicationTest
+-------------------------------------------------------------------------------
+Test set: ru.itmo.highload.producer.EventFactoryTest
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.294 s -- in ru.itmo.highload.producer.EventFactoryTest
+-------------------------------------------------------------------------------
+Test set: ru.itmo.highload.verify.VerificationAnalyzerTest
+-------------------------------------------------------------------------------
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in ru.itmo.highload.verify.VerificationAnalyzerTest

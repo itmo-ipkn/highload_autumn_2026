@@ -1,0 +1,12 @@
+services:
+  kafka1:
+    ports: !reset []
+  kafka2:
+    ports: !reset []
+  kafka3:
+    ports: !reset []
+  postgres:
+    ports: !reset []
+  consumer1:
+    environment:
+      AFTER_WRITE_DELAY_MS: ${CRASH_WINDOW_MS:-0}

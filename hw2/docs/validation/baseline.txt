@@ -1,0 +1,50 @@
+local-validation 2026-11-26T13:35:42.411503105Z
+waiting finished_producers=3/3 generated=1477 missing=454 pending=0 lag=422
+waiting finished_producers=3/3 generated=1477 missing=402 pending=0 lag=391
+waiting finished_producers=3/3 generated=1477 missing=376 pending=0 lag=365
+waiting finished_producers=3/3 generated=1477 missing=340 pending=0 lag=327
+waiting finished_producers=3/3 generated=1477 missing=311 pending=0 lag=302
+waiting finished_producers=3/3 generated=1477 missing=284 pending=0 lag=271
+waiting finished_producers=3/3 generated=1477 missing=246 pending=0 lag=240
+waiting finished_producers=3/3 generated=1477 missing=222 pending=0 lag=216
+waiting finished_producers=3/3 generated=1477 missing=191 pending=0 lag=178
+waiting finished_producers=3/3 generated=1477 missing=159 pending=0 lag=151
+waiting finished_producers=3/3 generated=1477 missing=135 pending=0 lag=122
+waiting finished_producers=3/3 generated=1477 missing=96 pending=0 lag=83
+waiting finished_producers=3/3 generated=1477 missing=71 pending=0 lag=59
+waiting finished_producers=3/3 generated=1477 missing=40 pending=0 lag=27
+waiting finished_producers=3/3 generated=1477 missing=2 pending=0 lag=0
+generated=1477 sink=1448 dlt_unique=29 dlt_duplicates=0
+dedup_discarded=0 missing_events=0 unexpected_events=0 invalid_events=0
+order_violations=0 finished_producers=3/3 pending_publications=0 group_lag=0
+user=producer-1-user-1 expected=48 accounted=48 missing_seq=0 order_violations=0
+user=producer-1-user-10 expected=47 accounted=47 missing_seq=0 order_violations=0
+user=producer-1-user-2 expected=48 accounted=48 missing_seq=0 order_violations=0
+user=producer-1-user-3 expected=48 accounted=48 missing_seq=0 order_violations=0
+user=producer-1-user-4 expected=48 accounted=48 missing_seq=0 order_violations=0
+user=producer-1-user-5 expected=48 accounted=48 missing_seq=0 order_violations=0
+user=producer-1-user-6 expected=48 accounted=48 missing_seq=0 order_violations=0
+user=producer-1-user-7 expected=48 accounted=48 missing_seq=0 order_violations=0
+user=producer-1-user-8 expected=47 accounted=47 missing_seq=0 order_violations=0
+user=producer-1-user-9 expected=47 accounted=47 missing_seq=0 order_violations=0
+user=producer-2-user-1 expected=50 accounted=50 missing_seq=0 order_violations=0
+user=producer-2-user-10 expected=50 accounted=50 missing_seq=0 order_violations=0
+user=producer-2-user-2 expected=50 accounted=50 missing_seq=0 order_violations=0
+user=producer-2-user-3 expected=50 accounted=50 missing_seq=0 order_violations=0
+user=producer-2-user-4 expected=50 accounted=50 missing_seq=0 order_violations=0
+user=producer-2-user-5 expected=50 accounted=50 missing_seq=0 order_violations=0
+user=producer-2-user-6 expected=50 accounted=50 missing_seq=0 order_violations=0
+user=producer-2-user-7 expected=50 accounted=50 missing_seq=0 order_violations=0
+user=producer-2-user-8 expected=50 accounted=50 missing_seq=0 order_violations=0
+user=producer-2-user-9 expected=50 accounted=50 missing_seq=0 order_violations=0
+user=producer-3-user-1 expected=50 accounted=50 missing_seq=0 order_violations=0
+user=producer-3-user-10 expected=50 accounted=50 missing_seq=0 order_violations=0
+user=producer-3-user-2 expected=50 accounted=50 missing_seq=0 order_violations=0
+user=producer-3-user-3 expected=50 accounted=50 missing_seq=0 order_violations=0
+user=producer-3-user-4 expected=50 accounted=50 missing_seq=0 order_violations=0
+user=producer-3-user-5 expected=50 accounted=50 missing_seq=0 order_violations=0
+user=producer-3-user-6 expected=50 accounted=50 missing_seq=0 order_violations=0
+user=producer-3-user-7 expected=50 accounted=50 missing_seq=0 order_violations=0
+user=producer-3-user-8 expected=50 accounted=50 missing_seq=0 order_violations=0
+user=producer-3-user-9 expected=50 accounted=50 missing_seq=0 order_violations=0
+RESULT=PASS expect_order=true

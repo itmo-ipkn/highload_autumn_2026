@@ -1,0 +1,6 @@
+/target/
+/.env
+/.tools/
+/.m2/
+/results/*
+!/results/.gitkeep
