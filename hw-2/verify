@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+printf '%s %s\n' "${GITHUB_USERNAME:-ropero-gh}" "$(date -u +%FT%TZ)"
+if [[ -z $(docker compose ps --status running -q broker1 broker2 broker3) ]]; then
+  echo 'No running brokers in the selected project. Check docker compose ls and use COMPOSE_PROJECT_NAME=<project> ./verify.' >&2
+  exit 1
+fi
+if [[ -z ${EVENTS_PER_PRODUCER:-} ]]; then
+  shard=$(docker compose ps -aq producer0)
+  if [[ -n $shard ]]; then
+    target=$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$shard" | sed -n 's/^EVENTS_PER_PRODUCER=//p')
+    if [[ -n $target ]]; then export EVENTS_PER_PRODUCER=$target; fi
+  fi
+fi
+exec docker compose run --rm --no-deps -T consumer report
