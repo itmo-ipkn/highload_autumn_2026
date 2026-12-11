@@ -12,6 +12,9 @@
 Снимки и видео показывают сохранённый вывод выполненных прогонов; полные
 логи находятся рядом в `evidence/`.
 
+- [Скринкаст на Яндекс Диске](https://disk.yandex.ru/i/ugsVJ4oCBcp6UA).
+- [Скринкаст на Google Диске](https://drive.google.com/file/d/1WxMMe9Bp6dB0XHtjYfueycqdRFlFUcAY/view?usp=sharing).
+
 ## Запуск
 
 Нужны Docker Engine / Docker Desktop с Compose v2, Bash, около 4 CPU и 4–6 ГБ RAM.
