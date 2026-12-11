@@ -1,0 +1,80 @@
+name: hl-lab-3
+
+x-hadoop: &hadoop
+  image: hl-lab-3-hadoop:3.4.1
+  build: .
+
+services:
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    command: ["/opt/lab/scripts/namenode.sh"]
+    ports:
+      - "127.0.0.1:9870:9870"
+    volumes:
+      - namenode:/data/name
+    healthcheck:
+      test: ["CMD-SHELL", "hdfs dfsadmin -safemode get >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+
+  datanode1:
+    <<: *hadoop
+    hostname: datanode1
+    command: ["-c", "exec hdfs datanode"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - datanode1:/data/blocks
+
+  datanode2:
+    <<: *hadoop
+    hostname: datanode2
+    command: ["-c", "exec hdfs datanode"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - datanode2:/data/blocks
+
+  datanode3:
+    <<: *hadoop
+    hostname: datanode3
+    command: ["-c", "exec hdfs datanode"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - datanode3:/data/blocks
+
+  hdfs-init:
+    <<: *hadoop
+    command: ["/opt/lab/scripts/init.sh"]
+    depends_on:
+      datanode1:
+        condition: service_started
+      datanode2:
+        condition: service_started
+      datanode3:
+        condition: service_started
+    volumes:
+      - dataset:/dataset
+
+  mapreduce:
+    <<: *hadoop
+    profiles: ["jobs"]
+    command: ["/opt/lab/scripts/run-job.sh", "both"]
+    volumes:
+      - dataset:/dataset:ro
+      - evidence:/evidence
+
+volumes:
+  namenode:
+  datanode1:
+  datanode2:
+  datanode3:
+  dataset:
+  evidence:
