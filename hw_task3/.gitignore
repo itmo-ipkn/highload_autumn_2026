@@ -1,0 +1,5 @@
+.env
+build/
+.DS_Store
+data/
+clickhouse/init/02_users.sql
