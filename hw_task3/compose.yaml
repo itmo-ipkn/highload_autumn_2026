@@ -1,0 +1,268 @@
+name: hadoop-cluster
+
+services:
+  # Выставляет владельца томов: Docker создаёт их от root, Hadoop работает от hadoop.
+  volumes-init:
+    image: apache/hadoop:3.5.0
+    platform: linux/amd64
+    user: "0:0"
+    entrypoint: ["chown", "-R", "1001:100", "/data"]
+    volumes:
+      - namenode-data:/data/namenode
+      - datanode1-data:/data/datanode1
+      - datanode2-data:/data/datanode2
+      - datanode3-data:/data/datanode3
+      - events-data:/data/events
+
+  # Создаёт пустое оглавление HDFS (hdfs namenode -format), если его ещё нет.
+  namenode-format:
+    image: apache/hadoop:3.5.0
+    platform: linux/amd64
+    entrypoint: ["bash", "/opt/tools/format-namenode.sh"]
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hadoop/scripts/format-namenode.sh:/opt/tools/format-namenode.sh:ro
+      - namenode-data:/data/namenode
+    depends_on:
+      volumes-init:
+        condition: service_completed_successfully
+
+  # Имя сервиса должно совпадать с хостом из fs.defaultFS (hdfs://namenode:8020).
+  namenode:
+    image: apache/hadoop:3.5.0
+    platform: linux/amd64
+    entrypoint: ["/opt/hadoop/bin/hdfs", "namenode"]
+    ports:
+      - "127.0.0.1:9870:9870"
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - namenode-data:/data/namenode
+    depends_on:
+      namenode-format:
+        condition: service_completed_successfully
+    # healthy = NameNode вышел из safe mode и принимает запись
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/hadoop/bin/hdfs dfsadmin -safemode get | grep -q OFF"]
+      interval: 5s
+      timeout: 10s
+      retries: 24
+
+  datanode1:
+    image: apache/hadoop:3.5.0
+    hostname: datanode1
+    platform: linux/amd64
+    entrypoint: ["/opt/hadoop/bin/hdfs", "datanode"]
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode1-data:/data/datanode
+    depends_on:
+      namenode:
+        condition: service_healthy
+
+  datanode2:
+    image: apache/hadoop:3.5.0
+    hostname: datanode2
+    platform: linux/amd64
+    entrypoint: ["/opt/hadoop/bin/hdfs", "datanode"]
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode2-data:/data/datanode
+    depends_on:
+      namenode:
+        condition: service_healthy
+
+  datanode3:
+    image: apache/hadoop:3.5.0
+    hostname: datanode3
+    platform: linux/amd64
+    entrypoint: ["/opt/hadoop/bin/hdfs", "datanode"]
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode3-data:/data/datanode
+    depends_on:
+      namenode:
+        condition: service_healthy
+
+  # hdfs dfs -put не создаёт родительские каталоги — готовим /data заранее.
+  hdfs-dirs:
+    image: apache/hadoop:3.5.0
+    platform: linux/amd64
+    entrypoint: ["/opt/hadoop/bin/hdfs", "dfs", "-mkdir", "-p", "/data"]
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+
+  # Генерирует датасет (230 МБ) в том: в git данные не храним.
+  data-generate:
+    build:
+      context: .
+      dockerfile: docker/hadoop.Dockerfile
+    platform: linux/amd64
+    entrypoint: ["/opt/tools/gen_csv"]
+    command: ["/data/events.csv", "5000000"]
+    volumes:
+      - events-data:/data
+    depends_on:
+      volumes-init:
+        condition: service_completed_successfully
+
+  hdfs-upload:
+    image: apache/hadoop:3.5.0
+    platform: linux/amd64
+    entrypoint: ["/opt/hadoop/bin/hdfs", "dfs", "-put", "-f"]
+    command: ["/local/events.csv", "/data/events.csv"]
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - events-data:/local:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+      hdfs-dirs:
+        condition: service_completed_successfully
+      data-generate:
+        condition: service_completed_successfully
+
+  # Чистит результаты прошлых прогонов: MapReduce не пишет в существующий каталог.
+  hdfs-clean:
+    image: apache/hadoop:3.5.0
+    platform: linux/amd64
+    entrypoint: ["/opt/hadoop/bin/hdfs", "dfs", "-rm", "-r", "-f", "/out"]
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+
+  mapreduce-job:
+    build:
+      context: .
+      dockerfile: docker/hadoop.Dockerfile
+    platform: linux/amd64
+    entrypoint:
+      - /opt/hadoop/bin/hadoop
+      - jar
+      - /opt/hadoop/share/hadoop/tools/lib/hadoop-streaming-3.5.0.jar
+      - -mapper
+      - /opt/tools/mapper
+      - -reducer
+      - /opt/tools/reducer
+      - -input
+      - /data/events.csv
+      - -output
+      - /out/no-combiner
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+      hdfs-upload:
+        condition: service_completed_successfully
+      hdfs-clean:
+        condition: service_completed_successfully
+
+  # Тот же job, но с combiner (тот же бинарник в роли -combiner).
+  mapreduce-job-combiner:
+    build:
+      context: .
+      dockerfile: docker/hadoop.Dockerfile
+    platform: linux/amd64
+    entrypoint:
+      - /opt/hadoop/bin/hadoop
+      - jar
+      - /opt/hadoop/share/hadoop/tools/lib/hadoop-streaming-3.5.0.jar
+      - -mapper
+      - /opt/tools/mapper
+      - -combiner
+      - /opt/tools/reducer
+      - -reducer
+      - /opt/tools/reducer
+      - -input
+      - /data/events.csv
+      - -output
+      - /out/combiner
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+      hdfs-upload:
+        condition: service_completed_successfully
+      hdfs-clean:
+        condition: service_completed_successfully
+      mapreduce-job:
+        condition: service_completed_successfully
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.9.49.6-alpine
+    entrypoint: ["/bin/bash", "/opt/init/start.sh"]
+    environment:
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-}
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD:-}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/init:/docker-entrypoint-initdb.d
+      - ./clickhouse/start.sh:/opt/init/start.sh:ro
+  
+  redis:
+    image: redis:8.12.2-alpine
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - allkeys-lru
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+
+  redis-load:
+    build:
+      context: .
+      dockerfile: docker/redis-client.Dockerfile
+    command:
+      - --host
+      - redis
+      - --requests
+      - "20000"
+      - --users
+      - "50"
+      - --limit
+      - "100"
+      - --window
+      - "60"
+      - --threads
+      - "8"
+    depends_on:
+      redis:
+        condition: service_started
+
+# Данные переживают down/up, удаляются только down -v.
+volumes:
+  events-data:
+  namenode-data:
+  datanode1-data:
+  datanode2-data:
+  datanode3-data:
+  clickhouse-data:
+  redis-data:
