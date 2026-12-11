@@ -1,0 +1,175 @@
+name: hdfs-mr-hadoop
+
+x-hadoop-image: &hadoop-image
+  image: hdfs-mr-hadoop:local
+  build:
+    context: .
+    dockerfile: ./docker/Dockerfile.hadoop
+
+services:
+  namenode:
+    <<: *hadoop-image
+    hostname: namenode
+    command:
+      - bash
+      - -lc
+      - |
+        if [ ! -f /data/nn/current/VERSION ]; then
+          echo '[namenode] Formatting an empty NameNode volume';
+          hdfs namenode -format -force -nonInteractive;
+        fi
+        exec hdfs namenode
+    ports:
+      - "9870:9870"
+      - "8020:8020"
+    volumes:
+      - namenode-data:/data/nn
+      - ./config:/opt/hadoop/etc/hadoop:ro
+    healthcheck:
+      test: ["CMD-SHELL", "hdfs dfs -ls hdfs://namenode:8020/ >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+    restart: unless-stopped
+
+  datanode-1:
+    <<: *hadoop-image
+    hostname: datanode-1
+    command: ["hdfs", "datanode"]
+    volumes:
+      - datanode-1-data:/data/dn
+      - ./config:/opt/hadoop/etc/hadoop:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+    restart: unless-stopped
+
+  datanode-2:
+    <<: *hadoop-image
+    hostname: datanode-2
+    command: ["hdfs", "datanode"]
+    volumes:
+      - datanode-2-data:/data/dn
+      - ./config:/opt/hadoop/etc/hadoop:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+    restart: unless-stopped
+
+  datanode-3:
+    <<: *hadoop-image
+    hostname: datanode-3
+    command: ["hdfs", "datanode"]
+    volumes:
+      - datanode-3-data:/data/dn
+      - ./config:/opt/hadoop/etc/hadoop:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+    restart: unless-stopped
+
+  resourcemanager:
+    <<: *hadoop-image
+    hostname: resourcemanager
+    command: ["yarn", "resourcemanager"]
+    ports:
+      - "8088:8088"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://resourcemanager:8088/ws/v1/cluster/info >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+    volumes:
+      - ./config:/opt/hadoop/etc/hadoop:ro
+
+  historyserver:
+    <<: *hadoop-image
+    hostname: historyserver
+    command: ["mapred", "historyserver"]
+    ports:
+      - "19888:19888"
+    volumes:
+      - ./config:/opt/hadoop/etc/hadoop:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+      resourcemanager:
+        condition: service_healthy
+    restart: unless-stopped
+
+  nodemanager:
+    <<: *hadoop-image
+    hostname: nodemanager
+    command: ["yarn", "nodemanager"]
+    depends_on:
+      resourcemanager:
+        condition: service_healthy
+    restart: unless-stopped
+    volumes:
+      - ./config:/opt/hadoop/etc/hadoop:ro
+
+  init-hdfs:
+    image: hdfs-mr-init:local
+    build:
+      context: .
+      dockerfile: ./docker/Dockerfile.init
+    hostname: init-hdfs
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -euo pipefail
+
+        echo "[init] Generating CSV..."
+        /opt/go/bin/csv_generator -output /tmp/events.csv 
+
+        echo "[init] Waiting for HDFS..."
+        until hdfs dfsadmin -report 2>/dev/null | grep -q "Live datanodes (3)"; do
+          sleep 2
+        done
+        until hdfs dfsadmin -safemode get 2>/dev/null | grep -q "Safe mode is OFF"; do
+          echo "Waiting for HDFS Safe Mode..."
+          sleep 2
+        done
+
+        hdfs dfs -mkdir -p /data/events
+        hdfs dfs -put -f /tmp/events.csv /data/events/events.csv
+        hdfs dfs -setrep -w 3 /data/events/events.csv
+
+        echo "[init] Completed"
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode-1:
+        condition: service_started
+      datanode-2:
+        condition: service_started
+      datanode-3:
+        condition: service_started
+    restart: "no"
+
+  job:
+    image: hdfs-mr-job:local
+    build:
+      context: .
+      dockerfile: ./docker/Dockerfile.job
+    hostname: mr-client
+    profiles: ["tools"]
+    command: ["bash", "-lc", "sleep infinity"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+      resourcemanager:
+        condition: service_healthy
+      nodemanager:
+        condition: service_started
+    volumes:
+      - ./config:/opt/hadoop/etc/hadoop:ro
+
+volumes:
+  namenode-data:
+  datanode-1-data:
+  datanode-2-data:
+  datanode-3-data:

@@ -1,0 +1,11 @@
+FROM apache/hadoop:3.5.0
+
+USER root
+
+COPY config/ /opt/hadoop/etc/hadoop/
+
+RUN mkdir -p /opt/jobs /data/nn /data/dn \
+    && chown -R hadoop /opt/jobs /data /opt/hadoop/etc/hadoop
+
+USER hadoop
+WORKDIR /opt/hadoop
