@@ -1,0 +1,147 @@
+credo7 2026-12-11T15:34:02Z scenario=keyed
+HYPOTHESIS: user_id keeps one user in one partition, so sink order is preserved.
+ Image credo7-kafka-hw2-app:local Building 
+ Image credo7-kafka-hw2-app:local Built 
+ Image apache/kafka:4.1.2 Pulling 
+ Image apache/kafka:4.1.2 Pulling 
+ Image apache/kafka:4.1.2 Pulling 
+ Image apache/kafka:4.1.2 Pulling 
+ Image apache/kafka:4.1.2 Pulled 
+ Image apache/kafka:4.1.2 Pulled 
+ Image apache/kafka:4.1.2 Pulled 
+ Image apache/kafka:4.1.2 Pulled 
+ Volume credo7-hw2-keyed_kafka2-data Creating 
+ Network credo7-hw2-keyed_default Creating 
+ Volume credo7-hw2-keyed_kafka1-data Creating 
+ Volume credo7-hw2-keyed_sink-data Creating 
+ Volume credo7-hw2-keyed_kafka3-data Creating 
+ Volume credo7-hw2-keyed_kafka1-data Creating 
+ Network credo7-hw2-keyed_default Creating 
+ Volume credo7-hw2-keyed_kafka2-data Creating 
+ Volume credo7-hw2-keyed_sink-data Creating 
+ Volume credo7-hw2-keyed_kafka3-data Creating 
+ Volume credo7-hw2-keyed_kafka3-data Created 
+ Volume credo7-hw2-keyed_kafka3-data Created 
+ Volume credo7-hw2-keyed_sink-data Created 
+ Volume credo7-hw2-keyed_sink-data Created 
+ Volume credo7-hw2-keyed_kafka1-data Created 
+ Volume credo7-hw2-keyed_kafka1-data Created 
+ Volume credo7-hw2-keyed_kafka2-data Created 
+ Volume credo7-hw2-keyed_kafka2-data Created 
+ Network credo7-hw2-keyed_default Created 
+ Network credo7-hw2-keyed_default Created 
+ Container credo7-hw2-keyed-kafka2-1 Creating 
+ Container credo7-hw2-keyed-kafka3-1 Creating 
+ Container credo7-hw2-keyed-kafka1-1 Creating 
+ Container credo7-hw2-keyed-kafka1-1 Created 
+ Container credo7-hw2-keyed-kafka3-1 Created 
+ Container credo7-hw2-keyed-kafka2-1 Created 
+ Container credo7-hw2-keyed-topics-1 Creating 
+ Container credo7-hw2-keyed-topics-1 Created 
+ Container credo7-hw2-keyed-init-1 Creating 
+ Container credo7-hw2-keyed-init-1 Created 
+ Container credo7-hw2-keyed-producer3-1 Creating 
+ Container credo7-hw2-keyed-producer2-1 Creating 
+ Container credo7-hw2-keyed-consumer3-1 Creating 
+ Container credo7-hw2-keyed-consumer1-1 Creating 
+ Container credo7-hw2-keyed-consumer2-1 Creating 
+ Container credo7-hw2-keyed-producer1-1 Creating 
+ Container credo7-hw2-keyed-consumer2-1 Created 
+ Container credo7-hw2-keyed-producer3-1 Created 
+ Container credo7-hw2-keyed-consumer3-1 Created 
+ Container credo7-hw2-keyed-producer2-1 Created 
+ Container credo7-hw2-keyed-consumer1-1 Created 
+ Container credo7-hw2-keyed-producer1-1 Created 
+ Container credo7-hw2-keyed-kafka3-1 Starting 
+ Container credo7-hw2-keyed-kafka1-1 Starting 
+ Container credo7-hw2-keyed-kafka2-1 Starting 
+ Container credo7-hw2-keyed-kafka3-1 Started 
+ Container credo7-hw2-keyed-kafka1-1 Started 
+ Container credo7-hw2-keyed-kafka2-1 Started 
+ Container credo7-hw2-keyed-kafka3-1 Waiting 
+ Container credo7-hw2-keyed-kafka1-1 Waiting 
+ Container credo7-hw2-keyed-kafka2-1 Waiting 
+ Container credo7-hw2-keyed-kafka3-1 Healthy 
+ Container credo7-hw2-keyed-kafka2-1 Healthy 
+ Container credo7-hw2-keyed-kafka1-1 Healthy 
+ Container credo7-hw2-keyed-topics-1 Starting 
+ Container credo7-hw2-keyed-topics-1 Started 
+ Container credo7-hw2-keyed-topics-1 Waiting 
+ Container credo7-hw2-keyed-topics-1 Exited 
+ Container credo7-hw2-keyed-init-1 Starting 
+ Container credo7-hw2-keyed-init-1 Started 
+ Container credo7-hw2-keyed-init-1 Waiting 
+ Container credo7-hw2-keyed-init-1 Waiting 
+ Container credo7-hw2-keyed-init-1 Waiting 
+ Container credo7-hw2-keyed-init-1 Waiting 
+ Container credo7-hw2-keyed-init-1 Waiting 
+ Container credo7-hw2-keyed-init-1 Waiting 
+ Container credo7-hw2-keyed-init-1 Exited 
+ Container credo7-hw2-keyed-consumer3-1 Starting 
+ Container credo7-hw2-keyed-init-1 Exited 
+ Container credo7-hw2-keyed-producer1-1 Starting 
+ Container credo7-hw2-keyed-init-1 Exited 
+ Container credo7-hw2-keyed-consumer2-1 Starting 
+ Container credo7-hw2-keyed-init-1 Exited 
+ Container credo7-hw2-keyed-init-1 Exited 
+ Container credo7-hw2-keyed-producer2-1 Starting 
+ Container credo7-hw2-keyed-consumer1-1 Starting 
+ Container credo7-hw2-keyed-init-1 Exited 
+ Container credo7-hw2-keyed-producer3-1 Starting 
+ Container credo7-hw2-keyed-consumer3-1 Started 
+ Container credo7-hw2-keyed-producer1-1 Started 
+ Container credo7-hw2-keyed-consumer2-1 Started 
+ Container credo7-hw2-keyed-producer2-1 Started 
+ Container credo7-hw2-keyed-consumer1-1 Started 
+ Container credo7-hw2-keyed-producer3-1 Started 
+ Container credo7-hw2-keyed-verify-run-0161a29a6829 Creating 
+ Container credo7-hw2-keyed-verify-run-0161a29a6829 Created 
+credo7 2026-12-11T15:39:26+00:00
+{
+  "generated": 1800,
+  "sink": 1767,
+  "dlt_unique": 33,
+  "dlt_records": 33,
+  "dlt_duplicates": 0,
+  "duplicates_discarded": 0,
+  "order_violations": 0,
+  "missing_events": 0,
+  "missing_sample": [],
+  "seq_gaps": {},
+  "unexpected_events": 0,
+  "invalid_events": 0,
+  "per_consumer": {
+    "1": 980,
+    "3": 449,
+    "2": 338
+  },
+  "ok": true,
+  "unacknowledged": 0
+}
+
+GROUP            TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                     HOST            CLIENT-ID
+events-processor events          2          480             480             0               consumer-3-2eb1fe9f-f183-4aae-8531-ecbd60a14334 /172.18.0.5     consumer-3
+events-processor events          0          960             960             0               consumer-1-74f8e42a-5015-4d82-8b1d-5dfd361a6da0 /172.18.0.9     consumer-1
+events-processor events          1          360             360             0               consumer-2-e6b6dd7d-d42b-438f-acd8-0210844bc41b /172.18.0.7     consumer-2
+ Container credo7-hw2-keyed-consumer1-1 Stopping 
+ Container credo7-hw2-keyed-consumer3-1 Stopping 
+ Container credo7-hw2-keyed-producer1-1 Stopping 
+ Container credo7-hw2-keyed-producer2-1 Stopping 
+ Container credo7-hw2-keyed-producer1-1 Stopped 
+ Container credo7-hw2-keyed-producer2-1 Stopped 
+ Container credo7-hw2-keyed-producer3-1 Stopping 
+ Container credo7-hw2-keyed-consumer2-1 Stopping 
+ Container credo7-hw2-keyed-producer3-1 Stopped 
+ Container credo7-hw2-keyed-consumer3-1 Stopped 
+ Container credo7-hw2-keyed-consumer1-1 Stopped 
+ Container credo7-hw2-keyed-consumer2-1 Stopped 
+ Container credo7-hw2-keyed-init-1 Stopping 
+ Container credo7-hw2-keyed-init-1 Stopped 
+ Container credo7-hw2-keyed-topics-1 Stopping 
+ Container credo7-hw2-keyed-topics-1 Stopped 
+ Container credo7-hw2-keyed-kafka1-1 Stopping 
+ Container credo7-hw2-keyed-kafka2-1 Stopping 
+ Container credo7-hw2-keyed-kafka3-1 Stopping 
+ Container credo7-hw2-keyed-kafka2-1 Stopped 
+ Container credo7-hw2-keyed-kafka1-1 Stopped 
+ Container credo7-hw2-keyed-kafka3-1 Stopped 
