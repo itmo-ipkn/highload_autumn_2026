@@ -1,0 +1,17 @@
+== verify after restart ==
+aof_enabled               : 1
+aof_last_write_status     : ok
+aof_current_size          : 18287911 bytes
+checkpoint keys (no TTL)  : 50
+checksum after restart    : 4c7159c58b2fd4096e0d2db40d75fb8f516fe4e7217e05ad024535673de75ddc
+RESULT                    : identical -> the checkpoint data survived the restart
+evicted_keys              : 385 (the counter resets on restart)
+volatile keys present     : 88026
+db_size                   : 88275
+total_commands_processed  : 141
+sample checkpoint key     : hw3:snapshot:0 -> client-0-state (ttl -1, -1 = no TTL)
+sample checkpoint key     : hw3:snapshot:1 -> client-1-state (ttl -1, -1 = no TTL)
+sample checkpoint key     : hw3:snapshot:10 -> client-10-state (ttl -1, -1 = no TTL)
+sample limiter key        : ratelimit:100:29950334 -> 69 (ttl 2)
+sample limiter key        : ratelimit:101:29950334 -> 55 (ttl 2)
+sample limiter key        : ratelimit:102:29950334 -> 53 (ttl 2)

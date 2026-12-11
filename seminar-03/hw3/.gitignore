@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+
+# Generated data, not part of the deliverable.
+data/
+*.csv
+
+# Hadoop/YARN runtime scratch inside the project (containers use volumes).
+hadoop/logs/

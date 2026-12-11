@@ -1,0 +1,262 @@
+### SCREENSHOT 1 - table engine, partition key, sort key, three partitions
+
+Quota usage in the current clock-hour window: 101
+Waiting for the next clock-hour window to start...
+Fresh window: 0 queries used.
+
+$ docker compose exec -T clickhouse clickhouse-client -u default --password "hw3_default_2026" --database hw3 --query "SELECT version()"
+24.3.18.7
+
+$ docker compose exec -T clickhouse clickhouse-client -u default --password "hw3_default_2026" --database hw3 --query "SHOW CREATE TABLE events"
+CREATE TABLE hw3.events\n(\n    `event_id` UInt64,\n    `user_id` UInt64,\n    `event_type` LowCardinality(String),\n    `country` LowCardinality(String),\n    `event_time` DateTime,\n    `amount` Decimal(12, 2)\n)\nENGINE = MergeTree\nPARTITION BY toYYYYMM(event_time)\nORDER BY (event_type, event_time)\nSETTINGS index_granularity = 8192
+
+$ docker compose exec -T clickhouse clickhouse-client -u default --password "hw3_default_2026" --database hw3 --query "SELECT count() AS row_count FROM events"
+10000000
+
+$ docker compose exec -T clickhouse clickhouse-client -u default --password "hw3_default_2026" --database hw3 --query "SELECT partition, count(*) AS parts, sum(rows) AS rows_in_partition, sum(bytes_on_disk) AS bytes_on_disk FROM system.parts WHERE database = 'hw3' AND table = 'events' AND active GROUP BY partition ORDER BY partition FORMAT PrettyCompactMonoBlock"
+   ┌─partition─┬─parts─┬─rows_in_partition─┬─bytes_on_disk─┐
+1. │ 202609    │     3 │           3333333 │      45509237 │
+2. │ 202610    │     3 │           3333333 │      45550436 │
+3. │ 202611    │     1 │           3333334 │      44146542 │
+   └───────────┴───────┴───────────────────┴───────────────┘
+
+$ docker compose exec -T clickhouse clickhouse-client -u default --password "hw3_default_2026" --database hw3 --query "SELECT event_type, count() AS rows, round(count()/100000, 2) AS percent, countIf(amount = 0) AS rows_with_zero_amount FROM events GROUP BY event_type ORDER BY rows DESC FORMAT PrettyCompactMonoBlock"
+   ┌─event_type──┬────rows─┬─percent─┬─rows_with_zero_amount─┐
+1. │ view        │ 6502230 │   65.02 │               6502230 │
+2. │ click       │ 1500318 │      15 │               1500318 │
+3. │ add_to_cart │  800589 │    8.01 │                     0 │
+4. │ purchase    │  697264 │    6.97 │                     0 │
+5. │ refund      │  499599 │       5 │                     0 │
+   └─────────────┴─────────┴─────────┴───────────────────────┘
+
+$ docker compose exec -T clickhouse clickhouse-client -u default --password "hw3_default_2026" --database hw3 --query "SELECT country, count() AS rows, round(count()/100000, 2) AS percent FROM events GROUP BY country ORDER BY rows DESC FORMAT PrettyCompactMonoBlock"
+   ┌─country─┬────rows─┬─percent─┐
+1. │ RU      │ 4000290 │      40 │
+2. │ DE      │ 2000299 │      20 │
+3. │ US      │ 1498632 │   14.99 │
+4. │ KZ      │  998589 │    9.99 │
+5. │ BY      │  801384 │    8.01 │
+6. │ CN      │  700806 │    7.01 │
+   └─────────┴─────────┴─────────┘
+
+$ docker compose exec -T clickhouse clickhouse-client -u default --password "hw3_default_2026" --database hw3 --query "SELECT toStartOfHour(event_time) AS hour, count() AS rows FROM events WHERE event_time >= '2026-11-15' AND event_time < '2026-11-16' GROUP BY hour ORDER BY hour FORMAT PrettyCompactMonoBlock"
+    ┌────────────────hour─┬─rows─┐
+ 1. │ 2026-11-15 00:00:00 │ 2798 │
+ 2. │ 2026-11-15 01:00:00 │ 2750 │
+ 3. │ 2026-11-15 02:00:00 │ 2852 │
+ 4. │ 2026-11-15 03:00:00 │ 2760 │
+ 5. │ 2026-11-15 04:00:00 │ 2674 │
+ 6. │ 2026-11-15 05:00:00 │ 2762 │
+ 7. │ 2026-11-15 06:00:00 │ 2794 │
+ 8. │ 2026-11-15 07:00:00 │ 2777 │
+ 9. │ 2026-11-15 08:00:00 │ 2733 │
+10. │ 2026-11-15 09:00:00 │ 2822 │
+11. │ 2026-11-15 10:00:00 │ 8369 │
+12. │ 2026-11-15 11:00:00 │ 8300 │
+13. │ 2026-11-15 12:00:00 │ 8306 │
+14. │ 2026-11-15 13:00:00 │ 8308 │
+15. │ 2026-11-15 14:00:00 │ 8359 │
+16. │ 2026-11-15 15:00:00 │ 8466 │
+17. │ 2026-11-15 16:00:00 │ 8347 │
+18. │ 2026-11-15 17:00:00 │ 8527 │
+19. │ 2026-11-15 18:00:00 │ 2724 │
+20. │ 2026-11-15 19:00:00 │ 2800 │
+21. │ 2026-11-15 20:00:00 │ 2750 │
+22. │ 2026-11-15 21:00:00 │ 2767 │
+23. │ 2026-11-15 22:00:00 │ 2804 │
+24. │ 2026-11-15 23:00:00 │ 2839 │
+    └─────────────────────┴──────┘
+
+$ docker compose exec -T clickhouse clickhouse-client -u default --password "hw3_default_2026" --database hw3 --query "SELECT min(event_time) AS first_row, max(event_time) AS last_row, min(user_id) AS min_user_id, max(user_id) AS max_user_id FROM events"
+2026-09-01 00:00:01	2026-11-30 23:59:58	1	100000
+
+### SCREENSHOT 2 - three analytical queries as analyst_ro
+
+Query 1: events per hour per event type.
+     ┌────────────────hour─┬─event_type──┬─events─┐
+  1. │ 2026-11-15 00:00:00 │ view        │   1824 │
+  2. │ 2026-11-15 00:00:00 │ click       │    418 │
+  3. │ 2026-11-15 00:00:00 │ add_to_cart │    219 │
+  4. │ 2026-11-15 00:00:00 │ purchase    │    186 │
+  5. │ 2026-11-15 00:00:00 │ refund      │    151 │
+  6. │ 2026-11-15 01:00:00 │ view        │   1745 │
+  7. │ 2026-11-15 01:00:00 │ click       │    425 │
+  8. │ 2026-11-15 01:00:00 │ add_to_cart │    238 │
+  9. │ 2026-11-15 01:00:00 │ purchase    │    197 │
+ 10. │ 2026-11-15 01:00:00 │ refund      │    145 │
+ 11. │ 2026-11-15 02:00:00 │ view        │   1832 │
+ 12. │ 2026-11-15 02:00:00 │ click       │    427 │
+ 13. │ 2026-11-15 02:00:00 │ add_to_cart │    247 │
+ 14. │ 2026-11-15 02:00:00 │ purchase    │    209 │
+ 15. │ 2026-11-15 02:00:00 │ refund      │    137 │
+ 16. │ 2026-11-15 03:00:00 │ view        │   1798 │
+ 17. │ 2026-11-15 03:00:00 │ click       │    427 │
+ 18. │ 2026-11-15 03:00:00 │ add_to_cart │    206 │
+ 19. │ 2026-11-15 03:00:00 │ purchase    │    198 │
+ 20. │ 2026-11-15 03:00:00 │ refund      │    131 │
+ 21. │ 2026-11-15 04:00:00 │ view        │   1703 │
+ 22. │ 2026-11-15 04:00:00 │ click       │    392 │
+ 23. │ 2026-11-15 04:00:00 │ add_to_cart │    218 │
+ 24. │ 2026-11-15 04:00:00 │ purchase    │    214 │
+ 25. │ 2026-11-15 04:00:00 │ refund      │    147 │
+ 26. │ 2026-11-15 05:00:00 │ view        │   1767 │
+ 27. │ 2026-11-15 05:00:00 │ click       │    420 │
+ 28. │ 2026-11-15 05:00:00 │ add_to_cart │    237 │
+ 29. │ 2026-11-15 05:00:00 │ purchase    │    204 │
+ 30. │ 2026-11-15 05:00:00 │ refund      │    134 │
+ 31. │ 2026-11-15 06:00:00 │ view        │   1819 │
+ 32. │ 2026-11-15 06:00:00 │ click       │    414 │
+ 33. │ 2026-11-15 06:00:00 │ add_to_cart │    209 │
+ 34. │ 2026-11-15 06:00:00 │ purchase    │    199 │
+ 35. │ 2026-11-15 06:00:00 │ refund      │    153 │
+ 36. │ 2026-11-15 07:00:00 │ view        │   1776 │
+ 37. │ 2026-11-15 07:00:00 │ click       │    411 │
+ 38. │ 2026-11-15 07:00:00 │ add_to_cart │    250 │
+ 39. │ 2026-11-15 07:00:00 │ purchase    │    199 │
+ 40. │ 2026-11-15 07:00:00 │ refund      │    141 │
+ 41. │ 2026-11-15 08:00:00 │ view        │   1805 │
+ 42. │ 2026-11-15 08:00:00 │ click       │    405 │
+ 43. │ 2026-11-15 08:00:00 │ add_to_cart │    214 │
+ 44. │ 2026-11-15 08:00:00 │ purchase    │    189 │
+ 45. │ 2026-11-15 08:00:00 │ refund      │    120 │
+ 46. │ 2026-11-15 09:00:00 │ view        │   1806 │
+ 47. │ 2026-11-15 09:00:00 │ click       │    429 │
+ 48. │ 2026-11-15 09:00:00 │ add_to_cart │    240 │
+ 49. │ 2026-11-15 09:00:00 │ purchase    │    213 │
+ 50. │ 2026-11-15 09:00:00 │ refund      │    134 │
+ 51. │ 2026-11-15 10:00:00 │ view        │   5403 │
+ 52. │ 2026-11-15 10:00:00 │ click       │   1277 │
+ 53. │ 2026-11-15 10:00:00 │ add_to_cart │    679 │
+ 54. │ 2026-11-15 10:00:00 │ purchase    │    597 │
+ 55. │ 2026-11-15 10:00:00 │ refund      │    413 │
+ 56. │ 2026-11-15 11:00:00 │ view        │   5445 │
+ 57. │ 2026-11-15 11:00:00 │ click       │   1197 │
+ 58. │ 2026-11-15 11:00:00 │ add_to_cart │    678 │
+ 59. │ 2026-11-15 11:00:00 │ purchase    │    567 │
+ 60. │ 2026-11-15 11:00:00 │ refund      │    413 │
+ 61. │ 2026-11-15 12:00:00 │ view        │   5396 │
+ 62. │ 2026-11-15 12:00:00 │ click       │   1225 │
+ 63. │ 2026-11-15 12:00:00 │ add_to_cart │    675 │
+ 64. │ 2026-11-15 12:00:00 │ purchase    │    555 │
+ 65. │ 2026-11-15 12:00:00 │ refund      │    455 │
+ 66. │ 2026-11-15 13:00:00 │ view        │   5426 │
+ 67. │ 2026-11-15 13:00:00 │ click       │   1260 │
+ 68. │ 2026-11-15 13:00:00 │ add_to_cart │    641 │
+ 69. │ 2026-11-15 13:00:00 │ purchase    │    586 │
+ 70. │ 2026-11-15 13:00:00 │ refund      │    395 │
+ 71. │ 2026-11-15 14:00:00 │ view        │   5410 │
+ 72. │ 2026-11-15 14:00:00 │ click       │   1296 │
+ 73. │ 2026-11-15 14:00:00 │ add_to_cart │    681 │
+ 74. │ 2026-11-15 14:00:00 │ purchase    │    565 │
+ 75. │ 2026-11-15 14:00:00 │ refund      │    407 │
+ 76. │ 2026-11-15 15:00:00 │ view        │   5424 │
+ 77. │ 2026-11-15 15:00:00 │ click       │   1313 │
+ 78. │ 2026-11-15 15:00:00 │ add_to_cart │    685 │
+ 79. │ 2026-11-15 15:00:00 │ purchase    │    602 │
+ 80. │ 2026-11-15 15:00:00 │ refund      │    442 │
+ 81. │ 2026-11-15 16:00:00 │ view        │   5464 │
+ 82. │ 2026-11-15 16:00:00 │ click       │   1223 │
+ 83. │ 2026-11-15 16:00:00 │ add_to_cart │    698 │
+ 84. │ 2026-11-15 16:00:00 │ purchase    │    544 │
+ 85. │ 2026-11-15 16:00:00 │ refund      │    418 │
+ 86. │ 2026-11-15 17:00:00 │ view        │   5505 │
+ 87. │ 2026-11-15 17:00:00 │ click       │   1297 │
+ 88. │ 2026-11-15 17:00:00 │ add_to_cart │    689 │
+ 89. │ 2026-11-15 17:00:00 │ purchase    │    604 │
+ 90. │ 2026-11-15 17:00:00 │ refund      │    432 │
+ 91. │ 2026-11-15 18:00:00 │ view        │   1809 │
+ 92. │ 2026-11-15 18:00:00 │ click       │    427 │
+ 93. │ 2026-11-15 18:00:00 │ add_to_cart │    210 │
+ 94. │ 2026-11-15 18:00:00 │ purchase    │    160 │
+ 95. │ 2026-11-15 18:00:00 │ refund      │    118 │
+ 96. │ 2026-11-15 19:00:00 │ view        │   1863 │
+ 97. │ 2026-11-15 19:00:00 │ click       │    392 │
+ 98. │ 2026-11-15 19:00:00 │ add_to_cart │    233 │
+ 99. │ 2026-11-15 19:00:00 │ purchase    │    170 │
+100. │ 2026-11-15 19:00:00 │ refund      │    142 │
+101. │ 2026-11-15 20:00:00 │ view        │   1804 │
+102. │ 2026-11-15 20:00:00 │ click       │    426 │
+103. │ 2026-11-15 20:00:00 │ add_to_cart │    217 │
+104. │ 2026-11-15 20:00:00 │ purchase    │    171 │
+105. │ 2026-11-15 20:00:00 │ refund      │    132 │
+106. │ 2026-11-15 21:00:00 │ view        │   1818 │
+107. │ 2026-11-15 21:00:00 │ click       │    458 │
+108. │ 2026-11-15 21:00:00 │ add_to_cart │    217 │
+109. │ 2026-11-15 21:00:00 │ purchase    │    158 │
+110. │ 2026-11-15 21:00:00 │ refund      │    116 │
+111. │ 2026-11-15 22:00:00 │ view        │   1812 │
+112. │ 2026-11-15 22:00:00 │ click       │    415 │
+113. │ 2026-11-15 22:00:00 │ add_to_cart │    225 │
+114. │ 2026-11-15 22:00:00 │ purchase    │    192 │
+115. │ 2026-11-15 22:00:00 │ refund      │    160 │
+116. │ 2026-11-15 23:00:00 │ view        │   1845 │
+117. │ 2026-11-15 23:00:00 │ click       │    408 │
+118. │ 2026-11-15 23:00:00 │ add_to_cart │    236 │
+119. │ 2026-11-15 23:00:00 │ purchase    │    212 │
+120. │ 2026-11-15 23:00:00 │ refund      │    138 │
+     └─────────────────────┴─────────────┴────────┘
+
+Query 2: top 10 users by total purchase amount.
+    ┌─user_id─┬─purchases─┬─total_amount─┐
+ 1. │   71835 │        21 │      7279.11 │
+ 2. │   38344 │        24 │      7248.57 │
+ 3. │   39441 │        24 │      7079.49 │
+ 4. │   81370 │        24 │      6740.67 │
+ 5. │   26408 │        24 │      6660.84 │
+ 6. │   91621 │        24 │      6659.07 │
+ 7. │    8316 │        21 │       6445.2 │
+ 8. │   45171 │        21 │       6420.6 │
+ 9. │   63562 │        24 │      6394.86 │
+10. │   33930 │        18 │       6339.3 │
+    └─────────┴───────────┴──────────────┘
+
+Query 3: amount quantiles (p50 / p90 / p99) per country.
+   ┌─country─┬────rows─┬─p50_p90_p99──────┐
+1. │ RU      │ 4000290 │ [0,64.31,343.39] │
+2. │ DE      │ 2000299 │ [0,63.57,295.56] │
+3. │ US      │ 1498632 │ [0,63.57,318.58] │
+4. │ KZ      │  998589 │ [0,62.73,343.39] │
+5. │ BY      │  801384 │ [0,64.31,326.64] │
+6. │ CN      │  700806 │ [0,59.62,334.92] │
+   └─────────┴─────────┴──────────────────┘
+
+### SCREENSHOT 3 - analyst_ro user, its settings, quota, grants, quota denial
+
+$ docker compose exec -T clickhouse clickhouse-client -u default --password "hw3_default_2026" --query "SELECT name, storage, auth_type FROM system.users FORMAT PrettyCompactMonoBlock"
+   ┌─name───────┬─storage─────────┬─auth_type──────────┐
+1. │ default    │ users_xml       │ plaintext_password │
+2. │ analyst_ro │ local_directory │ sha256_password    │
+   └────────────┴─────────────────┴────────────────────┘
+
+$ docker compose exec -T clickhouse clickhouse-client -u default --password "hw3_default_2026" --query "SHOW CREATE USER analyst_ro"
+CREATE USER analyst_ro IDENTIFIED WITH sha256_password DEFAULT DATABASE hw3 SETTINGS readonly = 1, max_memory_usage = 2000000000, max_execution_time = 30., max_result_rows = 10000
+
+$ docker compose exec -T clickhouse clickhouse-client -u default --password "hw3_default_2026" --query "SHOW CREATE QUOTA analyst_ro_hourly"
+CREATE QUOTA analyst_ro_hourly FOR INTERVAL 1 hour MAX queries = 100 TO analyst_ro
+
+$ docker compose exec -T clickhouse clickhouse-client -u analyst_ro --password "hw3_analyst_ro_2026" --query "SHOW GRANTS FOR analyst_ro"
+GRANT SELECT ON hw3.events TO analyst_ro
+
+Filling the quota up to its limit (the analytical queries above already used some queries):
+$ docker compose exec -T clickhouse clickhouse-client -u default --password "hw3_default_2026" --query "SELECT quota_name, start_time, queries, max_queries FROM system.quotas_usage WHERE quota_name = 'analyst_ro_hourly' FORMAT PrettyCompactMonoBlock"
+   ┌─quota_name────────┬──────────start_time─┬─queries─┬─max_queries─┐
+1. │ analyst_ro_hourly │ 2026-12-11 22:00:00 │     100 │         100 │
+   └───────────────────┴─────────────────────┴─────────┴─────────────┘
+
+The 101st query as analyst_ro:
+Received exception from server (version 24.3.18):
+Code: 201. DB::Exception: Received from localhost:9000. DB::Exception: Quota for user `analyst_ro` for 3600s has been exceeded: queries = 101/100. Interval will end at 2026-12-11 23:00:00. Name of quota template: `analyst_ro_hourly`. (QUOTA_EXCEEDED)
+(query: SELECT count() FROM events)
+exit code: 201
+
+The quota is per user, so default is not affected:
+10000000
+
+The default user also has a password (set by the entrypoint on first start).
+Inside the container the client picks the password up from the CLICKHOUSE_PASSWORD
+environment variable, so the env is cleared to prove the password is really required:
+$ docker compose exec -T clickhouse env -u CLICKHOUSE_PASSWORD clickhouse-client -u default --database hw3 --query "SELECT 1"
+Code: 516. DB::Exception: Received from localhost:9000. DB::Exception: default: Authentication failed: password is incorrect, or there is no user with such name.
+
+If you have installed ClickHouse and forgot password you can reset it in the configuration file.
+The password for default user is typically located at /etc/clickhouse-server/users.d/default-password.xml
