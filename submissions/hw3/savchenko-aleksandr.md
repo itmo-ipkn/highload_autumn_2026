@@ -8,4 +8,4 @@
 
 **Репозиторий:** https://github.com/alexsavchenko1/highload-hw3-nosql
 
-**Скринкаст:** [ВСТАВЬ ССЫЛКУ НА ВИДЕО](https://drive.google.com/file/d/1zxvFRqB7Y1Q12fR83nc63kwqfyQ5YvPT/view?usp=share_link)
+**Скринкаст:** [ССЫЛКА НА ВИДЕО](https://drive.google.com/file/d/1zxvFRqB7Y1Q12fR83nc63kwqfyQ5YvPT/view?usp=share_link)
