@@ -1,0 +1,293 @@
+name: hw3
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+# Shared base for every Hadoop daemon. The image entrypoint ends with `"$@"`,
+# so the role is chosen by `command:` and the config files are mounted read-only
+# (envtoconf.py only writes files for env vars it recognises, so the mounted XML
+# files are not overwritten).
+x-hadoop-common: &hadoop-common
+  image: apache/hadoop:3.4.1
+  restart: unless-stopped
+  logging: *default-logging
+  environment:
+    HADOOP_HEAPSIZE: "512"
+  volumes:
+    - ./hadoop/conf:/opt/hadoop/etc/hadoop:ro
+    - ./hadoop/stream:/opt/stream:ro
+
+services:
+  namenode:
+    <<: *hadoop-common
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    environment:
+      # NameNode needs a bit more heap than the daemons.
+      HADOOP_HEAPSIZE: "768"
+      ENSURE_NAMENODE_DIR: /data/name
+      ENSURE_NAMENODE_CLUSTERID: hw3
+    ports:
+      - "9870:9870"   # NameNode web UI
+      - "9010:9000"   # HDFS RPC. Host port 9000 is taken by the ClickHouse native protocol,
+                      # so the HDFS RPC port is published as 9010. Inside the compose network
+                      # it is still namenode:9000 (core-site.xml).
+    volumes:
+      - ./hadoop/conf:/opt/hadoop/etc/hadoop:ro
+      - ./hadoop/stream:/opt/stream:ro
+      - namenode-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 9870"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+
+  datanode1:
+    <<: *hadoop-common
+    hostname: datanode1
+    command: ["hdfs", "datanode"]
+    volumes:
+      - ./hadoop/conf:/opt/hadoop/etc/hadoop:ro
+      - ./hadoop/stream:/opt/stream:ro
+      - datanode1-data:/data
+    depends_on:
+      namenode:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 9864"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  datanode2:
+    <<: *hadoop-common
+    hostname: datanode2
+    command: ["hdfs", "datanode"]
+    volumes:
+      - ./hadoop/conf:/opt/hadoop/etc/hadoop:ro
+      - ./hadoop/stream:/opt/stream:ro
+      - datanode2-data:/data
+    depends_on:
+      namenode:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 9864"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  datanode3:
+    <<: *hadoop-common
+    hostname: datanode3
+    command: ["hdfs", "datanode"]
+    volumes:
+      - ./hadoop/conf:/opt/hadoop/etc/hadoop:ro
+      - ./hadoop/stream:/opt/stream:ro
+      - datanode3-data:/data
+    depends_on:
+      namenode:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 9864"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  resourcemanager:
+    <<: *hadoop-common
+    hostname: resourcemanager
+    command: ["yarn", "resourcemanager"]
+    ports:
+      - "8088:8088"   # YARN web UI
+    volumes:
+      - ./hadoop/conf:/opt/hadoop/etc/hadoop:ro
+      - ./hadoop/stream:/opt/stream:ro
+      - resourcemanager-data:/data
+    depends_on:
+      namenode:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8088"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+
+  # One NodeManager per DataNode, so a container runs on the node that actually
+  # holds the HDFS block (locality) and the job has three slots.
+  nodemanager1:
+    <<: *hadoop-common
+    hostname: nodemanager1
+    command: ["yarn", "nodemanager"]
+    volumes:
+      - ./hadoop/conf:/opt/hadoop/etc/hadoop:ro
+      - ./hadoop/stream:/opt/stream:ro
+      - datanode1-data:/data
+    depends_on:
+      datanode1:
+        condition: service_healthy
+      resourcemanager:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8042"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  nodemanager2:
+    <<: *hadoop-common
+    hostname: nodemanager2
+    command: ["yarn", "nodemanager"]
+    volumes:
+      - ./hadoop/conf:/opt/hadoop/etc/hadoop:ro
+      - ./hadoop/stream:/opt/stream:ro
+      - datanode2-data:/data
+    depends_on:
+      datanode2:
+        condition: service_healthy
+      resourcemanager:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8042"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  nodemanager3:
+    <<: *hadoop-common
+    hostname: nodemanager3
+    command: ["yarn", "nodemanager"]
+    volumes:
+      - ./hadoop/conf:/opt/hadoop/etc/hadoop:ro
+      - ./hadoop/stream:/opt/stream:ro
+      - datanode3-data:/data
+    depends_on:
+      datanode3:
+        condition: service_healthy
+      resourcemanager:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8042"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  # One-shot setup: waits for the three DataNodes, creates the HDFS directories,
+  # generates the events file and loads it into HDFS. Idempotent, so a second
+  # `docker compose up` does not reload the data.
+  hadoop-init:
+    <<: *hadoop-common
+    hostname: hadoop-init
+    command: ["bash", "/opt/scripts/hadoop-init.sh"]
+    restart: "no"
+    environment:
+      HADOOP_HEAPSIZE: "256"
+    volumes:
+      - ./hadoop/conf:/opt/hadoop/etc/hadoop:ro
+      - ./scripts:/opt/scripts:ro
+      - ./hadoop/stream:/opt/stream:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode1:
+        condition: service_healthy
+      datanode2:
+        condition: service_healthy
+      datanode3:
+        condition: service_healthy
+      resourcemanager:
+        condition: service_healthy
+
+  # Container the demo commands are executed from (fsck, dfs, the streaming job).
+  # It is not an HDFS or YARN node: it is just a client with the same config,
+  # kept alive so the screenshots can be taken with `docker compose exec client`.
+  client:
+    <<: *hadoop-common
+    hostname: client
+    command: ["sleep", "infinity"]
+    volumes:
+      - ./hadoop/conf:/opt/hadoop/etc/hadoop:ro
+      - ./hadoop/stream:/opt/stream:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode1:
+        condition: service_healthy
+      datanode2:
+        condition: service_healthy
+      datanode3:
+        condition: service_healthy
+      resourcemanager:
+        condition: service_healthy
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.3
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "8123:8123"   # HTTP
+      - "9000:9000"   # native protocol
+    environment:
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-hw3_default_2026}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/initdb:/docker-entrypoint-initdb.d:ro
+      - ./clickhouse/queries:/opt/queries:ro
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --password \"${CLICKHOUSE_PASSWORD:-hw3_default_2026}\" --query 'SELECT 1' > /dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # One-shot load: runs the rate limiter load test against `redis`.
+  # It is behind a profile so that `docker compose up -d --wait` does not depend on
+  # pulling the python image; start it with `docker compose run --rm redis-load`.
+  redis-load:
+    build: ./redis
+    profiles: ["load"]
+    restart: "no"
+    logging: *default-logging
+    command: ["python", "/opt/load.py", "--mode", "load", "--ops", "12000", "--clients", "200"]
+    volumes:
+      - ./redis/load.py:/opt/load.py:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  namenode-data:
+  datanode1-data:
+  datanode2-data:
+  datanode3-data:
+  resourcemanager-data:
+  clickhouse-data:
+  redis-data:

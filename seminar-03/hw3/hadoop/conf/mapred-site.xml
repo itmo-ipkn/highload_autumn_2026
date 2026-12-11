@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <property>
+    <name>mapreduce.framework.name</name>
+    <value>yarn</value>
+  </property>
+
+  <property>
+    <name>mapreduce.map.memory.mb</name>
+    <value>512</value>
+  </property>
+  <property>
+    <name>mapreduce.reduce.memory.mb</name>
+    <value>512</value>
+  </property>
+  <property>
+    <name>mapreduce.map.java.opts</name>
+    <value>-Xmx256m</value>
+  </property>
+  <property>
+    <name>mapreduce.reduce.java.opts</name>
+    <value>-Xmx256m</value>
+  </property>
+  <property>
+    <name>yarn.app.mapreduce.am.resource.mb</name>
+    <value>512</value>
+  </property>
+  <property>
+    <name>yarn.app.mapreduce.am.command-opts</name>
+    <value>-Xmx256m</value>
+  </property>
+  <!-- The hadoop launcher normally exports HADOOP_MAPRED_HOME; inside the YARN
+       container it is empty, so the AM/map/reduce JVMs fail with
+       "Could not find or load main class org.apache.hadoop.mapreduce.v2.app.MRAppMaster".
+       Pinned explicitly because mapred-site.xml is mounted read-only and the image's
+       own copy is not visible. -->
+  <property>
+    <name>yarn.app.mapreduce.am.env</name>
+    <value>HADOOP_MAPRED_HOME=/opt/hadoop</value>
+  </property>
+  <property>
+    <name>mapreduce.map.env</name>
+    <value>HADOOP_MAPRED_HOME=/opt/hadoop</value>
+  </property>
+  <property>
+    <name>mapreduce.reduce.env</name>
+    <value>HADOOP_MAPRED_HOME=/opt/hadoop</value>
+  </property>
+
+  <property>
+    <name>mapreduce.task.timeout</name>
+    <value>600000</value>
+  </property>
+
+  <!-- Combiner only fires when the mapper spills its in-memory sorted buffer to
+       disk. A small sort buffer + early spill makes the combiner path
+       deterministic, otherwise "Map output records" and "Reduce input records"
+       would be identical simply because the combiner never ran. -->
+  <property>
+    <name>mapreduce.task.io.sort.mb</name>
+    <value>32</value>
+  </property>
+  <property>
+    <name>mapreduce.map.sort.spill.percent</name>
+    <value>0.2</value>
+  </property>
+
+  <!-- hdfs-site.xml caps replication at 3 (the task requirement), while MapReduce
+       defaults to 10 for the files it uploads into the YARN staging area, so job
+       submission fails with "Requested replication factor of 10 exceeds maximum
+       of 3". Submitting the job resources with 3 replicas keeps the two settings
+       consistent. -->
+  <property>
+    <name>mapreduce.client.submit.file.replication</name>
+    <value>3</value>
+  </property>
+
+  <property>
+    <name>mapreduce.output.fileoutputformat.compress</name>
+    <value>false</value>
+  </property>
+</configuration>

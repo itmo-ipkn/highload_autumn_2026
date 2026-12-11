@@ -1,0 +1,190 @@
+### SCREENSHOT 1 - persistence and memory settings, read back from the running server
+
+Config file the container was started with (redis.conf):
+    appendonly yes
+    appendfsync everysec
+    dir /data
+    maxmemory 64mb
+    maxmemory-policy volatile-lru
+    save ""
+
+$ docker compose exec -T redis sh -c "redis-cli CONFIG GET appendonly"
+appendonly
+yes
+
+$ docker compose exec -T redis sh -c "redis-cli CONFIG GET appendfsync"
+appendfsync
+everysec
+
+$ docker compose exec -T redis sh -c "redis-cli CONFIG GET maxmemory"
+maxmemory
+67108864
+
+$ docker compose exec -T redis sh -c "redis-cli CONFIG GET maxmemory-policy"
+maxmemory-policy
+volatile-lru
+
+
+$ docker compose exec -T redis sh -c "redis-cli INFO persistence"
+# Persistence
+loading:0
+async_loading:0
+current_cow_peak:0
+current_cow_size:0
+current_cow_size_age:0
+current_fork_perc:0.00
+current_save_keys_processed:0
+current_save_keys_total:0
+rdb_changes_since_last_save:61427
+rdb_bgsave_in_progress:0
+rdb_last_save_time:1797016597
+rdb_last_bgsave_status:ok
+rdb_last_bgsave_time_sec:-1
+rdb_current_bgsave_time_sec:-1
+rdb_saves:0
+rdb_last_cow_size:0
+rdb_last_load_keys_expired:0
+rdb_last_load_keys_loaded:30323
+aof_enabled:1
+aof_rewrite_in_progress:0
+aof_rewrite_scheduled:0
+aof_last_rewrite_time_sec:-1
+aof_current_rewrite_time_sec:-1
+aof_last_bgrewrite_status:ok
+aof_rewrites:0
+aof_rewrites_consecutive_failures:0
+aof_last_write_status:ok
+aof_last_cow_size:0
+module_fork_in_progress:0
+module_fork_last_cow_size:0
+aof_current_size:30572372
+aof_base_size:1292461
+aof_pending_rewrite:0
+aof_buffer_length:0
+aof_pending_bio_fsync:0
+aof_delayed_fsync:0
+
+### SCREENSHOT 2 - the scenario under load
+
+Single client, one window, limit 20 requests per 60 s window:
+  for i in 1..24; do c=$(redis-cli INCR ratelimit:42:29950334); redis-cli EXPIRE ratelimit:42:29950334 60; [ $c -le 20 ] && echo ALLOWED || echo DENIED; done
+  request 1: counter=1 -> ALLOWED
+  request 2: counter=2 -> ALLOWED
+  request 3: counter=3 -> ALLOWED
+  request 4: counter=4 -> ALLOWED
+  request 5: counter=5 -> ALLOWED
+  request 6: counter=6 -> ALLOWED
+  request 7: counter=7 -> ALLOWED
+  request 8: counter=8 -> ALLOWED
+  request 9: counter=9 -> ALLOWED
+  request 10: counter=10 -> ALLOWED
+  request 11: counter=11 -> ALLOWED
+  request 12: counter=12 -> ALLOWED
+  request 13: counter=13 -> ALLOWED
+  request 14: counter=14 -> ALLOWED
+  request 15: counter=15 -> ALLOWED
+  request 16: counter=16 -> ALLOWED
+  request 17: counter=17 -> ALLOWED
+  request 18: counter=18 -> ALLOWED
+  request 19: counter=19 -> ALLOWED
+  request 20: counter=20 -> ALLOWED
+  request 21: counter=21 -> DENIED (limit 20 per window)
+  request 22: counter=22 -> DENIED (limit 20 per window)
+  request 23: counter=23 -> DENIED (limit 20 per window)
+  request 24: counter=24 -> DENIED (limit 20 per window)
+
+$ docker compose exec -T redis sh -c "redis-cli FLUSHALL"   # start from an empty database
+OK
+
+$ python redis/load.py --mode load --ops 12000 --clients 200 --window 60 --limit 20
+== load ==
+ops executed              : 12000
+clients                   : 200
+window                    : 60 s, limit 20 requests per client per window
+window number             : 29950334
+allowed / denied          : 4000 / 8000
+throughput                : 1725.3 ops/s
+latency p50/p95/p99       : 0.486 / 0.961 / 2.186 ms
+maxmemory                 : 67108864 (64.00M), policy volatile-lru
+volatile keys written     : 88500
+evicted_keys              : 70 (volatile-lru fired)
+used_memory               : 64.00M (100.0 of maxmemory)
+volatile keys still present: 88425
+checkpoint keys (no TTL)  : 50
+checksum before restart   : 4c7159c58b2fd4096e0d2db40d75fb8f516fe4e7217e05ad024535673de75ddc
+db_size                   : 88671
+total_commands_processed  : 101780
+expired_keys              : 200
+
+Keys with no TTL (the checkpoint) are protected by volatile-lru, so they were not evicted:
+$ docker compose exec -T redis sh -c "redis-cli TTL hw3:snapshot:0"
+-1
+
+$ docker compose exec -T redis sh -c "redis-cli GET hw3:snapshot:0"
+client-0-state
+
+
+### SCREENSHOT 3 - the data survives a restart (AOF replay)
+
+$ docker compose exec -T redis sh -c "redis-cli DBSIZE"
+88660
+
+$ docker compose restart redis     # SIGTERM, then start; AOF is replayed on startup
+
+$ python redis/load.py --mode verify --expected 4c7159c58b2fd4096e0d2db40d75fb8f516fe4e7217e05ad024535673de75ddc
+== verify after restart ==
+aof_enabled               : 1
+aof_last_write_status     : ok
+aof_current_size          : 18287911 bytes
+checkpoint keys (no TTL)  : 50
+checksum after restart    : 4c7159c58b2fd4096e0d2db40d75fb8f516fe4e7217e05ad024535673de75ddc
+RESULT                    : identical -> the checkpoint data survived the restart
+evicted_keys              : 385 (the counter resets on restart)
+volatile keys present     : 88026
+db_size                   : 88275
+total_commands_processed  : 141
+sample checkpoint key     : hw3:snapshot:0 -> client-0-state (ttl -1, -1 = no TTL)
+sample checkpoint key     : hw3:snapshot:1 -> client-1-state (ttl -1, -1 = no TTL)
+sample checkpoint key     : hw3:snapshot:10 -> client-10-state (ttl -1, -1 = no TTL)
+sample limiter key        : ratelimit:100:29950334 -> 69 (ttl 2)
+sample limiter key        : ratelimit:101:29950334 -> 55 (ttl 2)
+sample limiter key        : ratelimit:102:29950334 -> 53 (ttl 2)
+
+$ docker compose exec -T redis sh -c "redis-cli INFO persistence"
+# Persistence
+loading:0
+async_loading:0
+current_cow_peak:0
+current_cow_size:0
+current_cow_size_age:0
+current_fork_perc:0.00
+current_save_keys_processed:0
+current_save_keys_total:0
+rdb_changes_since_last_save:26836
+rdb_bgsave_in_progress:0
+rdb_last_save_time:1797020152
+rdb_last_bgsave_status:ok
+rdb_last_bgsave_time_sec:-1
+rdb_current_bgsave_time_sec:-1
+rdb_saves:0
+rdb_last_cow_size:0
+rdb_last_load_keys_expired:0
+rdb_last_load_keys_loaded:62004
+aof_enabled:1
+aof_rewrite_in_progress:0
+aof_rewrite_scheduled:0
+aof_last_rewrite_time_sec:-1
+aof_current_rewrite_time_sec:-1
+aof_last_bgrewrite_status:ok
+aof_rewrites:0
+aof_rewrites_consecutive_failures:0
+aof_last_write_status:ok
+aof_last_cow_size:0
+module_fork_in_progress:0
+module_fork_last_cow_size:0
+aof_current_size:18289043
+aof_base_size:2653436
+aof_pending_rewrite:0
+aof_buffer_length:0
+aof_pending_bio_fsync:0
+aof_delayed_fsync:0

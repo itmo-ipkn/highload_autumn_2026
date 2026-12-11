@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <!-- Task requirement: replication factor 3. Each of the 3 DataNodes holds one
+       copy, so `-locations` shows three distinct nodes per block. -->
+  <property>
+    <name>dfs.replication</name>
+    <value>3</value>
+  </property>
+  <property>
+    <name>dfs.replication.max</name>
+    <value>3</value>
+  </property>
+
+  <!-- Task requirement: block size 16-32 MB. I picked 32 MB: the generated file
+       is 440.8 MB, so it becomes 14 blocks, which is enough for `fsck -blocks` to
+       show a real block distribution over three DataNodes and for the map phase to
+       have 14 splits. With the HDFS default 128 MB there would be only 4 blocks /
+       4 map tasks, i.e. no visible parallelism. -->
+  <property>
+    <name>dfs.blocksize</name>
+    <value>33554432</value>
+  </property>
+
+  <property>
+    <name>dfs.namenode.name.dir</name>
+    <value>/data/name</value>
+  </property>
+  <property>
+    <name>dfs.data.dir</name>
+    <value>/data/data</value>
+  </property>
+
+  <property>
+    <name>dfs.namenode.handler.count</name>
+    <value>10</value>
+  </property>
+  <property>
+    <name>dfs.datanode.max.transfer.threads</name>
+    <value>4096</value>
+  </property>
+
+  <!-- Fast heartbeat/replication interval so that stopping one DataNode shows up
+       in `hdfs fsck` as UNDER_REPLICATED quickly, and re-replication finishes
+       within a minute after it comes back. -->
+  <property>
+    <name>dfs.namenode.replication.interval</name>
+    <value>3</value>
+  </property>
+  <!-- A DataNode is declared dead after ~2 heartbeat recheck intervals. With the
+       default 300 s this experiment would need 10 minutes; 30 s makes the state
+       change visible in about a minute without changing the heartbeat period. -->
+  <property>
+    <name>dfs.namenode.heartbeat.recheck-interval</name>
+    <value>30000</value>
+  </property>
+  <property>
+    <name>dfs.namenode.replication.max-tree-branches</name>
+    <value>10</value>
+  </property>
+  <property>
+    <name>dfs.safemode.extension</name>
+    <value>0</value>
+  </property>
+  <property>
+    <name>dfs.safemode.min.datanodes</name>
+    <value>1</value>
+  </property>
+</configuration>

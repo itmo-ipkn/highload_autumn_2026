@@ -1,0 +1,43 @@
+hadoop-init-1  | == waiting for 3 live DataNodes ==
+hadoop-init-1  | Live datanodes (3):
+hadoop-init-1  | == HDFS directories ==
+hadoop-init-1  | == generating 10000000 rows ==
+hadoop-init-1  | generated 0 rows
+hadoop-init-1  | Traceback (most recent call last):
+hadoop-init-1  |   File "/opt/stream/generate_events.py", line 104, in <module>
+hadoop-init-1  |     main()
+hadoop-init-1  |   File "/opt/stream/generate_events.py", line 89, in main
+hadoop-init-1  |     out.write(bad_line(i) + "\n")
+hadoop-init-1  |   File "/opt/stream/generate_events.py", line 81, in bad_line
+hadoop-init-1  |     return ",42,click,2026-11-01T00:00:00Z,0.00" % idx
+hadoop-init-1  | TypeError: not all arguments converted during string formatting
+hadoop-init-1  | == waiting for 3 live DataNodes ==
+hadoop-init-1  | Live datanodes (3):
+hadoop-init-1  | == HDFS directories ==
+hadoop-init-1  | == generating 10000000 rows ==
+hadoop-init-1  | Traceback (most recent call last):
+hadoop-init-1  |   File "/opt/stream/generate_events.py", line 103, in <module>
+hadoop-init-1  |     main()
+hadoop-init-1  |   File "/opt/stream/generate_events.py", line 91, in main
+hadoop-init-1  |     country = COUNTRIES[pick(COUNTRY_WEIGHTS)]
+hadoop-init-1  | NameError: global name 'COUNTRIES' is not defined
+hadoop-init-1  | == waiting for 3 live DataNodes ==
+hadoop-init-1  | Live datanodes (3):
+hadoop-init-1  | == HDFS directories ==
+hadoop-init-1  | == generating 10000000 rows ==
+hadoop-init-1  | generated 0 rows
+hadoop-init-1  | generated 1000000 rows
+hadoop-init-1  | generated 2000000 rows
+hadoop-init-1  | generated 3000000 rows
+hadoop-init-1  | generated 4000000 rows
+hadoop-init-1  | generated 5000000 rows
+hadoop-init-1  | generated 6000000 rows
+hadoop-init-1  | generated 7000000 rows
+hadoop-init-1  | generated 8000000 rows
+hadoop-init-1  | generated 9000000 rows
+hadoop-init-1  | done: 10000000 rows, 1000 malformed
+hadoop-init-1  | == putting /tmp/events.csv into /data/events.csv ==
+hadoop-init-1  | Found 1 items
+hadoop-init-1  | -rw-r--r--   3 hadoop supergroup  462199100 2026-12-11 20:15 /data/events.csv
+hadoop-init-1  | 440.8 M  1.3 G  /data/events.csv
+hadoop-init-1  | == HDFS setup done ==
