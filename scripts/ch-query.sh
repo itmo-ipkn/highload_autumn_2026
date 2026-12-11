@@ -9,4 +9,5 @@ file=$(ls clickhouse/queries/"${number}"-*.sql 2>/dev/null | head -1)
 
 docker compose exec -T clickhouse clickhouse-client \
     --password "${CLICKHOUSE_PASSWORD:-clickhouse_lab_pass}" \
+    --format PrettyCompact \
     --multiquery < "$file"
