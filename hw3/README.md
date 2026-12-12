@@ -1,5 +1,7 @@
 # HW3/4 · Большие данные и NoSQL
 
+[Скринкаст](evidence/screencast.mp4) показывает запуск и вывод.
+
 ## Hadoop
 
 Запускаем NameNode.
