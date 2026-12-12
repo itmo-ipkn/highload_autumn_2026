@@ -117,3 +117,17 @@ docker compose exec -T redis redis-cli PING
 ./demo.sh redis-load
 ./demo.sh redis-top
 ```
+
+После 20 000 обновлений ожидается 1000 участников.
+
+**Гипотеза.** Если `WAITAOF` подтвердит запись на локальный диск, после перезапуска Redis с тем же томом топ-10 и число участников будут такими же, как до перезапуска.
+
+```sh
+docker compose exec -T redis redis-cli WAITAOF 1 0 5000
+# Продолжать, если первое число в ответе WAITAOF — 1.
+docker compose restart redis
+./demo.sh redis-top
+./demo.sh redis-config
+```
+
+Сохраняем топ-10 и число участников перед перезапуском и сравниваем их после запуска.
