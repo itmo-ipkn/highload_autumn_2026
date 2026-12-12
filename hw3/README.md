@@ -54,3 +54,11 @@ printf '%s\n' '1,10,purchase,2026-11-27T00:00:00Z,12.34' '2,10,purchase,2026-11-
 printf '%s\n' '1,10,purchase,2026-11-27T00:00:00Z,12.34' '2,10,purchase,2026-11-27T00:00:00Z,5.00' 'broken' \
   | awk -f hadoop/mapper.awk | LC_ALL=C sort | awk -f hadoop/sum.awk
 ```
+
+### Запуск задачи
+
+Запустим задачу на полном файле. В результате должны получиться пять типов событий и три пропущенные строки.
+
+```sh
+./demo.sh mapreduce
+```
