@@ -8,12 +8,12 @@ services:
     image: clickhouse/clickhouse-server:25.12-alpine
     hostname: clickhouse
     environment:
-      CLICKHOUSE_PASSWORD: ${CH_DEFAULT_PASSWORD:?CH_DEFAULT_PASSWORD is not set - copy .env.example to .env}
-      CH_ANALYST_RO_PASSWORD: ${CH_ANALYST_RO_PASSWORD:?CH_ANALYST_RO_PASSWORD is not set - copy .env.example to .env}
+      CLICKHOUSE_PASSWORD: ${CH_DEFAULT_PASSWORD}
+      CH_ANALYST_RO_PASSWORD: ${CH_ANALYST_RO_PASSWORD}
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
     volumes:
       - clickhouse-data:/var/lib/clickhouse
-      - ./clickhouse/initdb:/docker-entrypoint-initdb.d:ro
+      - ./clickhouse:/docker-entrypoint-initdb.d:ro
     ports:
       - "8123:8123" # http
       - "9000:9000" # tcp

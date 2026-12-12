@@ -18,8 +18,6 @@ docker compose -f docker-compose.part1.yml run --rm job_no_combiner
 docker compose -f docker-compose.part1.yml run --rm job_with_combiner
 ![img_14.png](../screenshots/img_14.png)
 
-./scripts/compare_results.sh
-
 ## Гипотеза:
 
 docker compose -f docker-compose.part1.yml stop datanode2
