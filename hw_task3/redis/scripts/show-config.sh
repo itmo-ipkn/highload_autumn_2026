@@ -14,6 +14,6 @@ echo "### AOF durability: restart the container"
 cli SET demo:aof "written at $(date +%T)" >/dev/null
 before_keys=$(cli DBSIZE); before_audit=$(cli HLEN audit:allowed)
 docker compose restart redis >/dev/null 2>&1
-until cli PING >/dev/null 2>&1; do sleep 0.5; done
+until [ "$(cli PING 2>/dev/null)" = PONG ]; do sleep 0.5; done  # LOADING while the AOF is replayed
 echo "  before restart: DBSIZE=$before_keys  HLEN audit:allowed=$before_audit"
 echo "  after  restart: DBSIZE=$(cli DBSIZE)  HLEN audit:allowed=$(cli HLEN audit:allowed)  demo:aof=\"$(cli GET demo:aof)\""

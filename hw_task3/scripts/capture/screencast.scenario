@@ -1,0 +1,30 @@
+cd hadoop
+docker compose ps -a --format 'table {{.Service}}\t{{.Status}}'
+#sleep 2.5
+bash scripts/show-fsck.sh
+#sleep 4
+clear
+docker compose run --rm --no-deps mapreduce bash /opt/jobs/scripts/compare.sh
+#sleep 5
+clear
+cat ../docs/logs/dn-1-stopped.txt
+#sleep 4
+cat ../docs/logs/dn-3-restored.txt
+#sleep 3
+clear
+cd ../clickhouse
+bash scripts/show-setup.sh
+#sleep 5
+clear
+bash scripts/query.sh q2_top_buyers.sql
+bash scripts/query.sh q3_quantiles_by_country.sql
+#sleep 5
+clear
+cd ../redis
+bash scripts/show-config.sh
+#sleep 3
+clear
+docker compose run --rm -e DURATION_SEC=10 loadgen
+#sleep 4
+docker compose run --rm loadgen verify
+#sleep 3

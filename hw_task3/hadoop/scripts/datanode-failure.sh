@@ -12,11 +12,8 @@ fsck_summary() {
   nn hdfs fsck "$1" 2>/dev/null | grep -E 'Total blocks|Minimally replicated|Under-replicated blocks|Average block replication|Missing replicas|Missing blocks|Corrupt blocks|Number of data-nodes|is HEALTHY|is CORRUPT'
 }
 step() { echo; echo "##### $*"; }
-# Optional, for screenshots: MARK_DIR=<dir> touches <dir>/block-N after each block and pauses,
-# CLEAR=1 clears the screen before blocks 2 and 3. Long fsck lines are shortened on screen
-# (DatanodeInfoWithStorage[172.30.0.1N:9866,DS-...,DISK] -> datanode-N); the log files keep them as is.
-mark() { if [ -n "${MARK_DIR:-}" ]; then touch "$MARK_DIR/block-$1"; sleep "${MARK_PAUSE:-6}"; fi; }
-cls() { if [ "${CLEAR:-0}" = 1 ]; then clear; fi; }
+# Long fsck lines are shortened on screen (DatanodeInfoWithStorage[172.30.0.1N:9866,DS-...,DISK] ->
+# datanode-N); the log files keep them as is.
 short() { sed -uE 's/DatanodeInfoWithStorage\[172\.30\.0\.1([0-9]):9866,DS-[0-9a-f-]+,DISK\]/datanode-\1/g; s/BP-[0-9.-]+://g'; }
 
 {
@@ -30,18 +27,22 @@ docker compose stop "$DN" 2>/dev/null
 echo "waiting for the NameNode to declare it dead (2*recheck 15s + 10*heartbeat 3s = ~60s)..."
 for i in $(seq 1 60); do n=$(live); [ "$n" = 2 ] && break; sleep 3; done
 echo "live datanodes = $(live)   ($(date +%T))"
+# the NameNode drops the dead node's replicas from the block map a moment later
+for i in $(seq 1 30); do
+  u=$(nn hdfs fsck / 2>/dev/null | sed -n 's/^ Under-replicated blocks:\s*\([0-9]*\).*/\1/p'); [ "${u:-0}" -gt 0 ] && break; sleep 2
+done
 nn hdfs dfsadmin -report -dead | grep -E '^(Name|Hostname|Last contact|Dead datanodes)'
 step "[2] fsck after the DataNode is dead"
 fsck_summary /
 nn hdfs fsck $F -files -blocks -locations 2>/dev/null | grep -E '^[0-9]+\. ' | head -3
 } 2>&1 | tee "$LOG/dn-1-stopped.txt" | short
-mark 1; cls
 
 {
 step "[3] reading the file with one DataNode down"
 start=$(date +%s%N)
-lines=$(nn bash -c "hdfs dfs -cat $F | wc -l")
-echo "hdfs dfs -cat $F | wc -l  ->  $lines lines in $(( ($(date +%s%N) - start) / 1000000 )) ms"
+# copy to a local file and count there: the HDFS client logs to stdout, so `-cat | wc -l` would count log lines too
+nn bash -c "rm -f /tmp/events.csv; hdfs dfs -get $F /tmp/events.csv 2>/dev/null; echo \"hdfs dfs -get $F -> \$(wc -l < /tmp/events.csv) lines, \$(stat -c %s /tmp/events.csv) bytes\"; rm -f /tmp/events.csv"
+echo "read in $(( ($(date +%s%N) - start) / 1000000 )) ms"
 nn hdfs dfs -checksum $F
 step "[4] MapReduce job with one DataNode down"
 echo "live datanodes before the job = $(live)"
@@ -52,7 +53,6 @@ echo "live datanodes after the job = $(live)"
 echo "replication of the new output file (only 2 live DataNodes):"
 nn hdfs fsck /out/during_failure -files -blocks 2>/dev/null | grep -E 'part-r|Under replicated|Under-replicated blocks'
 } 2>&1 | tee "$LOG/dn-2-read-and-job.txt" | short
-mark 2; cls
 
 {
 step "[5] docker compose start $DN   ($(date +%T))"
@@ -67,4 +67,3 @@ step "[6] fsck after the DataNode is back"
 fsck_summary /
 nn hdfs fsck /out/during_failure -files -blocks -locations 2>/dev/null | grep -E '^[0-9]+\. '
 } 2>&1 | tee "$LOG/dn-3-restored.txt" | short
-mark 3

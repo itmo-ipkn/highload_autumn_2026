@@ -5,4 +5,4 @@ set -euo pipefail
 f=$1; shift
 docker compose exec -T clickhouse clickhouse-client -u analyst_ro --password analyst_pass_2026 \
   --format PrettyCompactMonoBlock --time --queries-file "/queries/$(basename "$f")" "$@" 2>&1 \
-  | sed 's/^\([0-9.]*\)$/elapsed: \1 s/'
+  | sed 's/^\([0-9.]*\)$/elapsed: \1 s/' 2>/dev/null  # quiet when the output is cut by head
