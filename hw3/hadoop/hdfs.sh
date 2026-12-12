@@ -8,8 +8,11 @@ case "$1" in
         fi
         exec hdfs namenode
         ;;
+    datanode)
+        exec hdfs datanode
+        ;;
     *)
-        echo "Expected namenode" >&2
+        echo "Expected namenode or datanode" >&2
         exit 2
         ;;
 esac
