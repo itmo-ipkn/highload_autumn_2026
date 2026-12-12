@@ -14,13 +14,17 @@
 # 1. Включить Rosetta в Docker Desktop (Settings → General) и дождаться перезапуска (на MacOS Apple Silicon)
 
 # 2. Чистый старт: убрать частичные данные неудачного запуска
+```bash
 docker compose down -v
 docker compose build
 docker compose up -d
+```
 
 # 3. Дождаться init и забрать артефакты
+```bash
 docker compose logs -f hadoop-init    
-# ждать "DONE. Artifacts are in ./out"
+```
+### ждать "DONE. Artifacts are in ./out"
 
 Первый старт: генерация 250 МБ CSV (~30 с), заливка в HDFS, два MR-запуска (~2–5 мин), налив 10 млн строк в ClickHouse (~1–3 мин), нагрузочный тест Redis (~1–2 мин).
 
@@ -32,6 +36,8 @@ docker compose logs -f hadoop-init
 | `2_job_no_combiner.log`, `2_counters_no_combiner.txt`, `2_result_no_combiner.txt` | задача без combiner                           |
 | `3_job_combiner.log`, `3_counters_combiner.txt`, `3_result_combiner.txt`          | задача с combiner                             |
 | `5_redis_load_report.txt`                                                         | отчёт нагрузочного теста Redis                |
+| `6_ch_queries.txt`                                                                | отчет по Clickhouse                           |
+| `fsck_*.txt`                                                                      | результаты эксперимента с остановкой ноды HDFS|
 
 ## Часть 1. Hadoop и MapReduce
 
@@ -114,17 +120,11 @@ MergeTree, `PARTITION BY toYYYYMM(event_time)` (месячные партици�
 
 **Гипотеза 5b.** Топ-10 по сумме `amount` среди `purchase` — агрегация ~1 млн строк (`purchase` = 10 %), с сортировкой и LIMIT 10: < 1 с на локальной машине.
 
-**Гипотеза 5c.** `quantiles(0.5, 0.9, 0.99)(amount)` по странам — квантили по ~10 млн значений (3 колоночных прохода), < 2 с, значения медианы ≈ exp(ln(μ)) и явно зависят от перекоса стран (американско-европейская разбалка «richer» условно, т.к. amount привязан к стране через тот же `multiIf`).
+**Гипотеза 5c.** `quantiles(0.5, 0.9, 0.99)(amount)` по странам — квантили по ~10 млн значений (3 колоночных прохода), < 2 с, значения медианы ≈ exp(ln(μ)) и явно зависят от перекоса стран.
 
 **Шаги проверки.**
 ```bash
-# от analyst_ro (readonly)
-docker compose exec clickhouse clickhouse-client \
-  --user analyst_ro --password 'Analyst2026!ro' --multiquery < clickhouse/queries.sql
-
-# либо от default (полный доступ)
-docker compose exec clickhouse clickhouse-client \
-  --password 'AdminStr0ng#2026' --multiquery < clickhouse/queries.sql
+docker compose exec -T clickhouse clickhouse-client --user analyst_ro --password 'Analyst2026!ro' --format PrettyCompactMonoBlock --multiquery < clickhouse/queries.sql | tee out/6_ch_queries.txt
 ```
 Скриншоты: вывод каждого из трёх запросов. Проверка readonly: `INSERT` от analyst_ro должен вернуться с ошибкой.
 
@@ -155,11 +155,8 @@ docker compose logs -f redis-load   # дождаться завершения
 cat out/5_redis_load_report.txt
 ```
 
-Скриншоты: (1) вывод `out/5_redis_load_report.txt` с Allowed/Denied и latency-перцентиль; (2) вывод `docker compose exec redis redis-cli --scan --pattern 'rl:*' | head` и TTL ключей (`TTL rl:0`) — показывает механику окна; (3) вывод `docker compose exec redis redis-cli INFO stats` с `evicted_keys`, `keyspace_hits`, `total_commands_processed` — подтверждение AOF (`CONFIG GET appendonly`).
+Скриншоты: (1) вывод `out/5_redis_load_report.txt` с Allowed/Denied и latency-перцентиль.
 
-## Траблшутинг
+## [Cкриншоты с результатами](./img)
 
-- **ClickHouse не пускает** — проверьте, что пароль в `.env` совпадает с sha256 в `users.d/default-user.xml` (см. комментарий выше).
-- **Hadoop init падает по datanode** — значит, к моменту запуска ещё не все 3 DataNode поднялись; init ждёт до 10 мин и сам перезапускает счётчик.
-- **Порт 9000 занят** — на многих дистрибутивах 9000 занят process supervisor; проброс порта CH native (9000) в compose уже снят с конфликта с Hadoop RPC (Hadoop порт 9000 не публикуется наружу).
-- **Проверить состояние Hadoop:** `docker compose exec hadoop-namenode hdfs dfsadmin -report`.
+## Скринкаст расположен здесь https://disk.yandex.ru/i/KpYbQei6ZNrniA
