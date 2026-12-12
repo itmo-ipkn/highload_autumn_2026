@@ -1,0 +1,165 @@
+name: highload-hw3
+
+services:
+  namenode-init:
+    image: apache/hadoop:3.5.0
+    platform: linux/amd64
+    user: root
+    entrypoint: []
+    command:
+      - bash
+      - -ec
+      - |
+        chown -R hadoop:users /var/lib/hdfs /volumes/datanode{1,2,3}
+        if [ ! -f /var/lib/hdfs/name/current/VERSION ]; then
+          runuser -u hadoop -- /opt/hadoop/bin/hdfs namenode -format -nonInteractive
+        fi
+    volumes:
+      - ./hadoop/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - namenode-data:/var/lib/hdfs
+      - datanode1-data:/volumes/datanode1
+      - datanode2-data:/volumes/datanode2
+      - datanode3-data:/volumes/datanode3
+
+  namenode:
+    image: apache/hadoop:3.5.0
+    platform: linux/amd64
+    hostname: namenode
+    init: true
+    entrypoint: []
+    command: ["hdfs", "namenode"]
+    depends_on:
+      namenode-init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:9870:9870"
+    volumes:
+      - ./hadoop/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hadoop:/lab/hadoop:ro
+      - namenode-data:/var/lib/hdfs
+    healthcheck:
+      test: ["CMD", "bash", "-c", "true </dev/tcp/127.0.0.1/8020"]
+      interval: 3s
+      timeout: 2s
+      retries: 40
+
+  datanode1:
+    image: apache/hadoop:3.5.0
+    platform: linux/amd64
+    hostname: datanode1
+    init: true
+    entrypoint: []
+    command: ["hdfs", "datanode"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - ./hadoop/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode1-data:/var/lib/hdfs
+
+  datanode2:
+    image: apache/hadoop:3.5.0
+    platform: linux/amd64
+    hostname: datanode2
+    init: true
+    entrypoint: []
+    command: ["hdfs", "datanode"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - ./hadoop/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode2-data:/var/lib/hdfs
+
+  datanode3:
+    image: apache/hadoop:3.5.0
+    platform: linux/amd64
+    hostname: datanode3
+    init: true
+    entrypoint: []
+    command: ["hdfs", "datanode"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - ./hadoop/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode3-data:/var/lib/hdfs
+
+  hdfs-init:
+    image: apache/hadoop:3.5.0
+    platform: linux/amd64
+    init: true
+    entrypoint: []
+    command: ["bash", "/lab/hadoop/init.sh"]
+    volumes:
+      - ./hadoop/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hadoop:/lab/hadoop:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode1:
+        condition: service_started
+      datanode2:
+        condition: service_started
+      datanode3:
+        condition: service_started
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.9.54.4
+    environment:
+      CLICKHOUSE_PASSWORD: "${CLICKHOUSE_PASSWORD:-clickhouse_password}"
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+      TZ: UTC
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/migrations:/docker-entrypoint-initdb.d:ro
+      - ./clickhouse/queries.sql:/lab/queries.sql:ro
+
+  redis:
+    image: redis:8.6.10
+    command: ["redis-server", "/lab/redis.conf", "--requirepass", "${REDIS_PASSWORD:-redis_password}"]
+    environment:
+      REDISCLI_AUTH: "${REDIS_PASSWORD:-redis_password}"
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+      - ./redis/redis.conf:/lab/redis.conf:ro
+    healthcheck:
+      test: ["CMD", "redis-cli", "-e", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  rate-limit-api:
+    build: ./redis
+    environment:
+      REDIS_HOST: redis
+      REDIS_PASSWORD: "${REDIS_PASSWORD:-redis_password}"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/openapi.json', timeout=1).close()"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+volumes:
+  namenode-data:
+  datanode1-data:
+  datanode2-data:
+  datanode3-data:
+  clickhouse-data:
+  redis-data:
