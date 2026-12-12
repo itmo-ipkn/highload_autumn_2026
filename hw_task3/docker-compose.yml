@@ -1,0 +1,6 @@
+# All three parts at once:  docker compose up -d --build
+# Or each part separately:  cd hadoop && docker compose up -d --build   (same for clickhouse/, redis/)
+include:
+  - hadoop/docker-compose.yml
+  - clickhouse/docker-compose.yml
+  - redis/docker-compose.yml

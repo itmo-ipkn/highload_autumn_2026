@@ -1,0 +1,117 @@
+name: hw3-hadoop
+
+x-hadoop: &hadoop
+  image: apache/hadoop:3.4.1
+  env_file: ./hadoop.env
+  networks: [hdfs]
+  restart: unless-stopped
+
+services:
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    environment:
+      ENSURE_NAMENODE_DIR: /data/nn   # format on first start only
+    ports: ["9870:9870"]
+    volumes: ["namenode:/data"]
+    networks:
+      hdfs: { ipv4_address: 172.30.0.10 }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs 'http://localhost:9870/jmx?qry=Hadoop:service=NameNode,name=NameNodeStatus' | grep -q '\"State\" : \"active\"'"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  datanode-1:
+    <<: *hadoop
+    hostname: datanode-1
+    command: ["hdfs", "datanode"]
+    volumes: ["datanode-1:/data"]
+    networks:
+      hdfs: { ipv4_address: 172.30.0.11 }
+    depends_on: { namenode: { condition: service_healthy } }
+
+  datanode-2:
+    <<: *hadoop
+    hostname: datanode-2
+    command: ["hdfs", "datanode"]
+    volumes: ["datanode-2:/data"]
+    networks:
+      hdfs: { ipv4_address: 172.30.0.12 }
+    depends_on: { namenode: { condition: service_healthy } }
+
+  datanode-3:
+    <<: *hadoop
+    hostname: datanode-3
+    command: ["hdfs", "datanode"]
+    volumes: ["datanode-3:/data"]
+    networks:
+      hdfs: { ipv4_address: 172.30.0.13 }
+    depends_on: { namenode: { condition: service_healthy } }
+
+  resourcemanager:
+    <<: *hadoop
+    hostname: resourcemanager
+    command: ["yarn", "resourcemanager"]
+    ports: ["8088:8088"]
+    depends_on: { namenode: { condition: service_healthy } }
+
+  nodemanager:
+    <<: *hadoop
+    hostname: nodemanager
+    command: ["yarn", "nodemanager"]
+    ports: ["8042:8042"]
+    depends_on: [resourcemanager]
+
+  # --- one-shot init services -------------------------------------------------------------
+  # 1) generate ~220 MiB CSV with events (+ expected.json with ground-truth aggregates)
+  generator:
+    image: python:3.12-slim
+    command: ["python", "-u", "/app/gen_events.py"]
+    environment: { OUT_DIR: /gen, TARGET_MB: "220" }
+    volumes:
+      - ./generator:/app:ro
+      - gen:/gen
+    networks: [hdfs]
+    restart: "no"
+
+  # 2) wait for 3 live DataNodes, create directories and upload the file into HDFS
+  hdfs-init:
+    <<: *hadoop
+    command: ["bash", "/scripts/hdfs-init.sh"]
+    volumes:
+      - ./scripts:/scripts:ro
+      - gen:/gen:ro
+    restart: "no"
+    depends_on:
+      namenode: { condition: service_healthy }
+      datanode-1: { condition: service_started }
+      datanode-2: { condition: service_started }
+      datanode-3: { condition: service_started }
+      generator: { condition: service_completed_successfully }
+
+  # 3) run the MapReduce job twice: with and without combiner, print counters side by side
+  mapreduce:
+    <<: *hadoop
+    image: hw3/eventstats:latest
+    build:
+      context: .
+      dockerfile: mapreduce/Dockerfile
+    command: ["bash", "/opt/jobs/scripts/run-jobs.sh"]
+    restart: "no"
+    depends_on:
+      hdfs-init: { condition: service_completed_successfully }
+      nodemanager: { condition: service_started }
+
+networks:
+  hdfs:
+    ipam:
+      config: [{ subnet: 172.30.0.0/24 }]
+
+volumes:
+  namenode:
+  datanode-1:
+  datanode-2:
+  datanode-3:
+  gen:

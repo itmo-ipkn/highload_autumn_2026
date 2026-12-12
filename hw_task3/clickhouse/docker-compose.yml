@@ -1,0 +1,32 @@
+name: hw3-clickhouse
+
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8.33.6
+    hostname: clickhouse
+    ports:
+      - "8123:8123"   # HTTP
+      - "9000:9000"   # native protocol
+    environment:
+      # users.d/default-user.xml already sets the (hashed) password of 'default',
+      # so the entrypoint must not generate its own users.d file ...
+      CLICKHOUSE_SKIP_USER_SETUP: "1"
+      # ... but it still needs the plain password to run /docker-entrypoint-initdb.d/*.sql
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_DEFAULT_PASSWORD:-default_pass_2026}
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./users.d/default-user.xml:/etc/clickhouse-server/users.d/default-user.xml:ro
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+      - ./queries:/queries:ro
+    ulimits:
+      nofile: { soft: 262144, hard: 262144 }
+    healthcheck:
+      # healthy = server is up AND initdb has finished seeding (credentials come from env)
+      test: ["CMD-SHELL", "clickhouse-client -q 'SELECT count() >= 10000000 FROM default.events' | grep -qx 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+    restart: unless-stopped
+
+volumes:
+  clickhouse-data:

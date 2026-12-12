@@ -1,0 +1,37 @@
+cd hadoop
+bash scripts/show-fsck.sh
+#shot hadoop-1-hdfs-fsck
+clear
+docker compose run --rm --no-deps mapreduce bash /opt/jobs/scripts/compare.sh
+#shot hadoop-2-mapreduce-combiner
+clear
+#watch hadoop-3-datanode-step1 docs/logs/dn-2-read-and-job.txt
+#watch hadoop-4-datanode-step2 docs/logs/dn-3-restored.txt
+bash scripts/datanode-failure.sh datanode-3
+#shot hadoop-5-datanode-step3
+clear
+cd ../clickhouse
+bash scripts/show-setup.sh
+#shot ch-1-setup
+clear
+bash scripts/query.sh q1_events_by_type_hour.sql | head -9; bash scripts/query.sh q1_pivot_one_day.sql
+#shot ch-2-q1-by-type-hour
+clear
+cat queries/q2_top_buyers.sql; bash scripts/query.sh q2_top_buyers.sql
+#shot ch-3-q2-top-buyers
+clear
+cat queries/q3_quantiles_by_country.sql; bash scripts/query.sh q3_quantiles_by_country.sql
+#shot ch-4-q3-quantiles
+clear
+cd ../redis
+bash scripts/show-config.sh
+#shot redis-1-config-aof
+clear
+docker compose run --rm -e DURATION_SEC=10 loadgen
+#shot redis-2-load-report
+clear
+bash scripts/live-stat.sh
+#shot redis-3-live-under-load
+clear
+bash scripts/distributed.sh
+#shot redis-4-distributed-verify
