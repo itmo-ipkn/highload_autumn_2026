@@ -1,0 +1,18 @@
+# docker-compose.yml — ClickHouse (Часть 2)
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8.7.41  # фиксированная версия (НЕ latest!)
+    container_name: clickhouse
+    ports:
+      - "8123:8123"   # HTTP API
+      - "9000:9000"   # Native protocol
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./scripts/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - ./scripts/02_users.sql:/docker-entrypoint-initdb.d/02_users.sql
+      - ./scripts/03_seed.sql:/docker-entrypoint-initdb.d/03_seed.sql
+      - ./users.d/default-password.xml:/etc/clickhouse-server/users.d/default-password.xml
+    restart: unless-stopped
+
+volumes:
+  clickhouse_data:
