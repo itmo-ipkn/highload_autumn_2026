@@ -34,6 +34,11 @@ services:
     command: ["datanode"]
     depends_on: [namenode]
     volumes: [./hadoop:/lab:ro, dn3:/data]
+  hdfs-init:
+    <<: *hadoop
+    command: ["init"]
+    depends_on: [dn1, dn2, dn3]
+    volumes: [./hadoop:/lab:ro]
 
 volumes:
   nn:
