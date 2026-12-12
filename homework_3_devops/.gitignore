@@ -1,0 +1,30 @@
+# моя рабочая копия для сверки — в PR не идёт
+.reference/
+
+# сгенерированные данные и логи
+part1-hdfs/data/*
+!part1-hdfs/data/.gitkeep
+*.csv
+*.log
+
+# локальные volume-каталоги, если что-то монтируется bind-mount'ом
+volumes/
+
+# python
+__pycache__/
+*.pyc
+
+# секреты
+.env
+*.pem
+*.key
+id_rsa*
+
+# ide / os
+.idea/
+.vscode/
+.DS_Store
+
+
+# file created during develompent
+answers*.md

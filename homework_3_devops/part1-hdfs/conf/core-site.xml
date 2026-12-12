@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!--
+  core-site.xml — общие настройки, которые нужны всем: и daemon'ам, и клиентам.
+
+  Монтируется во все контейнеры (namenode, datanodeN, клиентские) по одному пути,
+  иначе они будут видеть разный HDFS.
+-->
+<configuration>
+
+  <!-- Куда по умолчанию ходить за файлами. Именно эту строку использует любая команда
+       `hdfs dfs ...` без -fs, а также клиент MapReduce, когда читает входные данные.
+       `namenode` — имя сервиса в docker-сети compose, `9000` — порт RPC NameNode
+       (dfs.namenode.rpc-address по умолчанию 0.0.0.0:9000). -->
+  <property>
+    <name>fs.defaultFS</name>
+    <value>hdfs://namenode:9000</value>
+  </property>
+
+  <!-- Каталог для ЛОКАЛЬНЫХ (не HDFS!) временных файлов процессов: staging job'ов,
+       распакованный distributed cache, промежуточные копии. От него по умолчанию
+       наследуются dfs.namenode.name.dir и dfs.datanode.data.dir вида
+       ${hadoop.tmp.dir}/dfs/* — поэтому задаём его явно, чтобы дефолты были
+       предсказуемы и не зависели от /tmp внутри образа.
+
+       Важно: сам по себе он НЕ даёт сохранности. /hadoop/tmp лежит в слое контейнера,
+       переживает `docker restart`, но исчезает при пересоздании контейнера
+       (`docker compose up` после `down`). Поэтому то, что терять нельзя, ниже задано
+       отдельными путями и вынесено на volume. -->
+  <property>
+    <name>hadoop.tmp.dir</name>
+    <value>/hadoop/tmp</value>
+  </property>
+
+</configuration>
