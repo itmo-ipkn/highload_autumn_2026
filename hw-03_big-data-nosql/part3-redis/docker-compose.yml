@@ -1,0 +1,34 @@
+name: redis-lab
+
+services:
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  loadtest:
+    build: ./loadtest
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      REDIS_HOST: redis
+      LIMIT: "100"
+      WINDOW_SECONDS: "120"
+      USERS: "20"
+      REQUESTS_PER_USER: "1000"
+      THREADS: "16"
+      STRESS_KEYS: "1500000"
+    restart: "no"
+
+volumes:
+  redis_data:
