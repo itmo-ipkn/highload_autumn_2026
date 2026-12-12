@@ -1,0 +1,34 @@
+services:
+  redis:
+    image: redis:7.4.2-alpine
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory
+      - 64mb
+      - --maxmemory-policy
+      - noeviction
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-e", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  redis-load:
+    image: redis:7.4.2-alpine
+    profiles: [tools]
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./:/work:ro
+    working_dir: /work
+    entrypoint: ["sh", "load.sh"]
+
+volumes:
+  redis-data:

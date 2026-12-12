@@ -1,0 +1,51 @@
+x-hadoop: &hadoop
+  image: ddia-hw3-hadoop:3.4.1
+  pull_policy: never
+  init: true
+  stop_grace_period: 20s
+
+x-datanode: &datanode
+  <<: *hadoop
+  depends_on:
+    namenode:
+      condition: service_healthy
+  command: ["hdfs", "datanode"]
+
+services:
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    build: .
+    command: ["bash", "namenode.sh"]
+    volumes:
+      - name-data:/data
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import socket; socket.create_connection(('namenode', 8020), 2).close()"]
+      interval: 3s
+      timeout: 4s
+      retries: 40
+  dn1:
+    <<: *datanode
+    hostname: dn1
+    volumes:
+      - dn1-data:/data
+  dn2:
+    <<: *datanode
+    hostname: dn2
+    volumes:
+      - dn2-data:/data
+  dn3:
+    <<: *datanode
+    hostname: dn3
+    volumes:
+      - dn3-data:/data
+  hdfs-init:
+    <<: *hadoop
+    depends_on: [dn1, dn2, dn3]
+    command: ["bash", "init.sh"]
+
+volumes:
+  name-data:
+  dn1-data:
+  dn2-data:
+  dn3-data:

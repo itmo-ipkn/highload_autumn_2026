@@ -1,0 +1,28 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8.12.129
+    environment:
+      TZ: UTC
+      # Учебный пароль только для локального стенда.
+      CLICKHOUSE_PASSWORD: hw3-demo-default
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+      CLICKHOUSE_ALWAYS_RUN_INITDB_SCRIPTS: "1"
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./init:/docker-entrypoint-initdb.d:ro
+    mem_limit: 2560m
+    healthcheck:
+      # Во время инициализации временный сервер слушает только 127.0.0.1.
+      test:
+        - CMD-SHELL
+        - clickhouse-client --host clickhouse --query 'SELECT count() >= 10000000 FROM default.events' | grep -qx 1
+      interval: 10s
+      timeout: 5s
+      start_period: 90s
+      retries: 12
+
+volumes:
+  clickhouse-data:
