@@ -36,8 +36,12 @@ case "${1:-}" in
     redis-top)
         redis --no-raw ZREVRANGE scores 0 9 WITHSCORES
         ;;
+    redis-config)
+        redis --no-raw CONFIG GET appendonly appendfsync maxmemory maxmemory-policy
+        redis INFO persistence | tr -d '\r' | awk '/^(aof_enabled|aof_current_size|aof_last_write_status):/'
+        ;;
     *)
-        echo "Usage: $0 hdfs-health | mapreduce with|without | hourly | top | quantiles | redis-load | redis-top" >&2
+        echo "Usage: $0 hdfs-health | mapreduce with|without | hourly | top | quantiles | redis-load | redis-top | redis-config" >&2
         exit 2
         ;;
 esac
