@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+case "${1:-}" in
+    with-combiner) combiner=(-combiner './aggregate aggregate') ;;
+    without-combiner) combiner=() ;;
+    *)
+        echo "Usage: run-job with-combiner|without-combiner [run-id]" >&2
+        exit 2
+        ;;
+esac
+
+run_id="${2:-$1-$(date -u +%Y%m%dT%H%M%S%N)}"
+if [[ ! "$run_id" =~ ^[a-zA-Z0-9_-]+$ ]] || (( $# > 2 )); then
+    echo "Run ID must contain only letters, digits, hyphens and underscores" >&2
+    exit 2
+fi
+output="/hw3/results/$run_id"
+
+mapred streaming \
+    -D "mapreduce.job.name=$run_id" \
+    -files /opt/hw3/aggregate \
+    -input /hw3/input/events.csv \
+    -output "$output" \
+    -mapper './aggregate map' \
+    -reducer './aggregate aggregate' \
+    "${combiner[@]}"
+
+printf '\nHDFS result: %s\n' "$output"
+printf 'event_type\tcount\tamount_cents\n'
+hdfs dfs -cat "$output/part-*"

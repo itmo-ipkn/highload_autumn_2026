@@ -1,0 +1,6 @@
+name: sapipa-hw3
+
+include:
+  - hadoop/compose.yaml
+  - clickhouse/compose.yaml
+  - redis/compose.yaml

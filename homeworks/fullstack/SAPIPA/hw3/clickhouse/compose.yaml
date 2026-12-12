@@ -1,0 +1,39 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8.33.6
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        if [[ ! -f /var/lib/clickhouse/.hw3-seed-complete ]]; then
+          export CLICKHOUSE_ALWAYS_RUN_INITDB_SCRIPTS=1
+        fi
+        exec /entrypoint.sh
+    environment:
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ${HW3_CLICKHOUSE_ADMIN_PASSWORD:-hw3_default_local}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+      TZ: UTC
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          clickhouse-client --host "$$HOSTNAME" --user "$$CLICKHOUSE_USER"
+          --password "$$CLICKHOUSE_PASSWORD" --query 'SELECT 1'
+      interval: 3s
+      timeout: 3s
+      start_period: 30s
+      retries: 20
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+
+volumes:
+  clickhouse_data:
