@@ -1,0 +1,10 @@
+.git
+.idea
+target
+data
+*.csv
+*.log
+*.iml
+screenshots
+results
+.env
