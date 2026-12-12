@@ -95,3 +95,7 @@ docker compose exec -T clickhouse sh -c 'exec clickhouse-client --password "$CLI
 На заполненном ранее томе выполняем `clickhouse/init/02_users.sql` той же командой для создания пользователя и проверим вход от `analyst_ro` с учебным паролем `ddia_demo_analyst`.
 
 После обновления `docker-compose.yml` загрузка выполняется при старте. Если том остался от промежуточных этапов, то надо запустить `docker compose up -d clickhouse` и проверить `count()` в `events`. Применять `03_seed.sql` вручную только к пустой таблице. Healthcheck становится зелёным после появления 10 млн строк.
+
+### Запросы
+
+Команда `./demo.sh hourly` покажет количество событий каждого типа в каждом часовом бакете.
