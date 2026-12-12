@@ -112,3 +112,8 @@ docker compose exec -T redis redis-cli PING
 ```
 
 Весь рейтинг лежит в одном ключе `scores`. Если Redis вытеснит этот ключ, исчезнет весь рейтинг. Поэтому при текущем лимите выбрана политика `noeviction`.
+
+```sh
+./demo.sh redis-load
+./demo.sh redis-top
+```
