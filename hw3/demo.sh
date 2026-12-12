@@ -17,8 +17,11 @@ case "${1:-}" in
         case "$mode" in with|without) ;; *) echo 'Use mapreduce with|without' >&2; exit 2 ;; esac
         docker compose exec -T namenode bash /lab/job.sh "$mode"
         ;;
+    hourly)
+        analyst --format PrettyCompact --queries-file "/queries/$1.sql"
+        ;;
     *)
-        echo "Usage: $0 hdfs-health | mapreduce with|without" >&2
+        echo "Usage: $0 hdfs-health | mapreduce with|without | hourly" >&2
         exit 2
         ;;
 esac
