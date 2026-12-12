@@ -1,0 +1,63 @@
+{
+  "write_operations": 10000,
+  "read_operations": 2000,
+  "measured_operations": 12000,
+  "concurrency": 50,
+  "elapsed_seconds": 0.6818,
+  "operations_per_second": 17600.05,
+  "p50_ms": 2.261,
+  "p95_ms": 3.439,
+  "p99_ms": 4.4,
+  "errors": 0,
+  "members": 1000,
+  "correct_top10": true,
+  "top10": [
+    [
+      "user-00644",
+      "99836"
+    ],
+    [
+      "user-00101",
+      "99819"
+    ],
+    [
+      "user-00745",
+      "99655"
+    ],
+    [
+      "user-00202",
+      "99638"
+    ],
+    [
+      "user-00846",
+      "99474"
+    ],
+    [
+      "user-00303",
+      "99457"
+    ],
+    [
+      "user-00947",
+      "99293"
+    ],
+    [
+      "user-00404",
+      "99276"
+    ],
+    [
+      "user-00505",
+      "99095"
+    ],
+    [
+      "user-00606",
+      "98914"
+    ]
+  ],
+  "config": {
+    "appendonly": "yes",
+    "maxmemory-policy": "noeviction",
+    "maxmemory": "134217728"
+  },
+  "aof_enabled": "1",
+  "aof_last_write_status": "ok"
+}

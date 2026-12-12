@@ -1,0 +1,7 @@
+{
+  "quota": "analyst_hourly",
+  "successful_queries": 100,
+  "quota_rejections": 1,
+  "probe_user_removed": true,
+  "analyst_quota_not_consumed_by_probe": true
+}

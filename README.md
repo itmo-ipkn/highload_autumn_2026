@@ -50,3 +50,7 @@ cd highload_autumn_2026/seminar-01
 ```
 
 Первый семинар запускается локально с Docker Compose. Начните с `seminar-01/README.md`; команды запуска и экспериментов выполняются из `seminar-01/lab` на вашем компьютере.
+
+## Домашняя работа 3
+
+Кротов Пётр. [Hadoop, ClickHouse и Redis](task-03/README.md).

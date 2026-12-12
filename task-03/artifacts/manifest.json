@@ -1,0 +1,29 @@
+{
+  "bytes": 234881064,
+  "rows": 4837108,
+  "valid_rows": 4832271,
+  "bad_rows": 4837,
+  "sha256": "76c961bacec864a0219ab25e16c0f9a705e09d712ae559bd4d33c7e733ee8678",
+  "totals": {
+    "view": {
+      "count": 962586,
+      "cents": 0
+    },
+    "click": {
+      "count": 967422,
+      "cents": 0
+    },
+    "add_to_cart": {
+      "count": 967421,
+      "cents": 48372299187
+    },
+    "purchase": {
+      "count": 967421,
+      "cents": 48367702006
+    },
+    "refund": {
+      "count": 967421,
+      "cents": 48377309925
+    }
+  }
+}

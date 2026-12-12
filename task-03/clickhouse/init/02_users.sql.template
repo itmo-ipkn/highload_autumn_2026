@@ -1,0 +1,10 @@
+CREATE USER IF NOT EXISTS analyst_ro IDENTIFIED WITH sha256_hash BY '__ANALYST_HASH__';
+
+CREATE SETTINGS PROFILE IF NOT EXISTS analyst_profile
+SETTINGS readonly = 1, max_memory_usage = 2000000000, max_execution_time = 30
+TO analyst_ro;
+
+CREATE QUOTA IF NOT EXISTS analyst_hourly
+KEYED BY user_name FOR INTERVAL 1 hour MAX queries = 100 TO analyst_ro;
+
+GRANT SELECT ON homework.events TO analyst_ro;

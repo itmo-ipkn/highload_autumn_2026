@@ -1,0 +1,16 @@
+.env
+clickhouse/analyst.sha256
+clickhouse/init/02_users.sql
+__pycache__/
+*.pyc
+tools/node_modules/
+artifacts/*.html
+artifacts/*.csv
+artifacts/video-review.png
+
+artifacts/*.webm
+artifacts/*.mov
+artifacts/*.mp4
+artifacts/demo-server.log
+artifacts/final-status.json
+artifacts/experiments-before-*.py

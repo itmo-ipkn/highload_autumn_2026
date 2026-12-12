@@ -1,0 +1,6 @@
+SQL (analyst_ro)
+SELECT getSetting('readonly'), getSetting('max_memory_usage'), getSetting('max_execution_time');
+
+   ┌─getSetting('readonly')─┬─getSetting('⋯ory_usage')─┬─getSetting('⋯tion_time')─┐
+1. │                      1 │               2000000000 │                       30 │
+   └────────────────────────┴──────────────────────────┴──────────────────────────┘

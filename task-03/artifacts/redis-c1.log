@@ -1,0 +1,115 @@
+UTC 2026-12-12T10:46:52.751303+00:00
+$ docker compose run --rm --no-deps -T redis-load python /work/redis/load.py --operations 10000 --concurrency 1
+
+ Image python:3.12.8-slim-bookworm Pulling 
+ c29f5b76f736 Pulling fs layer 0B
+ 260bd0d7f5c0 Pulling fs layer 0B
+ 098e41244522 Pulling fs layer 0B
+ 4e22988d3ed3 Pulling fs layer 0B
+ c29f5b76f736 Downloading 1.049MB
+ 260bd0d7f5c0 Download complete 0B
+ c29f5b76f736 Downloading 6.291MB
+ c29f5b76f736 Downloading 12.58MB
+ 4e22988d3ed3 Downloading 3.146MB
+ 098e41244522 Downloading 1.049MB
+ c29f5b76f736 Downloading 16.78MB
+ 4e22988d3ed3 Downloading 9.437MB
+ 098e41244522 Downloading 3.146MB
+ c29f5b76f736 Downloading 23.07MB
+ 4e22988d3ed3 Download complete 0B
+ 098e41244522 Download complete 0B
+ c29f5b76f736 Download complete 0B
+ d8536aae4c1b Download complete 0B
+ c29f5b76f736 Extracting 1B
+ 713db4bab7e6 Downloading 1.049MB
+ c29f5b76f736 Extracting 1B
+ 713db4bab7e6 Download complete 0B
+ c29f5b76f736 Extracting 1B
+ c29f5b76f736 Extracting 1B
+ c29f5b76f736 Extracting 1B
+ c29f5b76f736 Extracting 1B
+ c29f5b76f736 Extracting 1B
+ c29f5b76f736 Extracting 1B
+ c29f5b76f736 Extracting 1B
+ c29f5b76f736 Extracting 1B
+ c29f5b76f736 Extracting 2B
+ c29f5b76f736 Extracting 2B
+ c29f5b76f736 Extracting 2B
+ c29f5b76f736 Extracting 2B
+ c29f5b76f736 Extracting 2B
+ c29f5b76f736 Extracting 2B
+ c29f5b76f736 Pull complete 0B
+ 098e41244522 Extracting 1B
+ 4e22988d3ed3 Extracting 1B
+ 098e41244522 Pull complete 0B
+ 4e22988d3ed3 Extracting 1B
+ 4e22988d3ed3 Extracting 1B
+ 4e22988d3ed3 Extracting 1B
+ 260bd0d7f5c0 Pull complete 0B
+ 4e22988d3ed3 Pull complete 0B
+ Image python:3.12.8-slim-bookworm Pulled 
+ Container ddia-hw3-redis-load-run-db46e1d87f18 Creating 
+ Container ddia-hw3-redis-load-run-db46e1d87f18 Created 
+{
+  "write_operations": 10000,
+  "read_operations": 2000,
+  "measured_operations": 12000,
+  "concurrency": 1,
+  "elapsed_seconds": 1.5647,
+  "operations_per_second": 7669.05,
+  "p50_ms": 0.113,
+  "p95_ms": 0.185,
+  "p99_ms": 0.242,
+  "errors": 0,
+  "members": 1000,
+  "correct_top10": true,
+  "top10": [
+    [
+      "user-00644",
+      "99836"
+    ],
+    [
+      "user-00101",
+      "99819"
+    ],
+    [
+      "user-00745",
+      "99655"
+    ],
+    [
+      "user-00202",
+      "99638"
+    ],
+    [
+      "user-00846",
+      "99474"
+    ],
+    [
+      "user-00303",
+      "99457"
+    ],
+    [
+      "user-00947",
+      "99293"
+    ],
+    [
+      "user-00404",
+      "99276"
+    ],
+    [
+      "user-00505",
+      "99095"
+    ],
+    [
+      "user-00606",
+      "98914"
+    ]
+  ],
+  "config": {
+    "appendonly": "yes",
+    "maxmemory-policy": "noeviction",
+    "maxmemory": "134217728"
+  },
+  "aof_enabled": "1",
+  "aof_last_write_status": "ok"
+}

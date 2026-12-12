@@ -1,0 +1,7 @@
+UTC 2026-12-12T10:48:46.298983+00:00
+$ docker compose start datanode-3
+
+ Container ddia-hw3-namenode-1 Waiting 
+ Container ddia-hw3-namenode-1 Healthy 
+ Container ddia-hw3-datanode-3-1 Starting 
+ Container ddia-hw3-datanode-3-1 Started 
