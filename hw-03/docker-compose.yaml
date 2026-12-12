@@ -1,0 +1,9 @@
+name: hw03-bigdata
+
+# Три независимые части, каждая описана в своём файле.
+# Поднять всё: docker compose up -d
+# Только одну часть: docker compose up -d clickhouse | redis | hdfs-init
+include:
+  - hadoop/compose.yaml
+  - clickhouse/compose.yaml
+  - redis/compose.yaml

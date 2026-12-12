@@ -1,0 +1,30 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8.33.6
+    environment:
+      # Пароль пользователя default (непустой). Переопределяется в .env.
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-default_pass_change_me}
+      # Разрешает default управлять пользователями через SQL — нужно для 02_users.sql.
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    ports:
+      - "127.0.0.1:8123:8123"   # HTTP
+      - "127.0.0.1:9000:9000"   # native
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      # Скрипты применяются один раз, на пустом volume, в алфавитном порядке: 01_, 02_, 03_.
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+      - ./queries:/queries:ro
+    ulimits:
+      nofile: {soft: 262144, hard: 262144}
+    healthcheck:
+      # Пока идёт инициализация, временный сервер слушает только 127.0.0.1,
+      # поэтому проверка по имени хоста проходит только после 03_seed.sql.
+      test: ["CMD-SHELL", "wget -qO- http://$(hostname):8123/ping | grep -q Ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 20s
+
+volumes:
+  clickhouse-data:

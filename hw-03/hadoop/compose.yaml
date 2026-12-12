@@ -1,0 +1,102 @@
+# HDFS: 1 NameNode + 3 DataNode. YARN: ResourceManager + NodeManager для MapReduce.
+# Образ apache/hadoop собран только под amd64, на Apple Silicon он работает через эмуляцию.
+x-hadoop: &hadoop
+  image: apache/hadoop:3.4.1
+  platform: linux/amd64
+  env_file: ./hadoop.env
+
+x-datanode: &datanode
+  <<: *hadoop
+  command: ["hdfs", "datanode"]
+  depends_on:
+    namenode: {condition: service_healthy}
+
+services:
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    environment:
+      # Стартовый скрипт образа форматирует NameNode, если этого каталога ещё нет.
+      ENSURE_NAMENODE_DIR: /tmp/hadoop/dfs/name
+    ports:
+      - "127.0.0.1:9870:9870"   # веб-интерфейс NameNode
+    volumes:
+      - ./scripts:/scripts:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9870/ >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+
+  datanode-1:
+    <<: *datanode
+    hostname: datanode-1
+
+  datanode-2:
+    <<: *datanode
+    hostname: datanode-2
+
+  datanode-3:
+    <<: *datanode
+    hostname: datanode-3
+
+  resourcemanager:
+    <<: *hadoop
+    hostname: resourcemanager
+    command: ["yarn", "resourcemanager"]
+    ports:
+      - "127.0.0.1:8088:8088"   # веб-интерфейс YARN
+    depends_on:
+      namenode: {condition: service_healthy}
+
+  nodemanager:
+    <<: *hadoop
+    hostname: nodemanager
+    command: ["yarn", "nodemanager"]
+    depends_on:
+      - resourcemanager
+
+  # Одноразовый сервис: генерирует CSV с событиями в общий volume.
+  datagen:
+    image: python:3.12-slim
+    command: ["python", "/app/generate.py"]
+    environment:
+      TARGET_MB: ${EVENTS_FILE_MB:-220}
+    volumes:
+      - ./gen/generate.py:/app/generate.py:ro
+      - events-data:/gen
+
+  # Одноразовый сервис: создаёт каталоги в HDFS и загружает файл.
+  hdfs-init:
+    <<: *hadoop
+    command: ["bash", "/scripts/init-hdfs.sh"]
+    volumes:
+      - ./scripts:/scripts:ro
+      - events-data:/gen:ro
+    depends_on:
+      datagen: {condition: service_completed_successfully}
+      namenode: {condition: service_healthy}
+      datanode-1: {condition: service_started}
+      datanode-2: {condition: service_started}
+      datanode-3: {condition: service_started}
+
+  # MapReduce-задача: docker compose --profile tools run --rm mr combiner | nocombiner
+  # (--profile обязателен: без него compose run не подставляет env_file сервису из профиля,
+  # и задача молча уходит в локальный режим вместо HDFS и YARN)
+  mr:
+    <<: *hadoop
+    build: ./mapreduce
+    image: hw03-mr:local
+    profiles: ["tools"]
+    # starter.sh — штатная точка входа образа: она превращает переменные из hadoop.env в конфиги.
+    entrypoint: ["/usr/local/bin/dumb-init", "--", "/opt/starter.sh", "bash", "/scripts/run-job.sh"]
+    volumes:
+      - ./scripts:/scripts:ro
+    depends_on:
+      namenode: {condition: service_healthy}
+      nodemanager: {condition: service_started}
+
+volumes:
+  events-data:
