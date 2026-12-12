@@ -16,6 +16,27 @@ services:
     command: ["namenode"]
     ports: ["127.0.0.1:9870:9870"]
     volumes: [./hadoop:/lab:ro, nn:/data]
+  dn1:
+    <<: *hadoop
+    hostname: dn1
+    command: ["datanode"]
+    depends_on: [namenode]
+    volumes: [./hadoop:/lab:ro, dn1:/data]
+  dn2:
+    <<: *hadoop
+    hostname: dn2
+    command: ["datanode"]
+    depends_on: [namenode]
+    volumes: [./hadoop:/lab:ro, dn2:/data]
+  dn3:
+    <<: *hadoop
+    hostname: dn3
+    command: ["datanode"]
+    depends_on: [namenode]
+    volumes: [./hadoop:/lab:ro, dn3:/data]
 
 volumes:
   nn:
+  dn1:
+  dn2:
+  dn3:
