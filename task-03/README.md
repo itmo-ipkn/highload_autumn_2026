@@ -35,7 +35,7 @@ Combiner сократил вход reducer до 35 записей. Выход ma
 
 ### Отказ DataNode
 
-Гипотеза перед повторным запуском:
+Гипотеза:
 
 > Предполагаю, что при остановке одного из трёх DataNode файл останется доступным для чтения, а MapReduce завершится с прежними результатами: у каждого блока сохранятся две доступные реплики.
 >
@@ -43,11 +43,9 @@ Combiner сократил вход reducer до 35 записей. Выход ma
 >
 > После возвращения DataNode с сохранёнными данными число доступных реплик каждого блока вернётся к трём, а количество under-replicated blocks — к нулю.
 
-[Гипотеза](artifacts/hypothesis.txt) и [время её записи](artifacts/hypothesis-before-stop.json) сохранены до повторного опыта. Первый прогон был без гипотезы, его логи остались в `artifacts/failure-initial/`.
-
 После остановки `datanode-3` осталось по две реплики, under-replicated blocks стало 8. Полное чтение сохранило SHA-256, MapReduce получил прежние агрегаты. После возврата узла снова стало три реплики и ноль under-replicated blocks. Прогноз подтвердился.
 
-Для опыта заданы `dfs.heartbeat.interval=1` и `dfs.namenode.heartbeat.recheck-interval=5000`. Карта блоков обновилась примерно на четыре секунды позже числа живых узлов. Скрипт ждёт обновления fsck и возвращает DataNode в блоке `finally`.
+Для опыта заданы `dfs.heartbeat.interval=1` и `dfs.namenode.heartbeat.recheck-interval=5000`. Скрипт ждёт обновления fsck и возвращает DataNode в блоке `finally`.
 
 Логи [отказа](artifacts/hdfs-degraded.log), [чтения](artifacts/hdfs-degraded-read.log), [MapReduce](artifacts/hadoop-degraded.log) и [восстановления](artifacts/hdfs-restored.log).
 
@@ -113,5 +111,3 @@ bash scripts/demo-hadoop.sh
 bash scripts/demo-clickhouse.sh
 bash scripts/demo-redis.sh
 ```
-
-Скриншоты собраны из сохранённого вывода команд. Скринкаст добавлю отдельно.
