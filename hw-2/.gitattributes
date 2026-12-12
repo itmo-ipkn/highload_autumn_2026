@@ -1,0 +1,4 @@
+# Preserve raw Docker output, including its trailing spaces.
+evidence/*.log -whitespace
+
+evidence/** linguist-generated=true

@@ -1,0 +1,19 @@
+Broker failures: ISR=2, outage, recovery
+
+$ ./experiments.sh brokers
+
+credo7 2026-12-11T15:44:15+00:00
+generated: 5400
+sink: 5277
+dlt_unique: 123
+duplicates_discarded: 6
+dlt_duplicates: 1
+missing_events: 0
+seq_gaps: {}
+order_violations: 0
+unacknowledged: 0
+ok: true
+
+Before: 3 replicas in ISR. One stopped: 2 replicas in ISR.
+Two stopped: writes fail; combined KRaft quorum also lost.
+After restart: retries finish, all generated events accounted for.

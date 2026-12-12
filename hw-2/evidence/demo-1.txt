@@ -1,0 +1,22 @@
+SIGKILL: group recovery and deduplication
+
+$ ./experiments.sh consumer
+
+credo7 2026-12-11T15:40:33+00:00
+generated: 1800
+sink: 1768
+dlt_unique: 32
+duplicates_discarded: 1
+dlt_duplicates: 0
+missing_events: 0
+seq_gaps: {}
+order_violations: 0
+unacknowledged: 0
+ok: true
+
+Resume offsets (saved consumer logs):
+consumer2-1  | 2026-12-11 15:40:33,543 INFO assign resume_from=[(1, 322)]
+consumer1-1  | 2026-12-11 15:40:33,544 INFO assign resume_from=[(0, 45)]
+consumer3-1  | 2026-12-11 15:40:33,544 INFO assign resume_from=[(2, 480)]
+
+No loss; repeated deliveries were rejected by event_id.
