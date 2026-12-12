@@ -1,0 +1,52 @@
+Connecting to namenode via http://hadoop-namenode:9870/fsck?ugi=root&files=1&blocks=1&locations=1&path=%2Fdata%2Fevents.csv
+FSCK started by root (auth:SIMPLE) from /172.21.0.8 for path /data/events.csv at Sat Dec 12 16:35:00 UTC 2026
+
+/data/events.csv 262672562 bytes, replicated: replication=3, 8 block(s):  OK
+0. BP-1732860601-172.21.0.3-1797093239691:blk_1073741825_1001 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.21.0.5:9866,DS-47829a73-0125-4d62-bc5b-e4f415df2173,DISK], DatanodeInfoWithStorage[172.21.0.7:9866,DS-5058a455-0a1a-4e82-ba15-18eac7ba233d,DISK], DatanodeInfoWithStorage[172.21.0.4:9866,DS-34d552ba-92c2-4ed9-b064-e15dede57d13,DISK]]
+1. BP-1732860601-172.21.0.3-1797093239691:blk_1073741826_1002 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.21.0.4:9866,DS-34d552ba-92c2-4ed9-b064-e15dede57d13,DISK], DatanodeInfoWithStorage[172.21.0.7:9866,DS-5058a455-0a1a-4e82-ba15-18eac7ba233d,DISK], DatanodeInfoWithStorage[172.21.0.5:9866,DS-47829a73-0125-4d62-bc5b-e4f415df2173,DISK]]
+2. BP-1732860601-172.21.0.3-1797093239691:blk_1073741827_1003 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.21.0.5:9866,DS-47829a73-0125-4d62-bc5b-e4f415df2173,DISK], DatanodeInfoWithStorage[172.21.0.7:9866,DS-5058a455-0a1a-4e82-ba15-18eac7ba233d,DISK], DatanodeInfoWithStorage[172.21.0.4:9866,DS-34d552ba-92c2-4ed9-b064-e15dede57d13,DISK]]
+3. BP-1732860601-172.21.0.3-1797093239691:blk_1073741828_1004 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.21.0.4:9866,DS-34d552ba-92c2-4ed9-b064-e15dede57d13,DISK], DatanodeInfoWithStorage[172.21.0.5:9866,DS-47829a73-0125-4d62-bc5b-e4f415df2173,DISK], DatanodeInfoWithStorage[172.21.0.7:9866,DS-5058a455-0a1a-4e82-ba15-18eac7ba233d,DISK]]
+4. BP-1732860601-172.21.0.3-1797093239691:blk_1073741829_1005 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.21.0.4:9866,DS-34d552ba-92c2-4ed9-b064-e15dede57d13,DISK], DatanodeInfoWithStorage[172.21.0.5:9866,DS-47829a73-0125-4d62-bc5b-e4f415df2173,DISK], DatanodeInfoWithStorage[172.21.0.7:9866,DS-5058a455-0a1a-4e82-ba15-18eac7ba233d,DISK]]
+5. BP-1732860601-172.21.0.3-1797093239691:blk_1073741830_1006 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.21.0.5:9866,DS-47829a73-0125-4d62-bc5b-e4f415df2173,DISK], DatanodeInfoWithStorage[172.21.0.7:9866,DS-5058a455-0a1a-4e82-ba15-18eac7ba233d,DISK], DatanodeInfoWithStorage[172.21.0.4:9866,DS-34d552ba-92c2-4ed9-b064-e15dede57d13,DISK]]
+6. BP-1732860601-172.21.0.3-1797093239691:blk_1073741831_1007 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.21.0.7:9866,DS-5058a455-0a1a-4e82-ba15-18eac7ba233d,DISK], DatanodeInfoWithStorage[172.21.0.4:9866,DS-34d552ba-92c2-4ed9-b064-e15dede57d13,DISK], DatanodeInfoWithStorage[172.21.0.5:9866,DS-47829a73-0125-4d62-bc5b-e4f415df2173,DISK]]
+7. BP-1732860601-172.21.0.3-1797093239691:blk_1073741832_1008 len=27791538 Live_repl=3  [DatanodeInfoWithStorage[172.21.0.5:9866,DS-47829a73-0125-4d62-bc5b-e4f415df2173,DISK], DatanodeInfoWithStorage[172.21.0.4:9866,DS-34d552ba-92c2-4ed9-b064-e15dede57d13,DISK], DatanodeInfoWithStorage[172.21.0.7:9866,DS-5058a455-0a1a-4e82-ba15-18eac7ba233d,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	3
+ Number of racks:		1
+ Total dirs:			0
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	262672562 B
+ Total files:	1
+ Total blocks (validated):	8 (avg. block size 32834070 B)
+ Minimally replicated blocks:	8 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	3
+ Average block replication:	3.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Sat Dec 12 16:35:00 UTC 2026 in 10 milliseconds
+
+
+The filesystem under path '/data/events.csv' is HEALTHY
