@@ -1,0 +1,7 @@
+event_id,user_id,type,produced_at,amount
+A1,1,view,2026-01-01 00:00:00,0
+bad_line_without_commas
+B2,not_an_int,click,2026-01-01 00:00:00,0
+C3,3,purchase,2026-01-01 00:00:00,not_a_float
+D4,4,refund,2026-01-01 00:00:00,12.5
+E5,5,view,2026-01-01 00:00:00,0

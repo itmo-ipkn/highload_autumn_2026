@@ -2,3 +2,5 @@
 hw/task1/.env
 *.idea*
 *DS_Store
+hw/task3/map_reduce/data/events.csv
+hw/task3/*/output

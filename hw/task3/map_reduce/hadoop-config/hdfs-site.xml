@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<configuration>
+    <!-- Данные должны лежать в смонтированных volume, а не в /tmp контейнера. -->
+    <property>
+        <name>dfs.namenode.name.dir</name>
+        <value>file:///hadoop/dfs/name</value>
+    </property>
+    <property>
+        <name>dfs.datanode.data.dir</name>
+        <value>file:///hadoop/dfs/data</value>
+    </property>
+    <property>
+        <name>dfs.replication</name>
+        <value>3</value>
+    </property>
+    <property>
+        <name>dfs.blocksize</name>
+        <value>33554432</value>
+    </property>
+    <!--
+      Ускоренное обнаружение потери DataNode (для эксперимента из п.1.6).
+      Штатное время: 2 * heartbeat.recheck-interval + 10 * heartbeat.interval
+      = 2 * 5 мин + 10 * 3 с ≈ 10.5 мин.
+      Здесь: 2 * 10 с + 10 * 1 с ≈ 30 с.
+    -->
+    <property>
+        <name>dfs.heartbeat.interval</name>
+        <value>1</value>
+    </property>
+    <property>
+        <name>dfs.namenode.heartbeat.recheck-interval</name>
+        <value>10000</value>
+    </property>
+    <!-- Клиент ждёт дольше, чтобы чтение переживало смерть одной реплики. -->
+    <property>
+        <name>dfs.client.socket-timeout</name>
+        <value>60000</value>
+    </property>
+</configuration>

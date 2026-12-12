@@ -1,0 +1,132 @@
+# docker-compose.yml — HDFS кластер (Часть 1)
+#
+# Запуск:  docker compose up -d --build
+#
+# Сервисы:
+#   data-gen   — генерирует data/events.csv, если файла ещё нет (одноразово)
+#   namenode   — NameNode (форматируется только при первом старте)
+#   datanode1..3 — три DataNode
+#   hdfs-init  — создаёт каталоги, загружает CSV в HDFS, ставит replication=3
+#
+# Порты HDFS RPC вынесены на 9001, чтобы не конфликтовать с ClickHouse (9000).
+
+x-hadoop-build: &hadoop-build
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: hadoop-custom:3.3.6
+  platform: linux/amd64
+  user: "0:0"
+
+services:
+  # Генерация исходного CSV (только если файла нет). Одноразовый сервис.
+  data-gen:
+    <<: *hadoop-build
+    container_name: data-gen
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        if [ -s /data/events.csv ] && [ "$(stat -c%s /data/events.csv)" -gt 400000000 ]; then
+          echo "data/events.csv already exists ($(du -h /data/events.csv | cut -f1)), skipping generation"
+        else
+          echo "generating data/events.csv (~447 MiB, 8.6M rows)..."
+          python3 /scripts/generate_data.py /data/events.csv
+        fi
+    volumes:
+      - ./scripts:/scripts:ro
+      - ./data:/data
+    restart: "no"
+
+  namenode:
+    <<: *hadoop-build
+    container_name: namenode
+    # Форматируем ТОЛЬКО если каталог метаданных ещё не создан.
+    # Иначе повторный `docker compose up` / restart стирал бы метаданные HDFS.
+    command: >
+      sh -c '[ -d /hadoop/dfs/name/current ] || hdfs namenode -format -force;
+      exec hdfs namenode'
+    ports:
+      - "9870:9870"   # Web UI (DFS)
+      - "9001:9000"   # FileSystem RPC
+    mem_limit: 4g
+    environment:
+      HADOOP_HEAPSIZE_MAX: 2048
+    volumes:
+      - namenode_data:/hadoop/dfs/name
+      - ./scripts:/scripts:ro
+      - ./data:/data
+      - ./hadoop-config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop-config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+
+  datanode1:
+    <<: *hadoop-build
+    container_name: datanode1
+    command: hdfs datanode
+    ports:
+      - "9864:9864"
+    volumes:
+      - datanode1_data:/hadoop/dfs/data
+      - ./data:/data
+      - ./hadoop-config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop-config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    depends_on:
+      - namenode
+
+  datanode2:
+    <<: *hadoop-build
+    container_name: datanode2
+    command: hdfs datanode
+    ports:
+      - "9865:9865"
+    volumes:
+      - datanode2_data:/hadoop/dfs/data
+      - ./data:/data
+      - ./hadoop-config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop-config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    depends_on:
+      - namenode
+
+  datanode3:
+    <<: *hadoop-build
+    container_name: datanode3
+    command: hdfs datanode
+    ports:
+      - "9866:9866"
+    volumes:
+      - datanode3_data:/hadoop/dfs/data
+      - ./data:/data
+      - ./hadoop-config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop-config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    depends_on:
+      - namenode
+
+  # Инициализация HDFS: каталоги, загрузка данных, replication=3.
+  # Запускается после того, как CSV сгенерирован и все узлы подняты.
+  hdfs-init:
+    <<: *hadoop-build
+    container_name: hdfs-init
+    entrypoint: ["/bin/bash", "/scripts/init.sh"]
+    volumes:
+      - ./scripts:/scripts:ro
+      - ./data:/data
+      - ./hadoop-config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop-config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    depends_on:
+      data-gen:
+        condition: service_completed_successfully
+      namenode:
+        condition: service_started
+      datanode1:
+        condition: service_started
+      datanode2:
+        condition: service_started
+      datanode3:
+        condition: service_started
+    restart: "no"
+
+volumes:
+  namenode_data:
+  datanode1_data:
+  datanode2_data:
+  datanode3_data:
