@@ -37,3 +37,11 @@ docker compose logs hdfs-init -f
 ```sh
 ./demo.sh hdfs-health
 ```
+
+### Mapper
+
+Проверим на двух покупках и одной битой строке формат пар и сообщение счетчика в stderr.
+
+```sh
+printf '%s\n' '1,10,purchase,2026-11-27T00:00:00Z,12.34' '2,10,purchase,2026-11-27T00:00:00Z,5.00' 'broken' | awk -f hadoop/mapper.awk
+```
