@@ -56,6 +56,17 @@ services:
       interval: 5s
       timeout: 5s
       retries: 60
+      
+  redis:
+    image: redis:8.12.2
+    command: ["redis-server", "/etc/redis/lab.conf"]
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: [./redis.conf:/etc/redis/lab.conf:ro, redis:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
 
 volumes:
   nn:
@@ -63,3 +74,4 @@ volumes:
   dn2:
   dn3:
   clickhouse:
+  redis:
