@@ -5,83 +5,82 @@ services:
   hadoop-namenode:
     build: ./hadoop/hadoop-base
     image: hw3/hadoop-base:3.3.6
-    command: ["hdfs", "namenode"]
+    user: root
+    command:
+      - bash
+      - -c
+      - |
+        if [ ! -f /hadoop/dfs/name/current/VERSION ]; then
+          echo "[hw3] formatting NameNode..."
+          hdfs namenode -format -nonInteractive
+        else
+          echo "[hw3] NameNode already formatted, skipping"
+        fi
+        exec hdfs namenode
     restart: unless-stopped
-    environment:
-      CORE_CONF_fs_defaultFS: hdfs://hadoop-namenode:9000
-      HDFS_CONF_dfs_replication: "3"
-      HDFS_CONF_dfs_blocksize: "33554432"   # 32 МБ — файл разбивается на много блоков
-      HDFS_CONF_dfs_namenode_name_dir: /hadoop/dfs/name
-      HDFS_CONF_dfs_namenode_datanode_registration_ip___hostname___check: "false"
-      HDFS_CONF_dfs_permissions_enabled: "false"
-      CLUSTER_NAME: hw3
     ports:
-      - "9870:9870"                          # Web UI NameNode
+      - "9870:9870"
     volumes:
       - nn_data:/hadoop/dfs/name
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml
+      - ./hadoop/conf/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml
     healthcheck:
       test: ["CMD-SHELL", "hdfs dfsadmin -report >/dev/null 2>&1"]
       interval: 10s
       timeout: 10s
       retries: 60
-      start_period: 60s
+      start_period: 180s
 
   hadoop-datanode-1:
+    build: ./hadoop/hadoop-base
     image: hw3/hadoop-base:3.3.6
+    user: root
     command: ["hdfs", "datanode"]
     restart: unless-stopped
-    environment:
-      CORE_CONF_fs_defaultFS: hdfs://hadoop-namenode:9000
-      HDFS_CONF_dfs_replication: "3"
-      HDFS_CONF_dfs_blocksize: "33554432"
-      HDFS_CONF_dfs_datanode_data_dir: /hadoop/dfs/data
-      HDFS_CONF_dfs_permissions_enabled: "false"
-      CLUSTER_NAME: hw3
     volumes:
       - dn1_data:/hadoop/dfs/data
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml
+      - ./hadoop/conf/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml
 
   hadoop-datanode-2:
+    build: ./hadoop/hadoop-base
     image: hw3/hadoop-base:3.3.6
+    user: root
     command: ["hdfs", "datanode"]
     restart: unless-stopped
-    environment:
-      CORE_CONF_fs_defaultFS: hdfs://hadoop-namenode:9000
-      HDFS_CONF_dfs_replication: "3"
-      HDFS_CONF_dfs_blocksize: "33554432"
-      HDFS_CONF_dfs_datanode_data_dir: /hadoop/dfs/data
-      HDFS_CONF_dfs_permissions_enabled: "false"
-      CLUSTER_NAME: hw3
     volumes:
       - dn2_data:/hadoop/dfs/data
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml
+      - ./hadoop/conf/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml
 
   hadoop-datanode-3:
+    build: ./hadoop/hadoop-base
     image: hw3/hadoop-base:3.3.6
+    user: root
     command: ["hdfs", "datanode"]
     restart: unless-stopped
-    environment:
-      CORE_CONF_fs_defaultFS: hdfs://hadoop-namenode:9000
-      HDFS_CONF_dfs_replication: "3"
-      HDFS_CONF_dfs_blocksize: "33554432"
-      HDFS_CONF_dfs_datanode_data_dir: /hadoop/dfs/data
-      HDFS_CONF_dfs_permissions_enabled: "false"
-      CLUSTER_NAME: hw3
     volumes:
       - dn3_data:/hadoop/dfs/data
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml
+      - ./hadoop/conf/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml
 
-  # Одноразовый init: генерация CSV, загрузка в HDFS, fsck, запуск Streaming-задач
   hadoop-init:
+    build: ./hadoop/hadoop-base
     image: hw3/hadoop-base:3.3.6
+    user: root
     restart: "no"
     command: ["bash", "/opt/hw/init/init.sh"]
     environment:
-      CORE_CONF_fs_defaultFS: hdfs://hadoop-namenode:9000
-      HDFS_CONF_dfs_replication: "3"
-      HDFS_CONF_dfs_blocksize: "33554432"
-      HDFS_CONF_dfs_permissions_enabled: "false"
-      MAPRED_CONF_mapreduce_framework_name: local   # YARN не входит в задание — Streaming в local mode
-      SIZE_MB: "250"
+      SIZE_MB: "250"          # вместо MAPRED_CONF_mapreduce_framework_name — теперь mapred-site.xml
       BAD_ROWS_PCT: "0.05"
     volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml
+      - ./hadoop/conf/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml
       - ./hadoop/init:/opt/hw/init:ro
       - ./hadoop/datagen:/opt/hw/datagen:ro
       - ./hadoop/mr:/opt/hw/mr:ro
@@ -98,7 +97,7 @@ services:
 
   # ---------------- Часть 2: ClickHouse ----------------
   clickhouse:
-    image: clickhouse/clickhouse-server:24.8-lts
+    image: clickhouse/clickhouse-server:24.8.14.39
     restart: unless-stopped
     environment:
       CLICKHOUSE_DB: default

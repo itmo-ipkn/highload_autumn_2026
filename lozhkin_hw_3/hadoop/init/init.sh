@@ -31,7 +31,9 @@ hdfs dfs -du -h /data/events.csv || true
 log "fsck: blocks and replica locations -> /out/1_fsck_ok.txt"
 hdfs fsck /data/events.csv -files -blocks -locations 2>&1 | tee /out/1_fsck_ok.txt
 
-STREAM_JAR="$(ls "$HADOOP_HOME"/share/hadoop/tools/lib/hadoop-streaming-*.jar | head -n1)"
+HADOOP_HOME="${HADOOP_HOME:-/opt/hadoop}"
+STREAM_JAR="$(ls "$HADOOP_HOME"/share/hadoop/tools/lib/hadoop-streaming-*.jar 2>/dev/null | head -n1)"
+[ -n "$STREAM_JAR" ] || { log "streaming jar not found under $HADOOP_HOME"; exit 1; }
 log "streaming jar: $STREAM_JAR"
 
 log "running MR job WITHOUT combiner..."

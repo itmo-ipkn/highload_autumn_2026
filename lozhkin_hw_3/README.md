@@ -11,25 +11,27 @@
 
 ## Запуск
 
-```bash
-# всё сразу (Hadoop init и Redis load отработают и завершатся сами)
+# 1. Включить Rosetta в Docker Desktop (Settings → General) и дождаться перезапуска (на MacOS Apple Silicon)
+
+# 2. Чистый старт: убрать частичные данные неудачного запуска
+docker compose down -v
+docker compose build
 docker compose up -d
 
-# следить за одноразовыми сервисами
-docker compose logs -f hadoop-init
-docker compose logs -f redis-load
-```
+# 3. Дождаться init и забрать артефакты
+docker compose logs -f hadoop-init    
+# ждать "DONE. Artifacts are in ./out"
 
 Первый старт: генерация 250 МБ CSV (~30 с), заливка в HDFS, два MR-запуска (~2–5 мин), налив 10 млн строк в ClickHouse (~1–3 мин), нагрузочный тест Redis (~1–2 мин).
 
 Отчёты и артефакты для скриншотов складываются в `./out`:
 
-| Файл | Что это |
-|---|---|
-| `1_fsck_ok.txt` | fsck с блоками и локациями реплик (часть 1.2) |
-| `2_job_no_combiner.log`, `2_counters_no_combiner.txt`, `2_result_no_combiner.txt` | задача без combiner |
-| `3_job_combiner.log`, `3_counters_combiner.txt`, `3_result_combiner.txt` | задача с combiner |
-| `5_redis_load_report.txt` | отчёт нагрузочного теста Redis |
+| Файл                                                                              | Что это                                       |
+|---                                                                                |---                                            |
+| `1_fsck_ok.txt`                                                                   | fsck с блоками и локациями реплик (часть 1.2) |
+| `2_job_no_combiner.log`, `2_counters_no_combiner.txt`, `2_result_no_combiner.txt` | задача без combiner                           |
+| `3_job_combiner.log`, `3_counters_combiner.txt`, `3_result_combiner.txt`          | задача с combiner                             |
+| `5_redis_load_report.txt`                                                         | отчёт нагрузочного теста Redis                |
 
 ## Часть 1. Hadoop и MapReduce
 
@@ -144,7 +146,7 @@ docker compose logs -f redis-load   # дождаться завершения
 cat out/5_redis_load_report.txt
 ```
 
-Скриншоты: (1) вывод `out/5_redis_load_report.txt` с Allowed/Denied и latency-перцентиль; (2) вывод `docker compose exec redis redis-cli -a "$REDIS_PASSWORD" --scan --pattern 'rl:*' | head` и TTL ключей (`TTL rl:0`) — показывает механику окна; (3) вывод `docker compose exec redis redis-cli -a "$REDIS_PASSWORD" INFO stats` с `evicted_keys`, `keyspace_hits`, `total_commands_processed` — подтверждение AOF (`CONFIG GET appendonly`).
+Скриншоты: (1) вывод `out/5_redis_load_report.txt` с Allowed/Denied и latency-перцентиль; (2) вывод `docker compose exec redis redis-cli --scan --pattern 'rl:*' | head` и TTL ключей (`TTL rl:0`) — показывает механику окна; (3) вывод `docker compose exec redis redis-cli INFO stats` с `evicted_keys`, `keyspace_hits`, `total_commands_processed` — подтверждение AOF (`CONFIG GET appendonly`).
 
 ## Траблшутинг
 

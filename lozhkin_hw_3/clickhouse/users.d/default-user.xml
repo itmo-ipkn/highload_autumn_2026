@@ -1,8 +1,8 @@
 <clickhouse>
-    <!-- Пароль пользователя default: sha256 от строки из .env -->
+    <!-- Пароль пользователя default: sha256 от CLICKHOUSE_PASSWORD из .env -->
     <users>
         <default>
-            <password_sha256_hex>fe50f3f981061d76dbcbcb7d371004da5876a99482c296829d2a004a4bd617a4</password_sha256_hex>
+            <password_sha256_hex>be06dfd9ddd696b0c40d66bdb7cd665a2e7d624fdc52ede013ac6d9dcdbc7cbb</password_sha256_hex>
             <networks><ip>::/0</ip></networks>
             <profile>default</profile>
             <quota>default</quota>
