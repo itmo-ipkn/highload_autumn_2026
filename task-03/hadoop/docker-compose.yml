@@ -1,0 +1,96 @@
+services:
+  namenode:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["hdfs", "namenode"]
+    volumes:
+      - namenode-data:/tmp/hadoop-hadoop/dfs/name
+
+  datanode1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["hdfs", "datanode"]
+    volumes:
+      - datanode1-data:/tmp/hadoop-hadoop/dfs/data
+    depends_on:
+      - namenode
+
+  datanode2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["hdfs", "datanode"]
+    volumes:
+      - datanode2-data:/tmp/hadoop-hadoop/dfs/data
+    depends_on:
+      - namenode
+
+  datanode3:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["hdfs", "datanode"]
+    volumes:
+      - datanode3-data:/tmp/hadoop-hadoop/dfs/data
+    depends_on:
+      - namenode
+
+  init:
+    build:
+      context: .
+      dockerfile: Dockerfile.init
+    depends_on:
+      - namenode
+      - datanode1
+      - datanode2
+      - datanode3
+    profiles: ["init"]
+    volumes:
+      - init-data:/data
+    command: ["/bin/bash", "/scripts/init-hdfs.sh"]
+  
+  format-namenode:
+    build:
+      context: .
+      dockerfile: Dockerfile.format
+    profiles: ["format"]
+    volumes:
+      - namenode-data:/tmp/hadoop-hadoop/dfs/name
+    command: ["/bin/bash", "/scripts/format-namenode.sh"]
+  
+  chown-datanode-volumes:
+    build:
+      context: .
+      dockerfile: Dockerfile.chown
+    profiles: ["chown"]
+    volumes:
+      - datanode1-data:/dn1
+      - datanode2-data:/dn2
+      - datanode3-data:/dn3
+    entrypoint: ["/bin/bash", "/scripts/chown-datanode-volumes.sh"]
+  
+  mapreduce:
+    build:
+      context: .
+      dockerfile: Dockerfile.mr
+    profiles: ["mr"]
+    depends_on:
+      - namenode
+      - datanode1
+      - datanode2
+      - datanode3
+    environment:
+      HADOOP_USER_NAME: hadoop
+      INPUT: /data/events.csv
+      OUTPUT: /user/hadoop/mr-out-no-combiner
+      USE_COMBINER: "0"
+    command: ["/bin/bash", "/scripts/run-mr.sh"]
+
+volumes:
+  namenode-data:
+  datanode1-data:
+  datanode2-data:
+  datanode3-data:
+  init-data:

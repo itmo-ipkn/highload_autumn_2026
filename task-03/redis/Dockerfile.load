@@ -1,0 +1,17 @@
+FROM python:3.12-slim
+
+WORKDIR /work
+
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+
+RUN useradd --create-home --uid 1000 appuser
+
+COPY requirements-load.txt .
+RUN pip install --no-cache-dir -r requirements-load.txt
+
+COPY scripts/load_test.py .
+
+USER appuser
+
+CMD ["python", "load_test.py"]

@@ -1,0 +1,41 @@
+services:
+  redis:
+    image: redis:8.12
+    command: >
+      redis-server
+      --appendonly yes
+      --appendfsync everysec
+      --maxmemory 64mb
+      --maxmemory-policy volatile-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      RATE_LIMIT_WINDOW_SECONDS: "60"
+      RATE_LIMIT_MAX: "100"
+    depends_on:
+      redis:
+        condition: service_healthy
+  
+  load_test:
+    build:
+      context: .
+      dockerfile: Dockerfile.load
+    environment:
+      BASE_URL: http://api:8000
+      TOTAL: "3000"
+      CONCURRENCY: "100"
+      CLIENT_ID: load-test
+      RATE_LIMIT_MAX: "100"
+    profiles:
+      - test
