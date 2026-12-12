@@ -39,6 +39,7 @@ docker compose logs -f hadoop-init
 | `6_ch_queries.txt`                                                                | отчет по Clickhouse                           |
 | `fsck_*.txt`                                                                      | результаты эксперимента с остановкой ноды HDFS|
 
+
 ## Часть 1. Hadoop и MapReduce
 
 ### Конфигурация
@@ -160,3 +161,4 @@ cat out/5_redis_load_report.txt
 ## [Cкриншоты с результатами](./img)
 
 ## Скринкаст расположен здесь https://disk.yandex.ru/i/KpYbQei6ZNrniA
+
