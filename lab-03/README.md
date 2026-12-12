@@ -1,23 +1,33 @@
 
 # 1 часть
 
+```bash
 ./scripts/generate_dataset.sh
 docker compose -f docker-compose.part1.yml up -d --build
 docker compose -f docker-compose.part1.yml logs -f init
+```
 
-![img.png](../screenshots/img.png)
+![img.png](screenshots/img.png)
 ![img_1.png](../screenshots/img_1.png)
 
+```bash
 ./scripts/capture_evidence.sh
+```
 
 Входной CSV занял 8 блоков HDFS: семь по 32 MiB и последний в 12 байт
 
 ![img_4.png](../screenshots/img_4.png)
 
+```bash
 docker compose -f docker-compose.part1.yml run --rm job_no_combiner
+```
+
 ![img_13.png](../screenshots/img_13.png)
 
+```bash
 docker compose -f docker-compose.part1.yml run --rm job_with_combiner
+```
+
 ![img_14.png](../screenshots/img_14.png)
 
 ## Результат:
@@ -28,25 +38,37 @@ Combiner уменьшил число пар, переданных reducer, но 
 
 При трёх живых копиях каждого из блоков потеря одной из нод будет означать N недореплицированных блоков, но ни одного потерянного. SHA-256 и результат задачи не изменятся
 
+```bash
 docker compose -f docker-compose.part1.yml stop datanode2
+```
+
+```bash
 ./scripts/capture_evidence.sh
+```
+
 ![img_17.png](../screenshots/img_17.png)
 ![img_18.png](../screenshots/img_18.png)
 ![img_19.png](../screenshots/img_19.png)
 
+```bash
 docker compose -f docker-compose.part1.yml start datanode2
+```
 
 ## Результат
 
 После обнаружения отказа у всех восьми блоков осталось по две реплики; чтение до EOF и задача прошли. После возврата узла на прежнем томе каждый блок снова имел три живые реплики
 
+```bash
 docker compose -f docker-compose.part1.yml down -v
+```
 
 # 2 часть
 
+```bash
 cp .env.example .env
 docker compose -f docker-compose.part2.yml up -d
 docker compose -f docker-compose.part2.yml logs -f clickhouse
+```
 
 ![img_5.png](../screenshots/img_5.png)
 
@@ -95,22 +117,30 @@ order by country;
 
 ![img_12.png](../screenshots/img_12.png)
 
+```bash
 docker compose -f docker-compose.part2.yml down -v
+```
 
 Результат: созданные пользователь с ограничениями может читать данные, но не вставлять новые. Распределение данных по типам и датам генерацией прошло равномерно, аналитические запросы показывают ожидаемый результат
 
 # 3 часть
 
+```bash
 docker compose -f docker-compose.part3.yml up -d
+```
 
 ![img_16.png](../screenshots/img_16.png)
 
+```bash
 docker compose -f docker-compose.part3.yml logs -f redis
 docker compose -f docker-compose.part3.yml logs -f redis_init
+```
 
 ![img_15.png](../screenshots/img_15.png)
 
+```bash
 ./scripts/redis_evidence.sh
+```
 
 Сценарий 1: ограничитель частоты запросов (rate limiter) на INCR + EXPIRE:
 лимит 10 запросов в минуту на пользователя, нагрузка: 50 пользователей × 100 запросов
@@ -121,4 +151,6 @@ docker compose -f docker-compose.part3.yml logs -f redis_init
 
 ![img_20.png](../screenshots/img_20.png)
 
+```bash
 docker compose -f docker-compose.part3.yml down -v
+```
