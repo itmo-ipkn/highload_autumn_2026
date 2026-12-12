@@ -1,0 +1,163 @@
+x-hadoop-env: &hadoop-env
+  CORE-SITE.XML_fs.defaultFS: "hdfs://namenode:8020"
+
+  HDFS-SITE.XML_dfs.replication: "3"
+  HDFS-SITE.XML_dfs.blocksize: "33554432"
+
+  HDFS-SITE.XML_dfs.namenode.name.dir: "file:///data/name"
+  HDFS-SITE.XML_dfs.datanode.data.dir: "file:///data/blocks"
+
+  HDFS-SITE.XML_dfs.namenode.http-address: "0.0.0.0:9870"
+
+  HDFS-SITE.XML_dfs.heartbeat.interval: "2"
+  HDFS-SITE.XML_dfs.namenode.heartbeat.recheck-interval: "5000"
+
+x-hadoop-common: &hadoop-common
+  image: apache/hadoop:3.5.0
+  environment: *hadoop-env
+
+x-datanode-common: &datanode-common
+  <<: *hadoop-common
+  command: [ "hdfs", "datanode" ]
+  depends_on:
+    namenode:
+      condition: service_healthy
+
+services:
+  hdfs-loader:
+    <<: *hadoop-common
+    command: [ "bash", "/scripts/init.sh" ]
+    volumes:
+      - generated-data:/generated:ro
+      - ./hadoop/scripts/init.sh:/scripts/init.sh:ro
+    depends_on:
+      event-generator:
+        condition: service_completed_successfully
+      namenode:
+        condition: service_healthy
+      datanode-1:
+        condition: service_started
+      datanode-2:
+        condition: service_started
+      datanode-3:
+        condition: service_started
+    restart: "no"
+
+  event-generator:
+    image: hw3-events:local
+    command: ["generate"]
+    build:
+      context: .
+      dockerfile: hadoop/Dockerfile
+    volumes:
+      - generated-data:/generated
+    restart: "no"
+
+  mapreduce:
+    image: hw3-events:local
+    pull_policy: never
+    environment:
+      HADOOP_USER_NAME: hadoop
+    command: ["compare"]
+    depends_on:
+      hdfs-loader:
+        condition: service_completed_successfully
+    restart: "no"
+
+  hdfs-init:
+    image: apache/hadoop:3.5.0
+    user: root
+    entrypoint: [ "/bin/bash", "-ec" ]
+    command:
+      - |
+        chown hadoop /volumes/nn
+        chown hadoop /volumes/dn1
+        chown hadoop /volumes/dn2
+        chown hadoop /volumes/dn3
+    volumes:
+      - nn-data:/volumes/nn
+      - dn1-data:/volumes/dn1
+      - dn2-data:/volumes/dn2
+      - dn3-data:/volumes/dn3
+    restart: "no"
+
+  namenode:
+    <<: *hadoop-common
+    hostname: namenode
+    environment:
+      <<: *hadoop-env
+      ENSURE_NAMENODE_DIR: "/data/name"
+    command: [ "hdfs", "namenode" ]
+    ports:
+      - "127.0.0.1:9870:9870"
+    volumes:
+      - nn-data:/data
+    depends_on:
+      hdfs-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [ "CMD", "hdfs", "dfsadmin", "-safemode", "get" ]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 30s
+
+  datanode-1:
+    <<: *datanode-common
+    hostname: datanode-1
+    volumes:
+      - dn1-data:/data
+
+  datanode-2:
+    <<: *datanode-common
+    hostname: datanode-2
+    volumes:
+      - dn2-data:/data
+
+  datanode-3:
+    <<: *datanode-common
+    hostname: datanode-3
+    volumes:
+      - dn3-data:/data
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8.3.66
+    environment:
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-hw3-local-admin}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/init:/docker-entrypoint-initdb.d:ro
+      - ./clickhouse/queries:/queries:ro
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --password \"$$CLICKHOUSE_PASSWORD\" --query 'SELECT count() FROM default.events' | grep -qx 10000000"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+
+  redis:
+    image: redis:7.4.2-bookworm
+    command: ["redis-server", "/etc/redis/redis.conf"]
+    volumes:
+      - redis-data:/data
+      - ./redis/redis.conf:/etc/redis/redis.conf:ro
+      - ./redis/load.sh:/scripts/load.sh:ro
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  redis-data:
+  clickhouse-data:
+  nn-data:
+  dn1-data:
+  dn2-data:
+  dn3-data:
+  generated-data:
