@@ -35,7 +35,7 @@ case "$1" in
         hdfs dfs -stat '%b bytes, block size %o, replication %r' /input/events.csv
         ;;
     *)
-        echo "Expected namenode or datanode" >&2
+        echo "Expected namenode, datanode or init" >&2
         exit 2
         ;;
 esac
