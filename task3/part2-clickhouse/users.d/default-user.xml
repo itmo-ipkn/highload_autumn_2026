@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Пароль пользователя default, отличный от пустого.
+     default определён в users.xml (readonly-хранилище), поэтому задаём хеш
+     через users.d. Атрибут replace="replace" полностью заменяет элемент <users>,
+     чтобы не конфликтовать с <password/> из базового users.xml.
+     Хеш = sha256('D3fau1t_N0tEmpty!2026'). -->
+<clickhouse>
+    <users replace="replace">
+        <default>
+            <password_sha256_hex>7efbfbeea1f837da1f6759733aa7eae1ffeecdbdda4e84fdec31c74c0cf7d904</password_sha256_hex>
+            <access_management>1</access_management>
+            <networks>
+                <ip>::/0</ip>
+            </networks>
+            <profile>default</profile>
+            <quota>default</quota>
+        </default>
+    </users>
+</clickhouse>

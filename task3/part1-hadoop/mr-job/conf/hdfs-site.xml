@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Настройки HDFS: репликация 3 и мелкий блок, чтобы файл бился на много блоков -->
+<configuration>
+  <property>
+    <name>dfs.replication</name>
+    <value>3</value>
+  </property>
+  <property>
+    <name>dfs.blocksize</name>
+    <value>33554432</value> <!-- 32 МБ -->
+  </property>
+  <property>
+    <name>dfs.namenode.name.dir</name>
+    <value>/data/namenode</value>
+  </property>
+  <property>
+    <name>dfs.datanode.data.dir</name>
+    <value>/data/datanode</value>
+  </property>
+  <property>
+    <name>dfs.datanode.use.datanode.hostname</name>
+    <value>false</value>
+  </property>
+  <property>
+    <name>dfs.client.use.datanode.hostname</name>
+    <value>false</value>
+  </property>
+  <!-- Разрешаем запись от любого пользователя (лабораторная среда) -->
+  <property>
+    <name>dfs.permissions.enabled</name>
+    <value>false</value>
+  </property>
+  <!-- Быстрее замечаем пропажу DataNode в эксперименте -->
+  <property>
+    <name>dfs.namenode.heartbeat.recheck-interval</name>
+    <value>5000</value>
+  </property>
+  <property>
+    <name>dfs.heartbeat.interval</name>
+    <value>3</value>
+  </property>
+  <property>
+    <name>dfs.namenode.stale.datanode.interval</name>
+    <value>10000</value>
+  </property>
+</configuration>

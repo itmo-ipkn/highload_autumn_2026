@@ -1,0 +1,97 @@
+-rw-r--r-- 1 root root 9534 Dec 12 04:58 /opt/jobs/events-mr-job.jar
+=== Running job with combiner=true output=/jobs/out/events-with-combiner-1797053947 ===
+2026-12-12 05:39:13 INFO  DefaultNoHARMFailoverProxyProvider:64 - Connecting to ResourceManager at resourcemanager/172.20.0.7:8032
+2026-12-12 05:39:14 INFO  JobResourceUploader:907 - Disabling Erasure Coding for path: /tmp/hadoop-yarn/staging/root/.staging/job_1797051525323_0001
+2026-12-12 05:39:14 INFO  FileInputFormat:302 - Total input files to process : 1
+2026-12-12 05:39:14 INFO  JobSubmitter:203 - number of splits:8
+2026-12-12 05:39:15 INFO  JobSubmitter:299 - Submitting tokens for job: job_1797051525323_0001
+2026-12-12 05:39:15 INFO  JobSubmitter:300 - Executing with tokens: []
+2026-12-12 05:39:15 INFO  Configuration:2898 - resource-types.xml not found
+2026-12-12 05:39:15 INFO  ResourceUtils:476 - Unable to find 'resource-types.xml'.
+2026-12-12 05:39:16 INFO  YarnClientImpl:356 - Submitted application application_1797051525323_0001
+2026-12-12 05:39:16 INFO  Job:1681 - The url to track the job: http://resourcemanager:8088/proxy/application_1797051525323_0001/
+2026-12-12 05:39:16 INFO  Job:1726 - Running job: job_1797051525323_0001
+2026-12-12 05:39:24 INFO  Job:1747 - Job job_1797051525323_0001 running in uber mode : false
+2026-12-12 05:39:24 INFO  Job:1754 -  map 0% reduce 0%
+2026-12-12 05:39:34 INFO  Job:1754 -  map 13% reduce 0%
+2026-12-12 05:39:37 INFO  Job:1754 -  map 25% reduce 0%
+2026-12-12 05:39:39 INFO  Job:1754 -  map 38% reduce 0%
+2026-12-12 05:39:43 INFO  Job:1754 -  map 63% reduce 0%
+2026-12-12 05:39:46 INFO  Job:1754 -  map 75% reduce 0%
+2026-12-12 05:39:48 INFO  Job:1754 -  map 88% reduce 0%
+2026-12-12 05:39:49 INFO  Job:1754 -  map 100% reduce 0%
+2026-12-12 05:39:50 INFO  Job:1754 -  map 100% reduce 100%
+2026-12-12 05:39:51 INFO  Job:1765 - Job job_1797051525323_0001 completed successfully
+2026-12-12 05:39:51 INFO  Job:1772 - Counters: 57
+	File System Counters
+		FILE: Number of bytes read=1044
+		FILE: Number of bytes written=3106324
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+		HDFS: Number of bytes read=266112113
+		HDFS: Number of bytes written=124
+		HDFS: Number of read operations=34
+		HDFS: Number of large read operations=0
+		HDFS: Number of write operations=4
+		HDFS: Number of bytes read erasure-coded=0
+	Job Counters 
+		Killed map tasks=1
+		Launched map tasks=8
+		Launched reduce tasks=2
+		Rack-local map tasks=8
+		Total time spent by all maps in occupied slots (ms)=175874
+		Total time spent by all reduces in occupied slots (ms)=29872
+		Total time spent by all map tasks (ms)=87937
+		Total time spent by all reduce tasks (ms)=14936
+		Total vcore-milliseconds taken by all map tasks=87937
+		Total vcore-milliseconds taken by all reduce tasks=14936
+		Total megabyte-milliseconds taken by all map tasks=90047488
+		Total megabyte-milliseconds taken by all reduce tasks=15294464
+	Map-Reduce Framework
+		Map input records=5000001
+		Map output records=4994985
+		Map output bytes=113838365
+		Map output materialized bytes=1128
+		Input split bytes=864
+		Combine input records=4994985
+		Combine output records=40
+		Reduce input groups=5
+		Reduce shuffle bytes=1128
+		Reduce input records=40
+		Reduce output records=5
+		Spilled Records=80
+		Shuffled Maps =16
+		Failed Shuffles=0
+		Merged Map outputs=16
+		GC time elapsed (ms)=3576
+		CPU time spent (ms)=26170
+		Physical memory (bytes) snapshot=4946219008
+		Virtual memory (bytes) snapshot=26133118976
+		Total committed heap usage (bytes)=4856479744
+		Peak Map Physical memory (bytes)=589496320
+		Peak Map Virtual memory (bytes)=2614743040
+		Peak Reduce Physical memory (bytes)=245190656
+		Peak Reduce Virtual memory (bytes)=2619924480
+	Shuffle Errors
+		BAD_ID=0
+		CONNECTION=0
+		IO_ERROR=0
+		WRONG_LENGTH=0
+		WRONG_MAP=0
+		WRONG_REDUCE=0
+	File Input Format Counters 
+		Bytes Read=266111249
+	File Output Format Counters 
+		Bytes Written=124
+	ru.hse.hw.events.EventTypeAmountJob$EventCounters
+		BAD_RECORDS=5015
+		GOOD_RECORDS=4994985
+enable.combiner=true
+=== Job result (aggregated by type) ===
+purchase	623926	107168253.73
+view	1874186	0.00
+add_to_cart	623848	107324127.65
+click	1665010	0.00
+refund	208015	35404263.58
+JOB_DONE output=/jobs/out/events-with-combiner-1797053947

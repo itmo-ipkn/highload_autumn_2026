@@ -1,0 +1,16 @@
+Load: threads=8 opsPerThread=5000 limit=100/60s users=200
+=== RESULTS ===
+total_ops        : 40000
+allowed          : 20000 (50,0%)
+rejected         : 20000 (50,0%)
+errors           : 0
+elapsed_ms       : 4258
+throughput_rps   : 9394
+latency_avg_us   : 844
+latency_max_us   : 100256
+=== REDIS STATE ===
+used_memory: used_memory_human:1.34M
+evicted_keys:0
+200 keys with ratelimit prefix live
+aof_enabled:1
+aof_rewrite_in_progress:0

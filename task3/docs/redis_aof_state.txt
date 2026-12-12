@@ -1,0 +1,5 @@
+aof_enabled:1
+aof_current_size:4062613
+used_memory_human:1.04M
+maxmemory_human:256.00M
+maxmemory_policy:allkeys-lru

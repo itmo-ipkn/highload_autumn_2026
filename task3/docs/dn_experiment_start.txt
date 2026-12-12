@@ -1,0 +1,32 @@
+===== STARTING datanode3 =====
+time="2026-12-12T07:56:20+03:00" level=warning msg="C:\\Users\\kito4\\IdeaProjects\\highloadtask1\\task3\\part1-hadoop\\docker-compose.yaml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container hadoop-namenode Waiting 
+ Container hadoop-namenode Healthy 
+ Container hadoop-datanode3 Starting 
+ Container hadoop-datanode3 Started 
+
+===== Ждём восстановления репликации (до 8 минут) =====
+[1]  Under-replicated blocks:	0 (0.0 %) The filesystem under path '/data/events/events.csv' is HEALTHY 
+===== РЕПЛИКАЦИЯ ВОССТАНОВЛЕНА =====
+
+===== fsck AFTER RESTORE (ожидаем HEALTHY, Live_repl=3) =====
+Connecting to namenode via http://namenode:9870/fsck?ugi=root&files=1&blocks=1&locations=1&path=%2Fdata%2Fevents%2Fevents.csv
+FSCK started by root (auth:SIMPLE) from /172.20.0.9 for path /data/events/events.csv at Sat Dec 12 04:56:45 UTC 2026
+
+/data/events/events.csv 265193745 bytes, replicated: replication=3, 8 block(s):  OK
+0. BP-339313316-172.20.0.4-1797048159283:blk_1073741862_1038 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.20.0.3:9866,DS-77db637a-09d7-4a1a-a028-5362612a2f8d,DISK], DatanodeInfoWithStorage[172.20.0.2:9866,DS-8cb9a8d6-8250-418d-8ecd-19f7b8496e50,DISK], DatanodeInfoWithStorage[172.20.0.4:9866,DS-34ae98cb-1791-41fd-9ca5-743205cbb99c,DISK]]
+1. BP-339313316-172.20.0.4-1797048159283:blk_1073741863_1039 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.20.0.2:9866,DS-8cb9a8d6-8250-418d-8ecd-19f7b8496e50,DISK], DatanodeInfoWithStorage[172.20.0.3:9866,DS-77db637a-09d7-4a1a-a028-5362612a2f8d,DISK], DatanodeInfoWithStorage[172.20.0.4:9866,DS-34ae98cb-1791-41fd-9ca5-743205cbb99c,DISK]]
+2. BP-339313316-172.20.0.4-1797048159283:blk_1073741864_1040 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.20.0.2:9866,DS-8cb9a8d6-8250-418d-8ecd-19f7b8496e50,DISK], DatanodeInfoWithStorage[172.20.0.3:9866,DS-77db637a-09d7-4a1a-a028-5362612a2f8d,DISK], DatanodeInfoWithStorage[172.20.0.4:9866,DS-34ae98cb-1791-41fd-9ca5-743205cbb99c,DISK]]
+3. BP-339313316-172.20.0.4-1797048159283:blk_1073741865_1041 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.20.0.3:9866,DS-77db637a-09d7-4a1a-a028-5362612a2f8d,DISK], DatanodeInfoWithStorage[172.20.0.2:9866,DS-8cb9a8d6-8250-418d-8ecd-19f7b8496e50,DISK], DatanodeInfoWithStorage[172.20.0.4:9866,DS-34ae98cb-1791-41fd-9ca5-743205cbb99c,DISK]]
+4. BP-339313316-172.20.0.4-1797048159283:blk_1073741866_1042 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.20.0.3:9866,DS-77db637a-09d7-4a1a-a028-5362612a2f8d,DISK], DatanodeInfoWithStorage[172.20.0.2:9866,DS-8cb9a8d6-8250-418d-8ecd-19f7b8496e50,DISK], DatanodeInfoWithStorage[172.20.0.4:9866,DS-34ae98cb-1791-41fd-9ca5-743205cbb99c,DISK]]
+5. BP-339313316-172.20.0.4-1797048159283:blk_1073741867_1043 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.20.0.2:9866,DS-8cb9a8d6-8250-418d-8ecd-19f7b8496e50,DISK], DatanodeInfoWithStorage[172.20.0.3:9866,DS-77db637a-09d7-4a1a-a028-5362612a2f8d,DISK], DatanodeInfoWithStorage[172.20.0.4:9866,DS-34ae98cb-1791-41fd-9ca5-743205cbb99c,DISK]]
+6. BP-339313316-172.20.0.4-1797048159283:blk_1073741868_1044 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.20.0.3:9866,DS-77db637a-09d7-4a1a-a028-5362612a2f8d,DISK], DatanodeInfoWithStorage[172.20.0.2:9866,DS-8cb9a8d6-8250-418d-8ecd-19f7b8496e50,DISK], DatanodeInfoWithStorage[172.20.0.4:9866,DS-34ae98cb-1791-41fd-9ca5-743205cbb99c,DISK]]
+7. BP-339313316-172.20.0.4-1797048159283:blk_1073741869_1045 len=30312721 Live_repl=3  [DatanodeInfoWithStorage[172.20.0.3:9866,DS-77db637a-09d7-4a1a-a028-5362612a2f8d,DISK], DatanodeInfoWithStorage[172.20.0.2:9866,DS-8cb9a8d6-8250-418d-8ecd-19f7b8496e50,DISK], DatanodeInfoWithStorage[172.20.0.4:9866,DS-34ae98cb-1791-41fd-9ca5-743205cbb99c,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	3
+
+
+The filesystem under path '/data/events/events.csv' is HEALTHY
+START_EXPERIMENT_DONE

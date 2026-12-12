@@ -1,0 +1,39 @@
+
+# Часть 2: ClickHouse с фиксированной версией, именованным volume и init-SQL.
+# Поднимается одной командой: docker compose up -d
+
+services:
+  clickhouse:
+    # Фиксированная версия, не latest
+    image: clickhouse/clickhouse-server:24.8.14.39
+    container_name: clickhouse-server
+    hostname: clickhouse
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    environment:
+      # Пароль default задан sha256-хешем в users.d/default-user.xml (не plaintext).
+      # CLICKHOUSE_SKIP_USER_SETUP=1 — чтобы entrypoint не пытался перезаписать
+      # users.d (он read-only) своим plaintext-паролем.
+      # CLICKHOUSE_PASSWORD нужен только init-скриптам для подключения от default.
+      CLICKHOUSE_SKIP_USER_SETUP: "1"
+      CLICKHOUSE_PASSWORD: "D3fau1t_N0tEmpty!2026"
+      TZ: Europe/Moscow
+    ports:
+      - "8123:8123"   # HTTP
+      - "9000:9000"   # Native TCP
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./sql:/docker-entrypoint-initdb.d:ro
+      - ./users.d:/etc/clickhouse-server/users.d:ro
+      - ./logs:/var/log/clickhouse-server
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- 'http://localhost:8123/ping' | grep -q Ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+volumes:
+  clickhouse_data:

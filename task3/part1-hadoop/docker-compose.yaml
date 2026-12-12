@@ -1,0 +1,248 @@
+
+# Часть 1: HDFS (1 NameNode + 3 DataNode) + init-сервисы + YARN для MapReduce.
+# Все сервисы поднимаются одной командой `docker compose up -d`;
+# ручная настройка не требуется.
+
+x-hadoop-common-env: &hadoop-common-env
+  # Куда писать логи и pid (внутри контейнера)
+  HADOOP_LOG_DIR: /var/log/hadoop
+  # JVM ходит наружу только если ей явно разрешить (иначе warning)
+  HADOOP_OPTS: "-Djava.net.preferIPv4Stack=true"
+
+x-hadoop-volumes: &hadoop-volumes
+  - ./mr-job/conf:/opt/hadoop-etc:ro
+  - hadoop_logs:/var/log/hadoop
+
+services:
+  # ------------------------------------------------------------------ namenode
+  namenode:
+    image: apache/hadoop:3.4.1
+    container_name: hadoop-namenode
+    hostname: namenode
+    user: root
+    environment:
+      <<: *hadoop-common-env
+      # Роль контейнера: convenience-образ запускает hdfs namenode
+      ENSURE_NAMENODE_DIR: "/data/namenode"
+    command: >
+      bash -c "
+        cp /opt/hadoop-etc/*.xml /opt/hadoop/etc/hadoop/ &&
+        if [ ! -f /data/namenode/current/VERSION ]; then
+          echo 'NameNode is not formatted, formatting...';
+          hdfs namenode -format -nonInteractive </dev/null;
+        fi;
+        hdfs namenode"
+    ports:
+      - "9870:9870"   # Web UI NameNode
+      - "9100:9000"   # fs.defaultFS (наружу; 9000 занят ClickHouse native TCP)
+    volumes:
+      - namenode_data:/data/namenode
+      - ./mr-job/conf:/opt/hadoop-etc:ro
+      - hadoop_logs:/var/log/hadoop
+      - ./scripts:/scripts:ro
+      - job_jar:/opt/jobs:ro
+    networks:
+      - hadoopnet
+    healthcheck:
+      test: ["CMD-SHELL", "hdfs dfsadmin -report >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+  # ----------------------------------------------------------------- datanodes
+  datanode1:
+    image: apache/hadoop:3.4.1
+    container_name: hadoop-datanode1
+    hostname: datanode1
+    user: root
+    environment: *hadoop-common-env
+    command: >
+      bash -c "
+        cp /opt/hadoop-etc/*.xml /opt/hadoop/etc/hadoop/ &&
+        hdfs datanode"
+    volumes:
+      - datanode1_data:/data/datanode
+      - ./mr-job/conf:/opt/hadoop-etc:ro
+      - hadoop_logs:/var/log/hadoop
+    networks:
+      - hadoopnet
+    depends_on:
+      namenode:
+        condition: service_healthy
+
+  datanode2:
+    image: apache/hadoop:3.4.1
+    container_name: hadoop-datanode2
+    hostname: datanode2
+    user: root
+    environment: *hadoop-common-env
+    command: >
+      bash -c "
+        cp /opt/hadoop-etc/*.xml /opt/hadoop/etc/hadoop/ &&
+        hdfs datanode"
+    volumes:
+      - datanode2_data:/data/datanode
+      - ./mr-job/conf:/opt/hadoop-etc:ro
+      - hadoop_logs:/var/log/hadoop
+    networks:
+      - hadoopnet
+    depends_on:
+      namenode:
+        condition: service_healthy
+
+  datanode3:
+    image: apache/hadoop:3.4.1
+    container_name: hadoop-datanode3
+    hostname: datanode3
+    user: root
+    environment: *hadoop-common-env
+    command: >
+      bash -c "
+        cp /opt/hadoop-etc/*.xml /opt/hadoop/etc/hadoop/ &&
+        hdfs datanode"
+    volumes:
+      - datanode3_data:/data/datanode
+      - ./mr-job/conf:/opt/hadoop-etc:ro
+      - hadoop_logs:/var/log/hadoop
+    networks:
+      - hadoopnet
+    depends_on:
+      namenode:
+        condition: service_healthy
+
+  # ---------------------------------------------------------------------- YARN
+  resourcemanager:
+    image: apache/hadoop:3.4.1
+    container_name: hadoop-resourcemanager
+    hostname: resourcemanager
+    user: root
+    environment: *hadoop-common-env
+    command: >
+      bash -c "
+        cp /opt/hadoop-etc/*.xml /opt/hadoop/etc/hadoop/ &&
+        yarn resourcemanager"
+    ports:
+      - "8088:8088"   # Web UI ResourceManager
+    volumes:
+      - ./mr-job/conf:/opt/hadoop-etc:ro
+      - hadoop_logs:/var/log/hadoop
+    networks:
+      - hadoopnet
+    depends_on:
+      namenode:
+        condition: service_healthy
+
+  nodemanager:
+    image: apache/hadoop:3.4.1
+    container_name: hadoop-nodemanager
+    hostname: nodemanager
+    user: root
+    environment: *hadoop-common-env
+    command: >
+      bash -c "
+        cp /opt/hadoop-etc/*.xml /opt/hadoop/etc/hadoop/ &&
+        yarn nodemanager"
+    volumes:
+      - ./mr-job/conf:/opt/hadoop-etc:ro
+      - hadoop_logs:/var/log/hadoop
+    networks:
+      - hadoopnet
+    depends_on:
+      - resourcemanager
+
+  # ------------------------------------------------------- job history server
+  jobhistory:
+    image: apache/hadoop:3.4.1
+    container_name: hadoop-jobhistory
+    hostname: jobhistory
+    user: root
+    environment: *hadoop-common-env
+    command: >
+      bash -c "
+        cp /opt/hadoop-etc/*.xml /opt/hadoop/etc/hadoop/ &&
+        mapred historyserver"
+    ports:
+      - "19888:19888"
+    volumes:
+      - ./mr-job/conf:/opt/hadoop-etc:ro
+      - hadoop_logs:/var/log/hadoop
+    networks:
+      - hadoopnet
+    depends_on:
+      namenode:
+        condition: service_healthy
+
+  # ------------------------------------------------------- init: генерация CSV
+  # Генерирует events.csv (~260 МБ, 5 млн строк) в общем volume.
+  datagen:
+    image: apache/hadoop:3.4.1
+    container_name: hadoop-datagen
+    user: root
+    restart: "no"
+    environment:
+      ROWS: "5000000"
+    entrypoint: ["bash", "/scripts/gen_events.sh"]
+    volumes:
+      - ./init/gen_events.sh:/scripts/gen_events.sh:ro
+      - shared_input:/data/shared
+    networks:
+      - hadoopnet
+
+  # ------------------------------------------------- init: загрузка CSV в HDFS
+  # Ждёт datagen, кладёт файл в HDFS, создаёт каталоги для jar и job-истории.
+  hdfs-init:
+    image: apache/hadoop:3.4.1
+    container_name: hadoop-hdfs-init
+    hostname: hdfs-init
+    user: root
+    restart: "no"
+    environment:
+      *hadoop-common-env
+    entrypoint: ["bash", "/scripts/hdfs_init.sh"]
+    volumes:
+      - ./init/hdfs_init.sh:/scripts/hdfs_init.sh:ro
+      - shared_input:/data/shared:ro
+      - ./mr-job/conf:/opt/hadoop-etc:ro
+      - hadoop_logs:/var/log/hadoop
+    networks:
+      - hadoopnet
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode1:
+        condition: service_started
+      datanode2:
+        condition: service_started
+      datanode3:
+        condition: service_started
+
+  # ------------------------------------------ init: сборка и загрузка MR-job jar
+  # Собирает Java-проект Maven'ом внутри контейнера и кладёт jar в HDFS,
+  # чтобы yarn jar мог запускать его без локальной сборки на хосте.
+  mr-build:
+    image: maven:3.9-eclipse-temurin-17
+    container_name: hadoop-mr-build
+    user: root
+    restart: "no"
+    entrypoint: ["bash", "-c", "cp -r /src/. /work/ && cd /work && mvn -q package -DskipTests && mkdir -p /out && cp target/*.jar /out/ && ls -la /out"]
+    volumes:
+      - ./mr-job:/src:ro
+      - m2_cache:/root/.m2
+      - job_jar:/out
+    networks:
+      - hadoopnet
+
+networks:
+  hadoopnet:
+    driver: bridge
+
+volumes:
+  namenode_data:
+  datanode1_data:
+  datanode2_data:
+  datanode3_data:
+  hadoop_logs:
+  shared_input:
+  job_jar:
+  m2_cache:
