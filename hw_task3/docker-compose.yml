@@ -1,0 +1,94 @@
+x-hadoop-common: &hadoop-common
+  image: ghcr.io/apache/hadoop:3.4.3
+  user: root
+  entrypoint: ["/bin/bash", "-c"]
+  environment:
+    HADOOP_HEAPSIZE_MAX: "512m"
+
+services:
+  namenode:
+    <<: *hadoop-common
+    hostname: namenode
+    command:
+      - |
+        if [ ! -f /data/namenode/current/VERSION ]; then
+          hdfs namenode -format -nonInteractive
+        fi
+        exec hdfs namenode
+    ports:
+      - "9870:9870"
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - namenode-data:/data/namenode
+
+  datanode-1:
+    <<: *hadoop-common
+    hostname: datanode-1
+    command: ["exec hdfs datanode"]
+    depends_on:
+      - namenode
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode-1-data:/data/datanode
+
+  datanode-2:
+    <<: *hadoop-common
+    hostname: datanode-2
+    command: ["exec hdfs datanode"]
+    depends_on:
+      - namenode
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode-2-data:/data/datanode
+
+  datanode-3:
+    <<: *hadoop-common
+    hostname: datanode-3
+    command: ["exec hdfs datanode"]
+    depends_on:
+      - namenode
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode-3-data:/data/datanode
+
+  hadoop-init:
+    <<: *hadoop-common
+    image: hw3-hadoop-python:3.4.3
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - namenode
+      - datanode-1
+      - datanode-2
+      - datanode-3
+    command: ["bash /app/scripts/init-hdfs.sh"]
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hadoop:/app:ro
+    restart: "no"
+
+  hadoop-worker:
+    <<: *hadoop-common
+    image: hw3-hadoop-python:3.4.3
+    environment:
+      HADOOP_HEAPSIZE_MAX: "1024m"
+    depends_on:
+      hadoop-init:
+        condition: service_completed_successfully
+    command: ["sleep infinity"]
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hadoop:/app:ro
+
+volumes:
+  namenode-data:
+  datanode-1-data:
+  datanode-2-data:
+  datanode-3-data:
