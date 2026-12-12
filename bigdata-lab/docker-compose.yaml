@@ -1,0 +1,132 @@
+name: bigdata-lab
+
+x-hadoop: &hadoop
+  image: apache/hadoop:3.5.0
+  platform: linux/amd64
+  user: root
+  environment: &hadoop-env
+    HADOOP_HEAPSIZE_MAX: "512"
+    CORE-SITE.XML_fs.defaultFS: hdfs://namenode:9000
+    HDFS-SITE.XML_dfs.replication: "3"
+    HDFS-SITE.XML_dfs.blocksize: "33554432"
+    HDFS-SITE.XML_dfs.namenode.name.dir: /data/name
+    HDFS-SITE.XML_dfs.datanode.data.dir: /data/data
+
+services:
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    command: [hdfs, namenode]
+    environment:
+      <<: *hadoop-env
+      ENSURE_NAMENODE_DIR: /data/name/current
+    ports:
+      - "127.0.0.1:9870:9870"
+    volumes:
+      - namenode-data:/data
+    healthcheck:
+      test: [CMD, curl, -fsS, -o, /dev/null, "http://localhost:9870/"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  datanode1:
+    <<: *hadoop
+    hostname: datanode1
+    command: [hdfs, datanode]
+    volumes:
+      - datanode1-data:/data
+
+  datanode2:
+    <<: *hadoop
+    hostname: datanode2
+    command: [hdfs, datanode]
+    volumes:
+      - datanode2-data:/data
+
+  datanode3:
+    <<: *hadoop
+    hostname: datanode3
+    command: [hdfs, datanode]
+    volumes:
+      - datanode3-data:/data
+
+  hdfs-init:
+    <<: *hadoop
+    image: bigdata-lab-init:local
+    build:
+      context: .
+      dockerfile: hadoop/Dockerfile
+    command: [sh, /opt/init-hdfs.sh]
+    environment:
+      <<: *hadoop-env
+      GENERATOR_SEED: "${GENERATOR_SEED:-100}"
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode1:
+        condition: service_started
+      datanode2:
+        condition: service_started
+      datanode3:
+        condition: service_started
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.8.52.10
+    environment:
+      CLICKHOUSE_PASSWORD: "${CLICKHOUSE_PASSWORD:-clickhouse}"
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+      CLICKHOUSE_ALWAYS_RUN_INITDB_SCRIPTS: "1"
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [CMD-SHELL, 'clickhouse-client --host clickhouse --password "$$CLICKHOUSE_PASSWORD" --query "SELECT 1"']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  redis:
+    image: redis:7.4.12-alpine
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory
+      - 64mb
+      - --maxmemory-policy
+      - noeviction
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: [CMD, redis-cli, PING]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+
+  redis-load:
+    profiles: [tools]
+    build:
+      context: .
+      dockerfile: redis/Dockerfile
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  namenode-data:
+  datanode1-data:
+  datanode2-data:
+  datanode3-data:
+  clickhouse-data:
+  redis-data:
