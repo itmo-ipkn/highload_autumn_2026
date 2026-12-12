@@ -31,3 +31,9 @@ awk -f hadoop/generate.awk | wc -c
 docker compose up -d
 docker compose logs hdfs-init -f
 ```
+
+Когда init завершен, проверяем блоки и реплики.
+
+```sh
+./demo.sh hdfs-health
+```
