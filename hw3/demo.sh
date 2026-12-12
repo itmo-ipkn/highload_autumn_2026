@@ -3,6 +3,7 @@ set -eu
 cd "$(dirname "$0")"
 
 hdfs() { docker compose exec -T namenode hdfs "$@"; }
+redis() { docker compose exec -T redis redis-cli "$@"; }
 analyst() {
     docker compose exec -T clickhouse clickhouse-client --user analyst_ro \
         --password ddia_demo_analyst "$@"
