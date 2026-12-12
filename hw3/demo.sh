@@ -21,8 +21,23 @@ case "${1:-}" in
     hourly|top|quantiles)
         analyst --format PrettyCompact --queries-file "/queries/$1.sql"
         ;;
+    redis-load)
+        # Pipeline 20,000 updates to 1,000 members. Each member's last score wins.
+        awk 'BEGIN {
+            for (i = 1; i <= 20000; i++) {
+                member = sprintf("player-%04d", (i-1) % 1000 + 1)
+                printf "*4\r\n$4\r\nZADD\r\n$6\r\nscores\r\n$%d\r\n%d\r\n$%d\r\n%s\r\n", \
+                    length(i), i, length(member), member
+            }
+        }' | redis --pipe
+        printf 'Leaderboard members: '
+        redis ZCARD scores
+        ;;
+    redis-top)
+        redis --no-raw ZREVRANGE scores 0 9 WITHSCORES
+        ;;
     *)
-        echo "Usage: $0 hdfs-health | mapreduce with|without | hourly | top | quantiles" >&2
+        echo "Usage: $0 hdfs-health | mapreduce with|without | hourly | top | quantiles | redis-load | redis-top" >&2
         exit 2
         ;;
 esac
