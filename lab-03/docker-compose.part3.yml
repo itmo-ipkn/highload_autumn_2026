@@ -28,5 +28,4 @@ services:
         condition: service_healthy
     volumes:
       - ./scripts:/opt/lab/scripts:ro
-      - ./tests/artifacts:/artifacts
     command: ["sh", "/opt/lab/scripts/redis_init.sh"]
