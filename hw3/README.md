@@ -103,3 +103,12 @@ docker compose exec -T clickhouse sh -c 'exec clickhouse-client --password "$CLI
 Команда `./demo.sh top` покажет десять пользователей с наибольшей суммой покупок. `./demo.sh quantiles` считает p50, p90 и p99 суммы по странам.
 
 **Ожидаю для квантилей.** У `view` и `click` сумма равна нулю. Вместе они составляют большую часть событий. Поэтому ожидаю нулевой p50 в каждой стране и положительные p90 и p99.
+
+## Redis
+
+```sh
+docker compose up -d redis
+docker compose exec -T redis redis-cli PING
+```
+
+Весь рейтинг лежит в одном ключе `scores`. Если Redis вытеснит этот ключ, исчезнет весь рейтинг. Поэтому при текущем лимите выбрана политика `noeviction`.
