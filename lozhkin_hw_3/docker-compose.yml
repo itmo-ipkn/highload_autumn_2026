@@ -97,30 +97,30 @@ services:
 
   # ---------------- Часть 2: ClickHouse ----------------
   clickhouse:
-    image: clickhouse/clickhouse-server:24.8.14.39
+    image: clickhouse/clickhouse-server:24.8
     restart: unless-stopped
     environment:
       CLICKHOUSE_DB: default
       CLICKHOUSE_USER: default
       CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
     ulimits:
       nofile:
         soft: 262144
         hard: 262144
     ports:
-      - "8123:8123"    # HTTP
-      - "9000:9000"    # native (hadoop RPC наружу не проброшен — конфликта нет)
+      - "8123:8123"
+      - "9000:9000"
     volumes:
       - ch_data:/var/lib/clickhouse
       - ./clickhouse/config.d:/etc/clickhouse-server/config.d:ro
-      - ./clickhouse/users.d:/etc/clickhouse-server/users.d:ro
       - ./clickhouse/sql:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:8123/ping | grep -q Ok || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 60
-      start_period: 600s   # init-скрипты вставляют 10 млн строк
+      start_period: 600s
 
   # ---------------- Часть 3: Redis ----------------
   redis:
