@@ -1,0 +1,65 @@
+x-hadoop: &hadoop
+  image: sapipa-ddia-hw3-hadoop:3.4.2
+  platform: linux/amd64
+  build:
+    context: .
+  init: true
+
+x-datanode: &datanode
+  <<: *hadoop
+  command: ["hdfs", "datanode"]
+  depends_on:
+    - namenode
+
+services:
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    command: ["/opt/hw3/start-namenode"]
+    volumes:
+      - namenode-data:/var/lib/hadoop/hdfs/name
+
+  datanode1:
+    <<: *datanode
+    hostname: datanode1
+    volumes:
+      - datanode1-data:/var/lib/hadoop/hdfs/data
+
+  datanode2:
+    <<: *datanode
+    hostname: datanode2
+    volumes:
+      - datanode2-data:/var/lib/hadoop/hdfs/data
+
+  datanode3:
+    <<: *datanode
+    hostname: datanode3
+    volumes:
+      - datanode3-data:/var/lib/hadoop/hdfs/data
+
+  resourcemanager:
+    <<: *hadoop
+    hostname: resourcemanager
+    command: ["yarn", "resourcemanager"]
+
+  nodemanager:
+    <<: *hadoop
+    hostname: nodemanager
+    command: ["yarn", "nodemanager"]
+    depends_on:
+      - resourcemanager
+
+  hdfs-init:
+    <<: *hadoop
+    command: ["/opt/hw3/seed-hdfs"]
+    depends_on:
+      - datanode1
+      - datanode2
+      - datanode3
+    restart: "no"
+
+volumes:
+  namenode-data:
+  datanode1-data:
+  datanode2-data:
+  datanode3-data:

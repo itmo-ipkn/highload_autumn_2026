@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+deadline=$((SECONDS + 180))
+until hdfs dfsadmin -fs hdfs://namenode:8020 -report -live 2>/dev/null |
+    awk '/^Live datanodes [(]3[)]:/ { found = 1 } END { exit !found }'; do
+    if (( SECONDS >= deadline )); then
+        echo "HDFS did not register all three DataNodes" >&2
+        exit 1
+    fi
+    sleep 2
+done
+hdfs dfsadmin -safemode wait
+
+target=/hw3/input/events.csv
+if hdfs dfs -test -e "$target"; then
+    echo "HDFS seed already present at $target"
+    exit 0
+fi
+
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+/opt/hw3/generate-events > "$scratch/events.csv"
+hdfs dfs -mkdir -p /hw3/input /hw3/staging /hw3/results
+hdfs dfs -put -f "$scratch/events.csv" /hw3/staging/events.csv
+hdfs dfs -mv /hw3/staging/events.csv "$target"
+hdfs dfs -ls -h "$target"
