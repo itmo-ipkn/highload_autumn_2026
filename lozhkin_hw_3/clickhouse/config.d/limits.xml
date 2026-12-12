@@ -1,0 +1,16 @@
+<clickhouse>
+    <!-- Базовые лимиты сервера: защита от слишком тяжёлых запросов -->
+    <profiles>
+        <default>
+            <max_memory_usage>10737418240</max_memory_usage>      <!-- 10 GB на запрос -->
+            <max_execution_time>300</max_execution_time>
+            <max_result_rows>10000000</max_result_rows>
+            <result_overflow_mode>break</result_overflow_mode>
+        </default>
+    </profiles>
+
+    <quotas>
+        <!-- Профильная квота не нужна: лимиты уже на профиле default.
+             Квота на запросы в час задаётся пользователю analyst_ro в 02_users.sql -->
+    </quotas>
+</clickhouse>

@@ -1,0 +1,22 @@
+
+=== Redis rate limiter (INCR + EXPIRE) load test ===
+Operations attempted : 100000
+Allowed              : 100
+Denied               : 99900
+Deny ratio           : 99.90 %
+Elapsed              : 7.14 s
+Throughput           : 14003 ops/s
+
+Latency (ms):
+  p50 = 0.072
+  p95 = 0.153
+  p99 = 0.280
+  max = 27.707
+
+Redis INFO:
+  used_memory_human = 1000.73K
+  maxmemory_human   = 256.00M
+  evicted_keys      = 0
+  keyspace_hits     = 0
+  keyspace_misses   = 0
+  aof_enabled       = yes
