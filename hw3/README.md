@@ -61,11 +61,25 @@ printf '%s\n' '1,10,purchase,2026-11-27T00:00:00Z,12.34' '2,10,purchase,2026-11-
 
 ```sh
 ./demo.sh mapreduce without
+./demo.sh mapreduce with
 ```
 
 **Гипотеза.** Mapper в обоих запусках выдаст по одной записи на событие. С combiner reducer должен получить меньше записей, потому что одинаковые типы суммируются заранее. Число записей на выходе mapper и итоговые суммы по типам должны совпадать.
 
 Запустим `./demo.sh mapreduce with` на том же файле и сопоставим `Map output records`, `Reduce input records` и итоговые строки. Combiner сокращает число записей, которые поступают в reducer.
+
+Результат проверки. Init загрузил **238 560 099 байт (227,5 мегабайт)**. `fsck` обнаружил **15 блоков** и по три живые реплики. По умолчанию job печатает счетчики в stderr, таблицу с количеством и суммой в сотых долях денежной единицы в stdout. Каждый запуск использует отдельный путь в `/results`.
+
+| Счётчик | Без combiner | С combiner |
+| --- | ---: | ---: |
+| Map output records | 4 200 000 | 4 200 000 |
+| Combine input records | 0 | 4 200 000 |
+| Combine output records | 0 | 75 |
+| Reduce input records | 4 200 000 | 75 |
+| HW3 / Bad rows | 3 | 3 |
+
+В обоих запусках mapper выдал 4,2 млн записей, а итоговые суммы и количество событий по типам совпали. С combiner каждый из 15 входных split дал пять частичных агрегатов. Reducer получил 75 записей вместо 4,2 млн, в 56 000 раз меньше. Это сравнение числа записей. Задачи работали через LocalJobRunner, поэтому скорость сетевого обмена здесь не измерялась.
+
 
 ### Эксперимент с отказом
 
@@ -73,9 +87,38 @@ printf '%s\n' '1,10,purchase,2026-11-27T00:00:00Z,12.34' '2,10,purchase,2026-11-
 
 Сохраним вывод `./demo.sh hdfs-health`, SHA-256 полного файла и итог MapReduce до остановки. Выполним `docker compose stop dn3` и дождемся появления under-replicated blocks, после чего повторим полное чтение файла и MapReduce. (сравним контрольную сумму SHA-256 и TSV с исходными) Вернем узел через `docker compose start dn3` и повторим fsck.
 
+```sh
+# Первый полный проход для сравнения
+docker compose exec -T namenode bash -o pipefail -c 'hdfs dfs -cat /input/events.csv | sha256sum'
+docker compose stop dn3
+
+# Через несколько секунд повторяем, пока Under-replicated blocks не станет 15
+./demo.sh hdfs-health
+docker compose exec -T namenode bash -o pipefail -c 'hdfs dfs -cat /input/events.csv | sha256sum'
+./demo.sh mapreduce with
+
+docker compose start dn3
+# Повторяем после регистрации dn3
+./demo.sh hdfs-health
+```
+
+| Наблюдение | До остановки | Во время остановки | После возврата |
+| --- | ---: | ---: | ---: |
+| Живые DataNode | 3 | 2 | 3 |
+| Under-replicated blocks | 0 | 15 | 0 |
+
+Во время остановки SHA-256 полного файла совпал с исходным, и MapReduce вернул те же пять строк. После запуска `dn3` число недореплицированных блоков снова стало нулевым. [В выводе fsck](evidence/hdfs-fsck.txt) видно, как среднее число доступных копий менялось с 3 до 2 и обратно. Узел вернулся со своим томом, поэтому этот опыт проверяет временную недоступность узла.
+
+![Количество блоков и расположение всех реплик](evidence/hdfs-1.png)
+
+![Счётчики Hadoop Streaming с combiner и без него](evidence/hdfs-2.png)
+
+![Репликация и чтение при остановке DataNode и после восстановления](evidence/hdfs-3.png)
+
+
 ## ClickHouse
 
-Поднимем ClickHouse, проверим `docker compose ps clickhouse`. HTTP доступен на порту 8123. Учебный пароль `default` по умолчанию `ddia_demo_admin`. При необходимости можно переопределить через `CLICKHOUSE_PASSWORD`.
+Поднимем ClickHouse, проверим `docker compose ps clickhouse`. HTTP доступен на порту 8123. Учебный пароль `default` по умолчанию `ddia_demo_admin` и `analyst_ro / ddia_demo_analyst`. При необходимости можно переопределить через `CLICKHOUSE_PASSWORD`.
 
 ```sh
 docker compose up -d clickhouse
