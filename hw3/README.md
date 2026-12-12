@@ -16,3 +16,11 @@ docker compose exec -T namenode hdfs getconf -confKey fs.defaultFS
 docker compose up -d
 docker compose exec -T namenode hdfs dfsadmin -report -live
 ```
+
+### Данные
+
+Добавили генератор, который печатает CSV в stdout.
+
+```sh
+awk -f hadoop/generate.awk | wc -c
+```
