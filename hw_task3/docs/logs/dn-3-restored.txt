@@ -1,0 +1,16 @@
+
+##### [5] docker compose start datanode-3   (19:52:00)
+  19:52:11  live=2  under-replicated=0
+  19:52:23  live=3  under-replicated=0
+
+##### [6] fsck after the DataNode is back
+ Number of data-nodes:	3
+ Total blocks (validated):	25 (avg. block size 9286883 B)
+ Minimally replicated blocks:	25 (100.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Average block replication:	3.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+The filesystem under path '/' is HEALTHY
+0. BP-493032725-172.30.0.10-1797093531039:blk_1073741871_1047 len=119 Live_repl=3  [DatanodeInfoWithStorage[172.30.0.11:9866,DS-68cc0f1f-05e2-4298-bb72-19b90c18563e,DISK], DatanodeInfoWithStorage[172.30.0.12:9866,DS-75514413-b063-41ae-91d5-a515d7a3c293,DISK], DatanodeInfoWithStorage[172.30.0.13:9866,DS-99f28bbd-049b-4ac8-8876-f6fbc585b76d,DISK]]

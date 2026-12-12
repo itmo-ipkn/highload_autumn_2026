@@ -1,0 +1,11 @@
+
+##### [0] before: live datanodes = 3
+ Number of data-nodes:	3
+ Total blocks (validated):	21 (avg. block size 11038790 B)
+ Minimally replicated blocks:	21 (100.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Average block replication:	3.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+The filesystem under path '/' is HEALTHY

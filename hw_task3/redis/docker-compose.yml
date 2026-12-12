@@ -1,0 +1,39 @@
+name: hw3-redis
+
+services:
+  redis:
+    image: redis:7.4.2
+    hostname: redis
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports: ["127.0.0.1:6379:6379"]   # no auth -> published on localhost only
+    volumes:
+      - ./redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis-data:/data              # AOF lives in /data/appendonlydir
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # Load generator for the rate limiter. Runs once on `docker compose up`;
+  # re-run:      docker compose run --rm loadgen
+  # distributed: docker compose up --scale loadgen=3 loadgen && docker compose run --rm loadgen verify
+  loadgen:
+    build: ./loadtest
+    image: hw3/ratelimit-loadgen:latest
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      LIMIT: "20"            # requests per client per window
+      WINDOW_SEC: "1"
+      DURATION_SEC: "20"
+      NORMAL_CLIENTS: "45"   # well-behaved API keys, ~10 rps each
+      NORMAL_RPS: "10"
+      BOT_CLIENTS: "5"       # abusive API keys, as fast as they can
+      BOT_CONCURRENCY: "10"  # in-flight requests per bot
+    depends_on:
+      redis: { condition: service_healthy }
+    restart: "no"
+
+volumes:
+  redis-data:

@@ -1,0 +1,11 @@
+<!-- Password of the built-in 'default' user, stored only as sha256 (plain value is in .env / README).
+     access_management=1 lets 'default' create users, profiles and quotas from initdb SQL. -->
+<clickhouse>
+  <users>
+    <default>
+      <password remove="1"/>
+      <password_sha256_hex>6d516be10937ad82466e8ff9feedf7de1c10ed46bd3df9dc926ac91cca1bdffe</password_sha256_hex>
+      <access_management>1</access_management>
+    </default>
+  </users>
+</clickhouse>
