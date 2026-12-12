@@ -1,0 +1,108 @@
+name: hw-3
+
+x-hadoop: &hadoop
+  image: hw3-hadoop:3.4.2
+  platform: linux/amd64
+  env_file: hadoop.env
+
+services:
+  namenode:
+    <<: *hadoop
+    build: .
+    hostname: namenode
+    command:
+      - bash
+      - -lc
+      - >-
+        if [ ! -f /tmp/hadoop-root/dfs/name/current/VERSION ]; then
+          hdfs namenode -format -force -nonInteractive;
+        fi;
+        exec hdfs namenode
+    volumes:
+      - namenode:/tmp/hadoop-root/dfs/name
+    ports:
+      - "9870:9870"
+    healthcheck:
+      test: ["CMD", "hdfs", "dfs", "-test", "-d", "/"]
+      interval: 15s
+      timeout: 30s
+      retries: 10
+
+  datanode-1:
+    <<: *hadoop
+    hostname: datanode-1
+    command: ["hdfs", "datanode"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - datanode-1:/tmp/hadoop-root/dfs/data
+
+  datanode-2:
+    <<: *hadoop
+    hostname: datanode-2
+    command: ["hdfs", "datanode"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - datanode-2:/tmp/hadoop-root/dfs/data
+
+  datanode-3:
+    <<: *hadoop
+    hostname: datanode-3
+    command: ["hdfs", "datanode"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - datanode-3:/tmp/hadoop-root/dfs/data
+
+  resourcemanager:
+    <<: *hadoop
+    hostname: resourcemanager
+    command: ["yarn", "resourcemanager"]
+    ports:
+      - "8088:8088"
+
+  nodemanager:
+    <<: *hadoop
+    hostname: nodemanager
+    command: ["yarn", "nodemanager"]
+    depends_on:
+      - resourcemanager
+
+  client:
+    <<: *hadoop
+    hostname: client
+    command: ["bash", "-lc", "sleep infinity"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+      resourcemanager:
+        condition: service_started
+    volumes:
+      - events:/tmp/lab-data
+
+  init:
+    <<: *hadoop
+    command: ["bash", "/opt/lab/scripts/init.sh"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode-1:
+        condition: service_started
+      datanode-2:
+        condition: service_started
+      datanode-3:
+        condition: service_started
+    volumes:
+      - events:/tmp/lab-data
+    restart: "no"
+
+volumes:
+  namenode:
+  datanode-1:
+  datanode-2:
+  datanode-3:
+  events:

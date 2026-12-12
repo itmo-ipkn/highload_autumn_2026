@@ -1,0 +1,22 @@
+services:
+  redis:
+    image: redis:7.4.2-alpine
+    command: [redis-server, /usr/local/etc/redis/redis.conf]
+    volumes:
+      - ./redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis_data:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  load:
+    profiles: [tools]
+    build: .
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+volumes:
+  redis_data:
