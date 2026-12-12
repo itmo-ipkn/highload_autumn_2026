@@ -16,7 +16,7 @@ python3 - <<'METRICS'
 import json
 from pathlib import Path
 
-print('\nРезультаты выполненных нагрузочных прогонов:')
+print('\nНагрузочные тесты:')
 print('connections  operations     ops/s  p95_ms  errors  top10_ok')
 
 for concurrency in (1, 10, 50):

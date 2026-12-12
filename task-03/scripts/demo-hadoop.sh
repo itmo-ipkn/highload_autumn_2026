@@ -13,7 +13,7 @@ printf '\nБлоки и реплики:\n'
 hdfs_cli fsck /events/events.csv -files -blocks |
   sed -n '/Live_repl=/p; /Status:/p; /Under-replicated blocks:/p'
 
-printf '\nАгрегаты выполненной MapReduce-задачи:\n'
+printf '\nРезультат MapReduce:\n'
 mr_output=$(sed -n 's/^RESULT_PATH=//p' artifacts/hadoop-combined.log | tail -n 1)
 
 if [[ ! "$mr_output" =~ ^/results/combined-[0-9]+$ ]]; then

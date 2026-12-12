@@ -52,15 +52,15 @@ def pages():
          f"Файл {manifest['bytes']:,} байт · блок 32 MiB · replication=3 · {math.ceil(manifest['bytes'] / 33554432)} блоков",
          pre(raw_fsck)),
         ("hadoop-2", "MapReduce · combiner",
-         f"Результаты двух задач совпали с манифестом генератора · Reduce input уменьшился в {ratio:,.0f} раз",
+         f"Агрегаты совпали с манифестом · Reduce input сократился в {ratio:,.0f} раз",
          table(("Counter", "Без combiner", "С combiner"), comparisons)
          + table(("Тип", "Количество", "Сумма amount"), totals)
-         + pre("BadRows учитывается только в mapper.\nMap output records одинаков: combiner работает после mapper.\nПроверены точные целочисленные суммы и повторное применение combiner.")),
+         + pre("BadRows учитывается только в mapper.\nMap output records одинаков: combiner работает после mapper.\nВход reducer сократился, агрегаты остались прежними.")),
         ("hadoop-3", "HDFS · отказ и восстановление",
-         "Остановлен только datanode-3; его volume сохранён. Полное чтение и MapReduce проверены.",
+         "datanode-3 остановлен с сохранением volume. Файл читается, MapReduce завершается.",
          "<h2>После остановки</h2>" + pre(fsck_excerpt("hdfs-degraded.log"))
          + "<h2>Чтение всего файла</h2>" + pre(text("hdfs-degraded-read.log"))
-         + pre(f"MapReduce на двух DataNode: verified={degraded['verified']}; BadRows={degraded['counters']['BadRows']}")
+         + pre(f"MapReduce: {'агрегаты совпали' if degraded['verified'] else 'ошибка проверки'}; битых строк: {degraded['counters']['BadRows']}")
          + "<h2>После возвращения</h2>" + pre(fsck_excerpt("hdfs-restored.log"))),
     ]
 
@@ -75,7 +75,7 @@ def pages():
             content += "<h2>Ограничения analyst_ro</h2>" + pre(text("clickhouse-analyst-settings.log"))
             content += pre(json.dumps(load("clickhouse-quota.json"), ensure_ascii=False, indent=2))
         else:
-            content += pre("Квантили рассчитаны по всем событиям, включая нулевые view/click.\nПоэтому медиана amount=0 ожидаема при доле view+click около 80%.\nПолная схема, распределения, парольный auth_type и права: artifacts/clickhouse-checks.log")
+            content += pre("Квантили рассчитаны по всем событиям, включая нулевые view/click.\nПоэтому медиана amount=0 ожидаема при доле view+click около 80%.\nНастройки и распределения: artifacts/clickhouse-checks.log")
 
         pages.append((f"clickhouse-{index}", ("ClickHouse · события по часам", "ClickHouse · топ-10 покупателей", "ClickHouse · квантили по странам")[index - 1],
                       "10 000 000 строк · сентябрь–ноябрь 2026 · MergeTree · запрос от analyst_ro", content))
@@ -91,7 +91,7 @@ def pages():
             content += pre("\n".join(text("redis-aof-recovery.log").splitlines()[:1]))
 
         pages.append((f"redis-{index}", f"Redis · конкурентность {concurrency}",
-                      "Реальные команды ZADD + ZREVRANGE · 10 000 записей + 2 000 чтений · без pipeline", content))
+                      "10 000 ZADD и 2 000 ZREVRANGE · без pipeline", content))
 
     return pages
 
@@ -107,7 +107,7 @@ td,th{border-bottom:1px solid #334056;padding:9px 22px;text-align:left}th{color:
 """
 
     for slug, title, subtitle, content in pages():
-        document = f'<!doctype html><meta charset="utf-8"><title>{html.escape(title)}</title><style>{css}</style><header><span>DDIA · DevOps · HW3 · Кротов Пётр</span><span>Результаты команд на ВМ · 12.12.2026</span></header><h1>{html.escape(title)}</h1><p>{html.escape(subtitle)}</p>{content}'
+        document = f'<!doctype html><meta charset="utf-8"><title>{html.escape(title)}</title><style>{css}</style><header><span>DDIA · DevOps · HW3 · Кротов Пётр</span><span>12.12.2026</span></header><h1>{html.escape(title)}</h1><p>{html.escape(subtitle)}</p>{content}'
         (ARTIFACTS / f"{slug}.html").write_text(document)
 
     print("Prepared 9 evidence pages from saved command outputs")

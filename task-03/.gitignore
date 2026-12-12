@@ -11,3 +11,6 @@ artifacts/video-review.png
 artifacts/*.webm
 artifacts/*.mov
 artifacts/*.mp4
+artifacts/demo-server.log
+artifacts/final-status.json
+artifacts/experiments-before-*.py
