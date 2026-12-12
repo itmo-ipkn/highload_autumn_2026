@@ -1,0 +1,163 @@
+x-hadoop-common: &hadoop-common
+  image: apache/hadoop:3.4.1
+  platform: linux/amd64
+  env_file:
+    - hadoop.env
+  restart: unless-stopped
+  networks:
+    - hdfs-network
+
+services:
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8.4.13
+    environment:
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: hw3-local-admin
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./clickhouse/init:/docker-entrypoint-initdb.d:ro
+
+  redis:
+    image: redis:7.4.2-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis_data:/data
+      - ./scripts/leaderboard.sh:/leaderboard.sh:ro
+
+  hdfs-permissions-init:
+    <<: *hadoop-common
+    user: "0:0"
+    restart: "no"
+    volumes:
+      - namenode_data:/storage/namenode
+      - datanode1_data:/storage/datanode1
+      - datanode2_data:/storage/datanode2
+      - datanode3_data:/storage/datanode3
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -e
+        chown -R 1000:100 /storage
+        echo "HDFS permissions initialized successfully"
+
+  namenode-init:
+    <<: *hadoop-common
+    hostname: namenode-init
+    restart: "no"
+    depends_on:
+      hdfs-permissions-init:
+        condition: service_completed_successfully
+    volumes:
+      - namenode_data:/tmp/hadoop-hadoop/dfs/name
+    command:
+      - /bin/bash
+      - -c
+      - |
+        set -e
+
+        NAME_DIR=/tmp/hadoop-hadoop/dfs/name
+
+        if [ -f "$$NAME_DIR/current/VERSION" ]; then
+          echo "NameNode is already formatted"
+        elif [ -n "$$(find "$$NAME_DIR" -mindepth 1 ! -name in_use.lock -print -quit)" ]; then
+          echo "Unexpected metadata found. Refusing to format."
+          exit 1
+        else
+          echo "Formatting NameNode..."
+          hdfs namenode -format -nonInteractive
+          echo "NameNode formatted successfully"
+        fi
+
+  namenode:
+    <<: *hadoop-common
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    depends_on:
+      namenode-init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:9870:9870"
+      - "127.0.0.1:19000:9000"
+    volumes:
+      - namenode_data:/tmp/hadoop-hadoop/dfs/name
+
+  datanode1:
+    <<: *hadoop-common
+    hostname: datanode1
+    command: ["hdfs", "datanode"]
+    depends_on:
+      namenode:
+        condition: service_started
+    volumes:
+      - datanode1_data:/tmp/hadoop-hadoop/dfs/data
+
+  datanode2:
+    <<: *hadoop-common
+    hostname: datanode2
+    command: ["hdfs", "datanode"]
+    depends_on:
+      namenode:
+        condition: service_started
+    volumes:
+      - datanode2_data:/tmp/hadoop-hadoop/dfs/data
+
+  datanode3:
+    <<: *hadoop-common
+    hostname: datanode3
+    command: ["hdfs", "datanode"]
+    depends_on:
+      namenode:
+        condition: service_started
+    volumes:
+      - datanode3_data:/tmp/hadoop-hadoop/dfs/data
+
+  csv-generator:
+    build:
+      context: ./csv-generator
+      dockerfile: Dockerfile
+    environment:
+      - MAX_USER_ID=10
+      - MAX_AMOUNT=1000000
+    restart: "no"
+    volumes:
+      - events_data:/data
+
+  hdfs-init:
+    <<: *hadoop-common
+    hostname: hdfs-init
+    restart: "no"
+    depends_on:
+      csv-generator:
+        condition: service_completed_successfully
+      namenode:
+        condition: service_started
+      datanode1:
+        condition: service_started
+      datanode2:
+        condition: service_started
+      datanode3:
+        condition: service_started
+    volumes:
+      - events_data:/data
+      - ./scripts/hdfs-init.sh:/hdfs-init.sh:ro
+    command: ["/bin/bash", "/hdfs-init.sh"]
+
+networks:
+  hdfs-network:
+    driver: bridge
+
+volumes:
+  namenode_data:
+  datanode1_data:
+  datanode2_data:
+  datanode3_data:
+  events_data:
+
+  clickhouse_data:
+  redis_data:
+
