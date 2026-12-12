@@ -17,7 +17,7 @@ RUN rm -rf /opt/hadoop/lib/native \
     && useradd --create-home --uid 10001 hadoop \
     && mkdir -p /data /opt/hadoop/logs /work \
     && chown hadoop:hadoop /data /opt/hadoop/logs /work
-COPY core-site.xml hdfs-site.xml mapred-site.xml /opt/hadoop/etc/hadoop/
+COPY core-site.xml hdfs-site.xml mapred-site.xml log4j.properties /opt/hadoop/etc/hadoop/
 WORKDIR /work
 COPY *.sh *.py ./
 USER hadoop
