@@ -1,0 +1,231 @@
+name: hw3-bigdata
+
+# ---------------------------------------------------------------- общее
+# Один образ на все роли Hadoop: в нём лежит весь дистрибутив (hdfs, mapred, yarn),
+# а роль задаётся командой — `hdfs namenode` или `hdfs datanode`.
+x-hadoop: &hadoop
+  image: hw3/hadoop:3.3.6
+  build:
+    context: ./part1-hdfs
+    args:
+      HADOOP_VERSION: "3.3.6"
+  # named volume создаётся Docker'ом от root, а образ по умолчанию работает от `hadoop`.
+  # Запись в /hadoop/dfs/* под hadoop упала бы с Permission denied, поэтому здесь root.
+  # (Эксперимент: заменить на "1000:1000" и посмотреть, как NameNode не сможет писать.)
+  user: "0:0"
+  networks:
+    - bigdata
+
+# Конфиг монтируется ПО ФАЙЛУ: если примонтировать каталог целиком, из образа исчезнут
+# log4j2.properties и остальные файлы — логи станут пустыми.
+# Повторяется в каждом сервисе, потому что YAML-склейка (`<<:`) ЗАМЕНЯЕТ список volumes,
+# а не дополняет его: две строки монтирования в якоре всё равно были бы стёрты.
+
+services:
+  # ------------------------------------------------------------ HDFS
+  # Форматирование каталога метаданных: выполняется один раз, только если fsimage ещё нет.
+  # Отдельный сервис, а не ручная команда, потому что `docker compose up` на чистой машине
+  # должен поднимать кластер без дополнительных шагов. Повторный формат стёр бы данные,
+  # поэтому проверяем наличие .../current/VERSION.
+  namenode-init:
+    <<: *hadoop
+    restart: "no"
+    command:
+      - sh
+      - -c
+      - |
+        if [ -f /hadoop/dfs/name/current/VERSION ]; then
+          echo "[namenode-init] каталог уже отформатирован, пропускаю"
+        else
+          hdfs namenode -format -nonInteractive
+        fi
+    volumes:
+      - ./part1-hdfs/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./part1-hdfs/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - namenode-data:/hadoop/dfs/name
+
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    restart: unless-stopped
+    depends_on:
+      namenode-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./part1-hdfs/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./part1-hdfs/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - namenode-data:/hadoop/dfs/name
+    ports:
+      # только на localhost: наружу не отдаём, на VM — через ssh-туннель
+      - "127.0.0.1:9870:9870"
+    healthcheck:
+      # `hdfs dfs -ls /` отвечает только когда NameNode вышел из safemode и отдаёт namespace
+      test: ["CMD-SHELL", "hdfs dfs -ls / >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 15s
+
+  datanode1:
+    <<: *hadoop
+    hostname: datanode1
+    command: ["hdfs", "datanode"]
+    restart: unless-stopped
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - ./part1-hdfs/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./part1-hdfs/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      # свой том у каждого узла: путь внутри контейнера один и тот же,
+      # но за ним у datanode1 свой диск, у datanode2 — свой
+      - dn1-data:/hadoop/dfs/data
+
+  datanode2:
+    <<: *hadoop
+    hostname: datanode2
+    command: ["hdfs", "datanode"]
+    restart: unless-stopped
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - ./part1-hdfs/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./part1-hdfs/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - dn2-data:/hadoop/dfs/data
+
+  datanode3:
+    <<: *hadoop
+    hostname: datanode3
+    command: ["hdfs", "datanode"]
+    restart: unless-stopped
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - ./part1-hdfs/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./part1-hdfs/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - dn3-data:/hadoop/dfs/data
+
+  # ------------------------------------------------------------ данные
+  # Генератор CSV: одноразовый сервис, пишет файл в общий том rawdata.
+  datagen:
+    image: python:3.12-slim
+    restart: "no"
+    command:
+      - sh
+      - -c
+      - >
+        test -f /work/events.csv
+        && echo "[datagen] /work/events.csv уже есть, пропускаю"
+        || python3 /scripts/gen_events.py --out=/work/events.csv --target-mb=210 --seed=42
+    volumes:
+      - ./part1-hdfs/scripts:/scripts:ro
+      - rawdata:/work
+
+  # Загрузка в HDFS: ждёт готовности кластера и файла, кладёт в /data/events.csv.
+  uploader:
+    <<: *hadoop
+    restart: "no"
+    command: ["bash", "/scripts/upload_to_hdfs.sh"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datagen:
+        condition: service_completed_successfully
+    volumes:
+      - ./part1-hdfs/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./part1-hdfs/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./part1-hdfs/scripts:/scripts:ro
+      - rawdata:/work
+
+  # ------------------------------------------------------------ MapReduce
+  # Запускается вручную: docker compose --profile mr run --rm mr
+  # (в обычном `up` не поднимается, чтобы не гонять job на каждый старт)
+  mr:
+    <<: *hadoop
+    profiles: ["mr"]
+    restart: "no"
+    command: ["bash", "/scripts/run_mr.sh"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - ./part1-hdfs/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./part1-hdfs/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./part1-hdfs/mr:/jobs:ro
+      - ./part1-hdfs/scripts:/scripts:ro
+      - mr-logs:/logs
+
+  # ------------------------------------------------------------ ClickHouse
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    hostname: clickhouse
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8123:8123"   # HTTP
+      - "127.0.0.1:9000:9000"   # native protocol
+    environment:
+      CLICKHOUSE_DB: analytics
+      # у пользователя default пароль не пустой (требование задания)
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: "hw3_default_2026"
+      # без этого CREATE USER из init-скрипта не сработает: SQL-управление доступом выключено
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    volumes:
+      - ch-data:/var/lib/clickhouse
+      # 01_, 02_, 03_ — порядок задан префиксом; выполняются только при пустом каталоге данных
+      - ./part2-clickhouse/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --user default --password \"$$CLICKHOUSE_PASSWORD\" --query 'SELECT 1' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      # seed 10 млн строк выполняется при первом старте, поэтому стартовое окно большое
+      start_period: 180s
+
+  # ------------------------------------------------------------ Redis
+  redis:
+    image: redis:7.4
+    hostname: redis
+    restart: unless-stopped
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - ./part3-redis/conf/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Нагрузочный сценарий части 3 (одноразово):
+  #   docker compose --profile tools run --rm redis-load
+  redis-load:
+    image: python:3.12-slim
+    profiles: ["tools"]
+    restart: "no"
+    command: ["python3", "/scripts/load.py"]
+    environment:
+      REDIS_HOST: redis
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./part3-redis/scripts:/scripts:ro
+
+networks:
+  bigdata:
+
+volumes:
+  namenode-data:   # метаданные HDFS (fsimage + edits)
+  dn1-data:        # блоки DataNode 1
+  dn2-data:        # блоки DataNode 2
+  dn3-data:        # блоки DataNode 3
+  rawdata:         # сгенерированный CSV до загрузки в HDFS
+  mr-logs:         # логи job'ов
+  ch-data:         # данные ClickHouse (/var/lib/clickhouse)
+  redis-data:      # AOF/RDB файлы Redis (/data)

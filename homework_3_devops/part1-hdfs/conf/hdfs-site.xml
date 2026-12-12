@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!--
+  hdfs-site.xml — всё, что касается самого HDFS.
+
+  Один файл на всех: NameNode читает dfs.namenode.*, DataNode — dfs.datanode.*,
+  клиенты — dfs.replication/dfs.blocksize. Каждый процесс берёт только свои ключи,
+  поэтому дублировать файлы по ролям не нужно.
+-->
+<configuration>
+
+  <!-- Где NameNode хранит метаданные: fsimage + edits. Это не данные, а «оглавление».
+       Каталог должен переживать перезапуск контейнера, поэтому в compose он на volume. -->
+  <property>
+    <name>dfs.namenode.name.dir</name>
+    <value>/hadoop/dfs/name</value>
+  </property>
+
+  <!-- Где DataNode хранит сами блоки. У каждого DataNode свой volume. -->
+  <property>
+    <name>dfs.datanode.data.dir</name>
+    <value>/hadoop/dfs/data</value>
+  </property>
+
+  <!-- Сколько копий каждого блока. Требование задания — 3.
+       Важно: применяется к НОВЫМ файлам в момент записи. Уже лежащий файл так не
+       перелечивается — для него нужен `hdfs dfs -setrep`. -->
+  <property>
+    <name>dfs.replication</name>
+    <value>3</value>
+  </property>
+
+  <!-- Размер блока в БАЙТАХ: 16777216 = 16 МиБ (можно писать 16m, но байты однозначны).
+       Это верхняя граница, а не предвыделение места: последний блок файла короче.
+       Файл 210 МиБ при таком блоке даст 14 блоков и 42 блока-реплики. -->
+  <property>
+    <name>dfs.blocksize</name>
+    <value>16777216</value>
+  </property>
+
+  <!-- HDFS-права (owner/group/mode) в лабе не нужны: контейнеры работают под разными
+       пользователями, а проверять права — не задача этого ДЗ. Отключаем, чтобы upload
+       и Streaming не спотыкались о permission denied. -->
+  <property>
+    <name>dfs.permissions.enabled</name>
+    <value>false</value>
+  </property>
+
+  <!-- Ускоряем детект мёртвого DataNode для эксперимента с отказом.
+       Формула: 2 * recheck-interval + 10 * dfs.heartbeat.interval(3s) = 2*30+30 = 90 c.
+       По умолчанию 2*300+30 = 630 c (10.5 минут) — скриншот ждать слишком долго.
+       Значение осознанное, его надо указать в README. -->
+  <property>
+    <name>dfs.namenode.heartbeat.recheck-interval</name>
+    <value>30000</value>
+  </property>
+
+</configuration>

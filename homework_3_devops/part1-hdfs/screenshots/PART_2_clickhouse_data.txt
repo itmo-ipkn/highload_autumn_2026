@@ -1,0 +1,65 @@
+PS C:\Users\Ilya\Documents\MyObsidian\MyObsidian\Repos\highload_autumn_2026\homework_3_devops> docker compose exec clickhouse clickhouse-client --user default --password hw3_default_2026 --query "SELECT count() FROM analytics.events"
+10000000
+PS C:\Users\Ilya\Documents\MyObsidian\MyObsidian\Repos\highload_autumn_2026\homework_3_devops> docker compose exec clickhouse clickhouse-client --user default --password hw3_default_2026 --query "SELECT name, auth_type FROM system.users FORMAT TSV"
+default plaintext_password
+analyst_ro      sha256_password
+PS C:\Users\Ilya\Documents\MyObsidian\MyObsidian\Repos\highload_autumn_2026\homework_3_devops> Get-Content part2-clickhouse\scripts\queries.sql -Raw -Encoding UTF8 | docker compose exec -T clickhouse clickhouse-client --user analyst_ro --password analyst_ro_2026 --multiquery
+add_to_cart     2026-10-01 00:00:00     478
+click   2026-10-01 00:00:00     1153
+login   2026-10-01 00:00:00     62
+purchase        2026-10-01 00:00:00     320
+refund  2026-10-01 00:00:00     109
+view    2026-10-01 00:00:00     2606
+add_to_cart     2026-10-01 01:00:00     448
+click   2026-10-01 01:00:00     1121
+login   2026-10-01 01:00:00     38
+purchase        2026-10-01 01:00:00     308
+refund  2026-10-01 01:00:00     96
+view    2026-10-01 01:00:00     2599
+add_to_cart     2026-10-01 02:00:00     446
+click   2026-10-01 02:00:00     1116
+login   2026-10-01 02:00:00     51
+purchase        2026-10-01 02:00:00     320
+refund  2026-10-01 02:00:00     86
+view    2026-10-01 02:00:00     2584
+add_to_cart     2026-10-01 03:00:00     466
+click   2026-10-01 03:00:00     1094
+login   2026-10-01 03:00:00     34
+purchase        2026-10-01 03:00:00     306
+refund  2026-10-01 03:00:00     107
+view    2026-10-01 03:00:00     2568
+add_to_cart     2026-10-01 04:00:00     469
+click   2026-10-01 04:00:00     1148
+login   2026-10-01 04:00:00     45
+purchase        2026-10-01 04:00:00     306
+refund  2026-10-01 04:00:00     102
+view    2026-10-01 04:00:00     2611
+add_to_cart     2026-10-01 05:00:00     447
+click   2026-10-01 05:00:00     1147
+login   2026-10-01 05:00:00     46
+purchase        2026-10-01 05:00:00     328
+refund  2026-10-01 05:00:00     101
+view    2026-10-01 05:00:00     2614
+58292   115     7251.12
+62196   129     7137.23
+50597   117     6937.66
+31192   128     6923.44
+20293   119     6919.82
+85697   96      6855.49
+48192   98      6804.04
+37895   123     6796.88
+9391    107     6794.83
+99296   111     6715.32
+BR      100321  [29.81,95.95,238.81]
+DE      100148  [30.17,95.06,247.35]
+IN      133425  [29.48,95.12,246.15]
+KZ      100134  [30.46,94.13,240.78]
+RU      133161  [29.75,92.87,223.77]
+US      133139  [30.32,95.12,232.19]
+PS C:\Users\Ilya\Documents\MyObsidian\MyObsidian\Repos\highload_autumn_2026\homework_3_devops> docker compose exec clickhouse clickhouse-client --user default --password hw3_default_2026 --query "SHOW CREATE TABLE analytics.events"
+CREATE TABLE analytics.events\n(\n    `event_time` DateTime,\n    `event_type` LowCardinality(String),\n    `user_id` UInt64,\n    `country` LowCardinality(String),\n    `amount` Decimal(12, 2)\n)\nENGINE = MergeTree\nPARTITION BY toYYYYMM(event_time)\nORDER BY (event_type, event_time)\nSETTINGS index_granularity = 8192
+PS C:\Users\Ilya\Documents\MyObsidian\MyObsidian\Repos\highload_autumn_2026\homework_3_devops> docker compose exec clickhouse clickhouse-client --user analyst_ro --password analyst_ro_2026 --query "INSERT INTO analytics.events VALUES (now(), 'view', 1, 'RU', 0)"
+Received exception from server (version 24.8.14):
+Code: 497. DB::Exception: Received from localhost:9000. DB::Exception: analyst_ro: Not enough privileges. To execute this query, it's necessary to have the grant INSERT(event_time, event_type, user_id, country, amount) ON analytics.events. (ACCESS_DENIED)
+(query: INSERT INTO analytics.events VALUES (now(), 'view', 1, 'RU', 0))
+PS C:\Users\Ilya\Documents\MyObsidian\MyObsidian\Repos\highload_autumn_2026\homework_3_devops> 

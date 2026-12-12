@@ -1,0 +1,22 @@
+﻿		Reduce input records=4883141
+		Reduce output records=6
+		Spilled Records=9766282
+		Shuffled Maps =14
+		Failed Shuffles=0
+		Merged Map outputs=14
+		GC time elapsed (ms)=1636
+		Total committed heap usage (bytes)=11682709504
+	Shuffle Errors
+		BAD_ID=0
+		CONNECTION=0
+		IO_ERROR=0
+		WRONG_LENGTH=0
+		WRONG_MAP=0
+		WRONG_REDUCE=0
+	etl
+		bad_lines=9697
+	File Input Format Counters 
+		Bytes Read=220254214
+	File Output Format Counters 
+		Bytes Written=116
+2026-12-12 12:33:52 INFO  StreamJob:1029 - Output directory: /out/mr-20261212-122844-combiner0
