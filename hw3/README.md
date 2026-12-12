@@ -24,3 +24,10 @@ docker compose exec -T namenode hdfs dfsadmin -report -live
 ```sh
 awk -f hadoop/generate.awk | wc -c
 ```
+
+Контейнер `hdfs-init` ждет три DataNode и наличие возможности записи и загружает CSV при первом запуске.
+
+```sh
+docker compose up -d
+docker compose logs hdfs-init -f
+```
