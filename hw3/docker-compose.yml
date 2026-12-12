@@ -39,6 +39,21 @@ services:
     command: ["init"]
     depends_on: [dn1, dn2, dn3]
     volumes: [./hadoop:/lab:ro]
+    
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.8.63.7
+    environment:
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: "${CLICKHOUSE_PASSWORD:-ddia_demo_admin}"
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports: ["127.0.0.1:8123:8123", "127.0.0.1:9000:9000"]
+    volumes:
+      - clickhouse:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --password \"$$CLICKHOUSE_PASSWORD\" --query 'SELECT 1' | grep -qx 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
 
 volumes:
   nn:
