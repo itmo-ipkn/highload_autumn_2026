@@ -1,0 +1,15 @@
+[project]
+name = "lab03"
+version = "0.1.0"
+description = "Highload lab 03 - Part 1: HDFS cluster (1 NameNode + 3 DataNodes) and a Hadoop Streaming MapReduce job aggregating events per type; Part 2: ClickHouse (MergeTree schema, analyst_ro user, 10M seeded rows, analytical queries); Part 3: Redis rate limiter (AOF, maxmemory + volatile-lru, INCR + EXPIRE window limiter, load test)"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

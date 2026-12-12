@@ -1,0 +1,29 @@
+name: lab03-part2
+
+volumes:
+  clickhouse-data:
+
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.12-alpine
+    hostname: clickhouse
+    environment:
+      CLICKHOUSE_PASSWORD: ${CH_DEFAULT_PASSWORD}
+      CH_ANALYST_RO_PASSWORD: ${CH_ANALYST_RO_PASSWORD}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "8123:8123" # http
+      - "9000:9000" # tcp
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:8123/ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 60s

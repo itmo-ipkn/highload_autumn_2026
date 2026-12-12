@@ -1,0 +1,142 @@
+name: lab03-part1
+
+volumes:
+  namenode-data:
+  datanode1-data:
+  datanode2-data:
+  datanode3-data:
+
+services:
+  namenode:
+    build:
+      context: ./hadoop
+    image: lab03-hadoop:3.5.0 #TODO убрать VERSION в .env
+    hostname: namenode
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hadoop/conf/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - namenode-data:/hadoop/dfs/name
+      - ./hadoop/start-namenode.sh:/opt/lab/start-namenode.sh:ro
+      - ./scripts:/opt/lab/scripts:ro
+    ports:
+      - "9870:9870" # web ui
+    command: ["bash", "/opt/lab/start-namenode.sh"]
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:9870/", "-o", "/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+  datanode1:
+    build:
+      context: ./hadoop
+    image: lab03-hadoop:3.5.0
+    hostname: datanode1
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hadoop/start-datanode.sh:/opt/lab/start-datanode.sh:ro
+      - datanode1-data:/hadoop/dfs/data
+#    ports:
+#      - "9864:9864" # web ui
+    depends_on:
+      namenode:
+        condition: service_healthy
+    command: ["bash", "/opt/lab/start-datanode.sh"]
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:9864/", "-o", "/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+  datanode2:
+    build:
+      context: ./hadoop
+    image: lab03-hadoop:3.5.0
+    hostname: datanode2
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hadoop/start-datanode.sh:/opt/lab/start-datanode.sh:ro
+      - datanode2-data:/hadoop/dfs/data
+    depends_on:
+      namenode:
+        condition: service_healthy
+    command: ["bash", "/opt/lab/start-datanode.sh"]
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:9864/", "-o", "/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+  datanode3:
+    build:
+      context: ./hadoop
+    image: lab03-hadoop:3.5.0
+    hostname: datanode3
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hadoop/start-datanode.sh:/opt/lab/start-datanode.sh:ro
+      - datanode3-data:/hadoop/dfs/data
+    depends_on:
+      namenode:
+        condition: service_healthy
+    command: ["bash", "/opt/lab/start-datanode.sh"]
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:9864/", "-o", "/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+  init:
+    build:
+      context: ./hadoop
+    image: lab03-hadoop:3.5.0
+    hostname: init
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode1:
+        condition: service_healthy
+      datanode2:
+        condition: service_healthy
+      datanode3:
+        condition: service_healthy
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./data:/input:ro
+      - ./scripts:/opt/lab/scripts:ro
+    command: ["bash", "/opt/lab/scripts/hdfs_init.sh"]
+  job_with_combiner:
+    build:
+      context: ./hadoop
+    image: lab03-hadoop:3.5.0
+    hostname: job_with_combiner
+    profiles: ["job"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - ./hadoop/jobs:/opt/lab/jobs:ro
+      - ./scripts:/opt/lab/scripts:ro
+    command: ["bash", "/opt/lab/scripts/run_job.sh", "with-combiner", "--combiner"]
+  job_no_combiner:
+    build:
+      context: ./hadoop
+    image: lab03-hadoop:3.5.0
+    hostname: job_no_combiner
+    profiles: ["job"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - ./hadoop/conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/conf/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - ./hadoop/jobs:/opt/lab/jobs:ro
+      - ./scripts:/opt/lab/scripts:ro
+    command: ["bash", "/opt/lab/scripts/run_job.sh", "no-combiner"]
