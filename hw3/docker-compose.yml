@@ -1,0 +1,21 @@
+name: ddia-hw3
+
+x-hadoop: &hadoop
+  image: ghcr.io/apache/hadoop:3.5.0
+  user: "0:0"
+  environment:
+    HADOOP_CONF_DIR: /lab/conf
+    HADOOP_LOG_DIR: /tmp/hadoop-logs
+    HADOOP_HEAPSIZE_MAX: 384m
+  entrypoint: ["/bin/bash", "/lab/hdfs.sh"]
+
+services:
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    command: ["namenode"]
+    ports: ["127.0.0.1:9870:9870"]
+    volumes: [./hadoop:/lab:ro, nn:/data]
+
+volumes:
+  nn:
