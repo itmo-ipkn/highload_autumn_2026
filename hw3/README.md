@@ -80,3 +80,14 @@ printf '%s\n' '1,10,purchase,2026-11-27T00:00:00Z,12.34' '2,10,purchase,2026-11-
 ```sh
 docker compose up -d clickhouse
 ```
+
+### Инициализация
+
+`PARTITION BY toYYYYMM(event_time)` делит три месяца данных на месячные партиции. Это даст возможность пропускать целые месяцы в запросах с ограничением по датам. В `ORDER BY (event_type, event_time, user_id)` тип идет первым для запроса топа, который читает только `purchase`. Внутри типа события идут по времени. `user_id` упорядочивает события с одинаковыми типом и временем. Сортировка по ID сама по себе не ускоряет суммирование покупок по пользователям.
+
+При старте с пустым томом ClickHouse применяет SQL из каталога init. Если ClickHouse уже запускался на предыдущем этапе с тем же томом, примените новый SQL вручную из корня `hw3`.
+
+```sh
+docker compose up -d clickhouse
+docker compose exec -T clickhouse sh -c 'exec clickhouse-client --password "$CLICKHOUSE_PASSWORD" --multiquery' < clickhouse/init/01_schema.sql
+```
