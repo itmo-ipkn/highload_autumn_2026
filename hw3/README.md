@@ -91,3 +91,6 @@ docker compose up -d clickhouse
 docker compose up -d clickhouse
 docker compose exec -T clickhouse sh -c 'exec clickhouse-client --password "$CLICKHOUSE_PASSWORD" --multiquery' < clickhouse/init/01_schema.sql
 ```
+
+На заполненном ранее томе выполняем `clickhouse/init/02_users.sql` той же командой для создания пользователя и проверим вход от `analyst_ro` с учебным паролем `ddia_demo_analyst`.
+
