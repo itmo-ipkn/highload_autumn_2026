@@ -174,21 +174,30 @@ docker compose exec -T redis redis-cli PING
 
 Весь рейтинг лежит в одном ключе `scores`. Если Redis вытеснит этот ключ, исчезнет весь рейтинг. Поэтому при текущем лимите выбрана политика `noeviction`.
 
-```sh
-./demo.sh redis-load
-./demo.sh redis-top
-```
-
 После 20 000 обновлений ожидается 1000 участников.
 
 **Гипотеза.** Если `WAITAOF` подтвердит запись на локальный диск, после перезапуска Redis с тем же томом топ-10 и число участников будут такими же, как до перезапуска.
 
 ```sh
+./demo.sh redis-load
+./demo.sh redis-top
+docker compose exec -T redis redis-cli ZCARD scores
 docker compose exec -T redis redis-cli WAITAOF 1 0 5000
-# Продолжать, если первое число в ответе WAITAOF — 1.
+# Продолжаем, если первое число в ответе WAITAOF — 1.
 docker compose restart redis
 ./demo.sh redis-top
+docker compose exec -T redis redis-cli ZCARD scores
 ./demo.sh redis-config
 ```
 
 Сохраняем топ-10 и число участников перед перезапуском и сравниваем их после запуска.
+
+Сценарий отправил **20 000** команд `ZADD` без ошибок и получил **1000** уникальных участников. `ZREVRANGE ... WITHSCORES` показал топ-10, первый score 20 000. После синхронизации AOF и перезапуска топ-10 и число участников совпали.
+
+Нагрузка проверяла восстановление после штатного перезапуска. 
+
+![Поток 20 000 обновлений рейтинга](evidence/redis-1.png)
+
+![Лидерборд после нагрузки](evidence/redis-2.png)
+
+![Проверка AOF и восстановление рейтинга](evidence/redis-3.png)
