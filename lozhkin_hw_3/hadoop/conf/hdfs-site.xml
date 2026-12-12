@@ -24,4 +24,14 @@
         <name>dfs.namenode.datanode.registration.ip-hostname.check</name>
         <value>false</value>
     </property>
+    <property>
+        <!-- ре-check мёртвых узлов: 10 с вместо 5 мин -->
+        <name>dfs.namenode.heartbeat.recheck-interval</name>
+        <value>10000</value>
+    </property>
+    <property>
+        <!-- heartbeat DataNode: 1 с вместо 3 с -->
+        <name>dfs.heartbeat.interval</name>
+        <value>1</value>
+    </property>
 </configuration>

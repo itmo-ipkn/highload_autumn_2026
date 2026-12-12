@@ -69,14 +69,23 @@ docker compose exec hadoop-namenode hdfs fsck /data/events.csv -files -blocks -l
 # 2. Останавливаем один DataNode
 docker compose stop hadoop-datanode-2
 
-# 3. Через ~1 мин смотрим fsck — все блоки должны стать under-replicated
+# 3. Через ~1 мин смотрим fsck — все блоки должны стать under-replicated.
 docker compose exec hadoop-namenode hdfs fsck /data/events.csv -files -blocks -locations | tee out/fsck_1dn_down.txt
 
 # 4. Проверяем, что чтение работает
 docker compose exec hadoop-namenode hdfs dfs -cat /data/events.csv | tail -n 3
 
 # 5. Проверяем, что задача запускается
-docker compose exec hadoop-namenode bash -c 'STREAM_JAR=$(ls $HADOOP_HOME/share/hadoop/tools/lib/hadoop-streaming-*.jar | head -n1); hadoop jar \$STREAM_JAR -D mapreduce.job.reduces=1 -files /opt/hw/mr/mapper.py,/opt/hw/mr/reducer.py -mapper "python3 mapper.py" -reducer "python3 reducer.py" -input /data/events.csv -output /mr/out_check'
+docker compose run --rm hadoop-init bash -c '
+  STREAM_JAR=$(ls /opt/hadoop/share/hadoop/tools/lib/hadoop-streaming-*.jar | head -n1)
+  hdfs dfs -rm -r -f /mr/out_check
+  hadoop jar "$STREAM_JAR" \
+    -D mapreduce.job.reduces=1 \
+    -files /opt/hw/mr/mapper.py,/opt/hw/mr/reducer.py \
+    -mapper "python3 mapper.py" \
+    -reducer "python3 reducer.py" \
+    -input /data/events.csv \
+    -output /mr/out_check'
 
 # 6. Возвращаем узел и ждём ~2-3 мин
 docker compose start hadoop-datanode-2
