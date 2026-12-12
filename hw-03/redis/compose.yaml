@@ -1,0 +1,27 @@
+services:
+  redis:
+    image: redis:7.4.2-alpine
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - ./redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis-data:/data          # здесь лежит каталог appendonlydir с AOF
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  # Нагрузочный прогон rate limiter'а: docker compose run --rm redis-load [--mode flood]
+  redis-load:
+    build: ./load
+    image: hw03-redis-load:local
+    profiles: ["tools"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis: {condition: service_healthy}
+
+volumes:
+  redis-data:
