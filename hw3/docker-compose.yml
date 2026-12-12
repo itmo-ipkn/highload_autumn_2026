@@ -1,0 +1,100 @@
+name: hl-hw3
+
+x-hadoop: &hadoop
+  image: hl-hw3-hadoop:3.4.1-jdk11
+  pull_policy: never
+  environment:
+    HADOOP_HEAPSIZE_MAX: "256"
+    HADOOP_OPTS: -XX:ActiveProcessorCount=2
+
+x-datanode: &datanode
+  <<: *hadoop
+  command: [datanode]
+  depends_on: [namenode]
+
+services:
+  namenode:
+    <<: *hadoop
+    build: ./hadoop
+    pull_policy: build
+    command: [namenode]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/namenode/8020"]
+      interval: 3s
+      timeout: 2s
+      retries: 40
+    ports:
+      - "127.0.0.1:9870:9870"
+    volumes:
+      - nn:/data
+  dn1:
+    <<: *datanode
+    hostname: dn1
+    volumes: [dn1:/data]
+  dn2:
+    <<: *datanode
+    hostname: dn2
+    volumes: [dn2:/data]
+  dn3:
+    <<: *datanode
+    hostname: dn3
+    volumes: [dn3:/data]
+  hadoop-init:
+    <<: *hadoop
+    command: [init]
+    environment:
+      HADOOP_HEAPSIZE_MAX: "640"
+      HADOOP_OPTS: -XX:ActiveProcessorCount=3
+      HADOOP_ROOT_LOGGER: WARN,console
+    depends_on:
+      namenode:
+        condition: service_healthy
+      dn1:
+        condition: service_started
+      dn2:
+        condition: service_started
+      dn3:
+        condition: service_started
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8.4.13
+    environment:
+      CLICKHOUSE_PASSWORD: ${CH_PASSWORD:-hw3-local-admin}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - clickhouse:/var/lib/clickhouse
+      - ./clickhouse/init:/docker-entrypoint-initdb.d:ro
+      - ./clickhouse:/queries:ro
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --password \"$$CLICKHOUSE_PASSWORD\" --query 'SELECT count() FROM events' | grep -qx 10000000"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7.4.2-alpine
+    command: [redis-server, /etc/redis.conf]
+    volumes:
+      - redis:/data
+      - ./redis/redis.conf:/etc/redis.conf:ro
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  leaderboard:
+    build: ./redis
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  nn:
+  dn1:
+  dn2:
+  dn3:
+  clickhouse:
+  redis:

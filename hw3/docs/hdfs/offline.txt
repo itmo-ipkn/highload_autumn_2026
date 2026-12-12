@@ -1,0 +1,57 @@
+2026-12-12 16:32:26 WARN  NativeCodeLoader:60 - Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+FSCK started by root (auth:SIMPLE) from /172.24.0.4 for path /events/events.csv at Sat Dec 12 16:32:27 UTC 2026
+
+/events/events.csv 232126964 bytes, replicated: replication=3, 7 block(s):  Under replicated BP-767920020-172.24.0.4-1797093025844:blk_1073741825_1001. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-767920020-172.24.0.4-1797093025844:blk_1073741826_1002. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-767920020-172.24.0.4-1797093025844:blk_1073741827_1003. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-767920020-172.24.0.4-1797093025844:blk_1073741828_1004. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-767920020-172.24.0.4-1797093025844:blk_1073741829_1005. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-767920020-172.24.0.4-1797093025844:blk_1073741830_1006. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-767920020-172.24.0.4-1797093025844:blk_1073741831_1007. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+0. BP-767920020-172.24.0.4-1797093025844:blk_1073741825_1001 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.24.0.8:9866,DS-14edf752-d5f5-4edd-9f18-759bb4f32958,DISK], DatanodeInfoWithStorage[172.24.0.6:9866,DS-21a14cfa-00fd-4ee3-8bc1-15aacf2d1ec5,DISK]]
+1. BP-767920020-172.24.0.4-1797093025844:blk_1073741826_1002 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.24.0.8:9866,DS-14edf752-d5f5-4edd-9f18-759bb4f32958,DISK], DatanodeInfoWithStorage[172.24.0.6:9866,DS-21a14cfa-00fd-4ee3-8bc1-15aacf2d1ec5,DISK]]
+2. BP-767920020-172.24.0.4-1797093025844:blk_1073741827_1003 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.24.0.8:9866,DS-14edf752-d5f5-4edd-9f18-759bb4f32958,DISK], DatanodeInfoWithStorage[172.24.0.6:9866,DS-21a14cfa-00fd-4ee3-8bc1-15aacf2d1ec5,DISK]]
+3. BP-767920020-172.24.0.4-1797093025844:blk_1073741828_1004 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.24.0.6:9866,DS-21a14cfa-00fd-4ee3-8bc1-15aacf2d1ec5,DISK], DatanodeInfoWithStorage[172.24.0.8:9866,DS-14edf752-d5f5-4edd-9f18-759bb4f32958,DISK]]
+4. BP-767920020-172.24.0.4-1797093025844:blk_1073741829_1005 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.24.0.6:9866,DS-21a14cfa-00fd-4ee3-8bc1-15aacf2d1ec5,DISK], DatanodeInfoWithStorage[172.24.0.8:9866,DS-14edf752-d5f5-4edd-9f18-759bb4f32958,DISK]]
+5. BP-767920020-172.24.0.4-1797093025844:blk_1073741830_1006 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.24.0.6:9866,DS-21a14cfa-00fd-4ee3-8bc1-15aacf2d1ec5,DISK], DatanodeInfoWithStorage[172.24.0.8:9866,DS-14edf752-d5f5-4edd-9f18-759bb4f32958,DISK]]
+6. BP-767920020-172.24.0.4-1797093025844:blk_1073741831_1007 len=30800372 Live_repl=2  [DatanodeInfoWithStorage[172.24.0.6:9866,DS-21a14cfa-00fd-4ee3-8bc1-15aacf2d1ec5,DISK], DatanodeInfoWithStorage[172.24.0.8:9866,DS-14edf752-d5f5-4edd-9f18-759bb4f32958,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	2
+ Number of racks:		1
+ Total dirs:			0
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	232126964 B
+ Total files:	1
+ Total blocks (validated):	7 (avg. block size 33160994 B)
+ Minimally replicated blocks:	7 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	7 (100.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	3
+ Average block replication:	2.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		7 (33.333332 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Sat Dec 12 16:32:27 UTC 2026 in 1 milliseconds
+
+
+The filesystem under path '/events/events.csv' is HEALTHY
