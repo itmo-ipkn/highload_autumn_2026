@@ -1,0 +1,20 @@
+SQL (analyst_ro)
+SELECT user_id, sum(amount) AS purchase_amount
+FROM homework.events
+WHERE event_type = 'purchase'
+GROUP BY user_id
+ORDER BY purchase_amount DESC, user_id
+LIMIT 10
+
+    ┌─user_id─┬─purchase_amount─┐
+ 1. │   26716 │        79532.75 │
+ 2. │   96967 │        50867.19 │
+ 3. │     719 │        39124.51 │
+ 4. │   51760 │         33374.3 │
+ 5. │   32037 │        32490.05 │
+ 6. │   60040 │         28132.1 │
+ 7. │   63593 │        28091.53 │
+ 8. │   15538 │        24959.28 │
+ 9. │   37657 │        22594.07 │
+10. │   64747 │        20795.31 │
+    └─────────┴─────────────────┘

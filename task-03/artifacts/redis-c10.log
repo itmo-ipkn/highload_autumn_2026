@@ -1,0 +1,68 @@
+UTC 2026-12-12T10:46:54.660972+00:00
+$ docker compose run --rm --no-deps -T redis-load python /work/redis/load.py --operations 10000 --concurrency 10
+
+ Container ddia-hw3-redis-load-run-d4c307db6d81 Creating 
+ Container ddia-hw3-redis-load-run-d4c307db6d81 Created 
+{
+  "write_operations": 10000,
+  "read_operations": 2000,
+  "measured_operations": 12000,
+  "concurrency": 10,
+  "elapsed_seconds": 0.9409,
+  "operations_per_second": 12753.16,
+  "p50_ms": 0.503,
+  "p95_ms": 0.978,
+  "p99_ms": 1.597,
+  "errors": 0,
+  "members": 1000,
+  "correct_top10": true,
+  "top10": [
+    [
+      "user-00644",
+      "99836"
+    ],
+    [
+      "user-00101",
+      "99819"
+    ],
+    [
+      "user-00745",
+      "99655"
+    ],
+    [
+      "user-00202",
+      "99638"
+    ],
+    [
+      "user-00846",
+      "99474"
+    ],
+    [
+      "user-00303",
+      "99457"
+    ],
+    [
+      "user-00947",
+      "99293"
+    ],
+    [
+      "user-00404",
+      "99276"
+    ],
+    [
+      "user-00505",
+      "99095"
+    ],
+    [
+      "user-00606",
+      "98914"
+    ]
+  ],
+  "config": {
+    "appendonly": "yes",
+    "maxmemory-policy": "noeviction",
+    "maxmemory": "134217728"
+  },
+  "aof_enabled": "1",
+  "aof_last_write_status": "ok"
+}

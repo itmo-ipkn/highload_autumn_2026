@@ -1,0 +1,5 @@
+UTC 2026-12-12T13:59:17.413419+00:00
+$ docker compose stop -t 10 datanode-3
+
+ Container ddia-hw3-datanode-3-1 Stopping 
+ Container ddia-hw3-datanode-3-1 Stopped 

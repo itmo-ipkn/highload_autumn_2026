@@ -1,0 +1,18 @@
+INSERT INTO homework.events
+WITH
+    rand64(1) AS time_random,
+    rand64(2) AS type_random,
+    rand64(3) AS user_random,
+    rand64(4) AS country_random,
+    (rand64(5) % 999999 + 1) / 1000000.0 AS uniform_amount,
+    multiIf(type_random % 100 < 55, 'view', type_random % 100 < 80, 'click',
+            type_random % 100 < 90, 'add_to_cart', type_random % 100 < 98, 'purchase', 'refund') AS kind
+SELECT
+    toDateTime('2026-09-01 00:00:00', 'UTC') + toIntervalSecond(time_random % 7862400),
+    kind,
+    toUInt64(user_random % 100000 + 1),
+    ['RU', 'US', 'DE', 'CN', 'IN', 'BR'][country_random % 6 + 1],
+    if(kind IN ('view', 'click'), toDecimal64(0, 2),
+       toDecimal64(round(10 * pow(1 - uniform_amount, -0.65), 2), 2))
+FROM numbers(10000000)
+SETTINGS max_threads = 2, max_insert_threads = 1;

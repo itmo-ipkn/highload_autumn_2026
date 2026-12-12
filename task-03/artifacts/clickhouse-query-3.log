@@ -1,0 +1,14 @@
+SQL (analyst_ro)
+SELECT country, quantiles(0.5, 0.9, 0.99)(amount) AS amount_quantiles
+FROM homework.events
+GROUP BY country
+ORDER BY country
+
+   ┌─country─┬─amount_quantiles─┐
+1. │ BR      │ [0,15.39,72.52]  │
+2. │ CN      │ [0,15.02,68.96]  │
+3. │ DE      │ [0,15.54,68.94]  │
+4. │ IN      │ [0,15.06,66.06]  │
+5. │ RU      │ [0,15.28,63.21]  │
+6. │ US      │ [0,15.4,65.7]    │
+   └─────────┴──────────────────┘

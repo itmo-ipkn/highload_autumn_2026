@@ -1,0 +1,57 @@
+SQL (default)
+
+SELECT count(), min(event_time), max(event_time), min(user_id), max(user_id),
+       uniqExact(toYYYYMM(event_time)), countIf(event_type IN ('view', 'click') AND amount != 0)
+FROM homework.events;
+
+SELECT event_type, count(), round(count() / 10000000 * 100, 2) AS percent FROM homework.events GROUP BY event_type ORDER BY count() DESC;
+SELECT partition, sum(rows) AS rows FROM system.parts WHERE active AND database='homework' AND table='events' GROUP BY partition ORDER BY partition;
+SHOW CREATE TABLE homework.events;
+SHOW CREATE SETTINGS PROFILE analyst_profile;
+SHOW CREATE QUOTA analyst_hourly;
+SHOW GRANTS FOR analyst_ro;
+SELECT name, auth_type FROM system.users WHERE name IN ('default', 'analyst_ro') ORDER BY name;
+
+
+   ┌──count()─┬─────min(event_time)─┬─────max(event_time)─┬─min(user_id)─┬─max(user_id)─┬─uniqExact(to⋯vent_time))─┬─countIf(and(⋯mount, 0)))─┐
+1. │ 10000000 │ 2026-09-01 00:00:00 │ 2026-11-30 23:59:58 │            1 │       100000 │                        3 │                        0 │
+   └──────────┴─────────────────────┴─────────────────────┴──────────────┴──────────────┴──────────────────────────┴──────────────────────────┘
+   ┌─event_type──┬─count()─┬─percent─┐
+1. │ view        │ 5498198 │   54.98 │
+2. │ click       │ 2501283 │   25.01 │
+3. │ add_to_cart │ 1000589 │   10.01 │
+4. │ purchase    │  799882 │       8 │
+5. │ refund      │  200048 │       2 │
+   └─────────────┴─────────┴─────────┘
+   ┌─partition─┬────rows─┐
+1. │ 202609    │ 3296555 │
+2. │ 202610    │ 3406462 │
+3. │ 202611    │ 3296983 │
+   └───────────┴─────────┘
+   ┌─statement──────────────────────────────────┐
+1. │ CREATE TABLE homework.events              ↴│
+   │↳(                                         ↴│
+   │↳    `event_time` DateTime('UTC'),         ↴│
+   │↳    `event_type` LowCardinality(String),  ↴│
+   │↳    `user_id` UInt64,                     ↴│
+   │↳    `country` LowCardinality(String),     ↴│
+   │↳    `amount` Decimal(12, 2)               ↴│
+   │↳)                                         ↴│
+   │↳ENGINE = MergeTree                        ↴│
+   │↳PARTITION BY toYYYYMM(event_time)         ↴│
+   │↳ORDER BY (event_type, event_time, user_id)↴│
+   │↳SETTINGS index_granularity = 8192          │
+   └────────────────────────────────────────────┘
+   ┌─CREATE SETTINGS PROFILE analyst_profile────────────────────────────────────────────────────────────────────────────────────────────────┐
+1. │ CREATE SETTINGS PROFILE `analyst_profile` SETTINGS readonly = 1, max_memory_usage = 2000000000, max_execution_time = 30. TO analyst_ro │
+   └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+   ┌─CREATE QUOTA analyst_hourly────────────────────────────────────────────────────────────────────────┐
+1. │ CREATE QUOTA analyst_hourly KEYED BY user_name FOR INTERVAL 1 hour MAX queries = 100 TO analyst_ro │
+   └────────────────────────────────────────────────────────────────────────────────────────────────────┘
+   ┌─GRANTS FOR analyst_ro─────────────────────────┐
+1. │ GRANT SELECT ON homework.events TO analyst_ro │
+   └───────────────────────────────────────────────┘
+   ┌─name───────┬─auth_type──────────────┐
+1. │ analyst_ro │ ['sha256_password']    │
+2. │ default    │ ['plaintext_password'] │
+   └────────────┴────────────────────────┘

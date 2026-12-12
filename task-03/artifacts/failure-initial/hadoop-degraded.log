@@ -1,0 +1,105 @@
+UTC 2026-12-12T10:48:45.529532+00:00
+$ docker compose exec -T --user hadoop client bash /work/hadoop/job.sh degraded
+
+packageJobJar: [/tmp/hadoop-unjar4820648148861563403/] [] /tmp/streamjob3992910616886196115.jar tmpDir=null
+2026-12-12 10:47:45,376 INFO DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at resourcemanager/172.26.0.8:8032
+2026-12-12 10:47:45,541 INFO DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at resourcemanager/172.26.0.8:8032
+2026-12-12 10:47:45,723 INFO JobResourceUploader: Disabling Erasure Coding for path: /tmp/hadoop-yarn/staging/hadoop/.staging/job_1797072162523_0003
+2026-12-12 10:47:46,025 INFO FileInputFormat: Total input files to process : 1
+2026-12-12 10:47:46,044 INFO NetworkTopology: Adding a new node: /default-rack/172.26.0.7:9866
+2026-12-12 10:47:46,045 INFO NetworkTopology: Adding a new node: /default-rack/172.26.0.6:9866
+2026-12-12 10:47:46,094 INFO JobSubmitter: number of splits:7
+2026-12-12 10:47:46,283 INFO JobSubmitter: Submitting tokens for job: job_1797072162523_0003
+2026-12-12 10:47:46,283 INFO JobSubmitter: Executing with tokens: []
+2026-12-12 10:47:46,433 INFO Configuration: resource-types.xml not found
+2026-12-12 10:47:46,433 INFO ResourceUtils: Unable to find 'resource-types.xml'.
+2026-12-12 10:47:46,483 INFO YarnClientImpl: Submitted application application_1797072162523_0003
+2026-12-12 10:47:46,507 INFO Job: The url to track the job: http://resourcemanager:8088/proxy/application_1797072162523_0003/
+2026-12-12 10:47:46,508 INFO Job: Running job: job_1797072162523_0003
+2026-12-12 10:47:52,600 INFO Job: Job job_1797072162523_0003 running in uber mode : false
+2026-12-12 10:47:52,601 INFO Job:  map 0% reduce 0%
+2026-12-12 10:48:09,858 INFO Job:  map 4% reduce 0%
+2026-12-12 10:48:14,906 INFO Job:  map 8% reduce 0%
+2026-12-12 10:48:15,932 INFO Job:  map 12% reduce 0%
+2026-12-12 10:48:16,951 INFO Job:  map 18% reduce 0%
+2026-12-12 10:48:17,963 INFO Job:  map 28% reduce 0%
+2026-12-12 10:48:20,995 INFO Job:  map 31% reduce 0%
+2026-12-12 10:48:22,029 INFO Job:  map 38% reduce 0%
+2026-12-12 10:48:23,045 INFO Job:  map 41% reduce 0%
+2026-12-12 10:48:24,069 INFO Job:  map 49% reduce 0%
+2026-12-12 10:48:26,126 INFO Job:  map 60% reduce 0%
+2026-12-12 10:48:28,151 INFO Job:  map 71% reduce 0%
+2026-12-12 10:48:40,261 INFO Job:  map 86% reduce 0%
+2026-12-12 10:48:42,284 INFO Job:  map 100% reduce 100%
+2026-12-12 10:48:43,295 INFO Job: Job job_1797072162523_0003 completed successfully
+2026-12-12 10:48:43,364 INFO Job: Counters: 56
+	File System Counters
+		FILE: Number of bytes read=853
+		FILE: Number of bytes written=2513399
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+		HDFS: Number of bytes read=234906270
+		HDFS: Number of bytes written=114
+		HDFS: Number of read operations=26
+		HDFS: Number of large read operations=0
+		HDFS: Number of write operations=2
+		HDFS: Number of bytes read erasure-coded=0
+	Job Counters 
+		Killed map tasks=1
+		Launched map tasks=8
+		Launched reduce tasks=1
+		Rack-local map tasks=8
+		Total time spent by all maps in occupied slots (ms)=175595
+		Total time spent by all reduces in occupied slots (ms)=13746
+		Total time spent by all map tasks (ms)=175595
+		Total time spent by all reduce tasks (ms)=13746
+		Total vcore-milliseconds taken by all map tasks=175595
+		Total vcore-milliseconds taken by all reduce tasks=13746
+		Total megabyte-milliseconds taken by all map tasks=89904640
+		Total megabyte-milliseconds taken by all reduce tasks=7037952
+	Map-Reduce Framework
+		Map input records=4837108
+		Map output records=4832271
+		Map output bytes=68320937
+		Map output materialized bytes=889
+		Input split bytes=630
+		Combine input records=4832271
+		Combine output records=35
+		Reduce input groups=5
+		Reduce shuffle bytes=889
+		Reduce input records=35
+		Reduce output records=5
+		Spilled Records=70
+		Shuffled Maps =7
+		Failed Shuffles=0
+		Merged Map outputs=7
+		GC time elapsed (ms)=860
+		CPU time spent (ms)=68250
+		Physical memory (bytes) snapshot=1854595072
+		Virtual memory (bytes) snapshot=16762560512
+		Total committed heap usage (bytes)=1065353216
+		Peak Map Physical memory (bytes)=255229952
+		Peak Map Virtual memory (bytes)=2116792320
+		Peak Reduce Physical memory (bytes)=179220480
+		Peak Reduce Virtual memory (bytes)=2101583872
+	Events
+		BadRows=4837
+	Shuffle Errors
+		BAD_ID=0
+		CONNECTION=0
+		IO_ERROR=0
+		WRONG_LENGTH=0
+		WRONG_MAP=0
+		WRONG_REDUCE=0
+	File Input Format Counters 
+		Bytes Read=234905640
+	File Output Format Counters 
+		Bytes Written=114
+2026-12-12 10:48:43,364 INFO StreamJob: Output directory: /results/degraded-1797072464027708504
+RESULT_PATH=/results/degraded-1797072464027708504
+add_to_cart	967421	48372299187
+click	967422	0
+purchase	967421	48367702006
+refund	967421	48377309925
+view	962586	0

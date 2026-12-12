@@ -1,0 +1,4 @@
+UTC 2026-12-12T10:47:43.863125+00:00
+$ docker compose exec -T --user hadoop client bash -o pipefail -c 'hdfs dfs -cat /events/events.csv | sha256sum'
+
+76c961bacec864a0219ab25e16c0f9a705e09d712ae559bd4d33c7e733ee8678  -

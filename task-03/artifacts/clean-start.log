@@ -1,0 +1,257 @@
+ Container ddia-hw3-clickhouse-1 Stopping 
+ Container ddia-hw3-client-1 Stopping 
+ Container ddia-hw3-redis-1 Stopping 
+ Container ddia-hw3-redis-1 Stopped 
+ Container ddia-hw3-clickhouse-1 Stopped 
+ Container ddia-hw3-client-1 Stopped 
+ Container ddia-hw3-nodemanager-1 Stopping 
+ Container ddia-hw3-hdfs-init-1 Stopping 
+ Container ddia-hw3-hdfs-init-1 Stopped 
+ Container ddia-hw3-datanode-3-1 Stopping 
+ Container ddia-hw3-datanode-2-1 Stopping 
+ Container ddia-hw3-datanode-1-1 Stopping 
+ Container ddia-hw3-datanode-2-1 Stopped 
+ Container ddia-hw3-datanode-1-1 Stopped 
+ Container ddia-hw3-datanode-3-1 Stopped 
+ Container ddia-hw3-nodemanager-1 Stopped 
+ Container ddia-hw3-namenode-1 Stopping 
+ Container ddia-hw3-resourcemanager-1 Stopping 
+ Container ddia-hw3-resourcemanager-1 Stopped 
+ Container ddia-hw3-namenode-1 Stopped 
+ Network ddia-hw3-clean_lab Creating 
+ Network ddia-hw3-clean_lab Created 
+ Volume ddia-hw3-clean_datanode-1 Creating 
+ Volume ddia-hw3-clean_datanode-1 Created 
+ Volume ddia-hw3-clean_datanode-3 Creating 
+ Volume ddia-hw3-clean_datanode-3 Created 
+ Volume ddia-hw3-clean_clickhouse Creating 
+ Volume ddia-hw3-clean_clickhouse Created 
+ Volume ddia-hw3-clean_datanode-2 Creating 
+ Volume ddia-hw3-clean_datanode-2 Created 
+ Volume ddia-hw3-clean_redis Creating 
+ Volume ddia-hw3-clean_redis Created 
+ Volume ddia-hw3-clean_dataset Creating 
+ Volume ddia-hw3-clean_dataset Created 
+ Volume ddia-hw3-clean_namenode Creating 
+ Volume ddia-hw3-clean_namenode Created 
+ Container ddia-hw3-clean-namenode-1 Creating 
+ Container ddia-hw3-clean-resourcemanager-1 Creating 
+ Container ddia-hw3-clean-clickhouse-1 Creating 
+ Container ddia-hw3-clean-redis-1 Creating 
+ Container ddia-hw3-clean-resourcemanager-1 Created 
+ Container ddia-hw3-clean-namenode-1 Created 
+ Container ddia-hw3-clean-clickhouse-1 Created 
+ Container ddia-hw3-clean-datanode-3-1 Creating 
+ Container ddia-hw3-clean-datanode-1-1 Creating 
+ Container ddia-hw3-clean-nodemanager-1 Creating 
+ Container ddia-hw3-clean-datanode-2-1 Creating 
+ Container ddia-hw3-clean-redis-1 Created 
+ Container ddia-hw3-clean-nodemanager-1 Created 
+ Container ddia-hw3-clean-datanode-2-1 Created 
+ Container ddia-hw3-clean-datanode-3-1 Created 
+ Container ddia-hw3-clean-datanode-1-1 Created 
+ Container ddia-hw3-clean-hdfs-init-1 Creating 
+ Container ddia-hw3-clean-hdfs-init-1 Created 
+ Container ddia-hw3-clean-client-1 Creating 
+ Container ddia-hw3-clean-client-1 Created 
+ Container ddia-hw3-clean-clickhouse-1 Starting 
+ Container ddia-hw3-clean-namenode-1 Starting 
+ Container ddia-hw3-clean-redis-1 Starting 
+ Container ddia-hw3-clean-resourcemanager-1 Starting 
+ Container ddia-hw3-clean-redis-1 Started 
+ Container ddia-hw3-clean-namenode-1 Started 
+ Container ddia-hw3-clean-namenode-1 Waiting 
+ Container ddia-hw3-clean-namenode-1 Waiting 
+ Container ddia-hw3-clean-namenode-1 Waiting 
+ Container ddia-hw3-clean-clickhouse-1 Started 
+ Container ddia-hw3-clean-resourcemanager-1 Started 
+ Container ddia-hw3-clean-namenode-1 Waiting 
+ Container ddia-hw3-clean-resourcemanager-1 Waiting 
+ Container ddia-hw3-clean-resourcemanager-1 Healthy 
+ Container ddia-hw3-clean-namenode-1 Healthy 
+ Container ddia-hw3-clean-datanode-3-1 Starting 
+ Container ddia-hw3-clean-namenode-1 Healthy 
+ Container ddia-hw3-clean-datanode-1-1 Starting 
+ Container ddia-hw3-clean-namenode-1 Healthy 
+ Container ddia-hw3-clean-datanode-2-1 Starting 
+ Container ddia-hw3-clean-namenode-1 Healthy 
+ Container ddia-hw3-clean-nodemanager-1 Starting 
+ Container ddia-hw3-clean-datanode-3-1 Started 
+ Container ddia-hw3-clean-datanode-2-1 Started 
+ Container ddia-hw3-clean-datanode-1-1 Started 
+ Container ddia-hw3-clean-hdfs-init-1 Starting 
+ Container ddia-hw3-clean-nodemanager-1 Started 
+ Container ddia-hw3-clean-hdfs-init-1 Started 
+ Container ddia-hw3-clean-hdfs-init-1 Waiting 
+ Container ddia-hw3-clean-hdfs-init-1 Exited 
+ Container ddia-hw3-clean-client-1 Starting 
+ Container ddia-hw3-clean-client-1 Started 
+Connecting to namenode via http://namenode:9870/fsck?ugi=hadoop&files=1&blocks=1&locations=1&path=%2Fevents%2Fevents.csv
+FSCK started by hadoop (auth:SIMPLE) from /172.27.0.10 for path /events/events.csv at Sat Dec 12 10:52:26 UTC 2026
+
+/events/events.csv 234881064 bytes, replicated: replication=3, 8 block(s):  OK
+0. BP-575182774-172.27.0.3-1797072689206:blk_1073741825_1001 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.27.0.8:9866,DS-342ee9fa-0e62-4057-a162-922a5f7a005d,DISK], DatanodeInfoWithStorage[172.27.0.7:9866,DS-96827791-f1b9-4af7-942f-312078b0b811,DISK], DatanodeInfoWithStorage[172.27.0.6:9866,DS-f2513f13-baac-4bcf-918b-b3a44dd2e9b2,DISK]]
+1. BP-575182774-172.27.0.3-1797072689206:blk_1073741826_1002 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.27.0.6:9866,DS-f2513f13-baac-4bcf-918b-b3a44dd2e9b2,DISK], DatanodeInfoWithStorage[172.27.0.8:9866,DS-342ee9fa-0e62-4057-a162-922a5f7a005d,DISK], DatanodeInfoWithStorage[172.27.0.7:9866,DS-96827791-f1b9-4af7-942f-312078b0b811,DISK]]
+2. BP-575182774-172.27.0.3-1797072689206:blk_1073741827_1003 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.27.0.7:9866,DS-96827791-f1b9-4af7-942f-312078b0b811,DISK], DatanodeInfoWithStorage[172.27.0.6:9866,DS-f2513f13-baac-4bcf-918b-b3a44dd2e9b2,DISK], DatanodeInfoWithStorage[172.27.0.8:9866,DS-342ee9fa-0e62-4057-a162-922a5f7a005d,DISK]]
+3. BP-575182774-172.27.0.3-1797072689206:blk_1073741828_1004 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.27.0.7:9866,DS-96827791-f1b9-4af7-942f-312078b0b811,DISK], DatanodeInfoWithStorage[172.27.0.6:9866,DS-f2513f13-baac-4bcf-918b-b3a44dd2e9b2,DISK], DatanodeInfoWithStorage[172.27.0.8:9866,DS-342ee9fa-0e62-4057-a162-922a5f7a005d,DISK]]
+4. BP-575182774-172.27.0.3-1797072689206:blk_1073741829_1005 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.27.0.6:9866,DS-f2513f13-baac-4bcf-918b-b3a44dd2e9b2,DISK], DatanodeInfoWithStorage[172.27.0.8:9866,DS-342ee9fa-0e62-4057-a162-922a5f7a005d,DISK], DatanodeInfoWithStorage[172.27.0.7:9866,DS-96827791-f1b9-4af7-942f-312078b0b811,DISK]]
+5. BP-575182774-172.27.0.3-1797072689206:blk_1073741830_1006 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.27.0.7:9866,DS-96827791-f1b9-4af7-942f-312078b0b811,DISK], DatanodeInfoWithStorage[172.27.0.8:9866,DS-342ee9fa-0e62-4057-a162-922a5f7a005d,DISK], DatanodeInfoWithStorage[172.27.0.6:9866,DS-f2513f13-baac-4bcf-918b-b3a44dd2e9b2,DISK]]
+6. BP-575182774-172.27.0.3-1797072689206:blk_1073741831_1007 len=33554432 Live_repl=3  [DatanodeInfoWithStorage[172.27.0.7:9866,DS-96827791-f1b9-4af7-942f-312078b0b811,DISK], DatanodeInfoWithStorage[172.27.0.8:9866,DS-342ee9fa-0e62-4057-a162-922a5f7a005d,DISK], DatanodeInfoWithStorage[172.27.0.6:9866,DS-f2513f13-baac-4bcf-918b-b3a44dd2e9b2,DISK]]
+7. BP-575182774-172.27.0.3-1797072689206:blk_1073741832_1008 len=40 Live_repl=3  [DatanodeInfoWithStorage[172.27.0.8:9866,DS-342ee9fa-0e62-4057-a162-922a5f7a005d,DISK], DatanodeInfoWithStorage[172.27.0.7:9866,DS-96827791-f1b9-4af7-942f-312078b0b811,DISK], DatanodeInfoWithStorage[172.27.0.6:9866,DS-f2513f13-baac-4bcf-918b-b3a44dd2e9b2,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	3
+ Number of racks:		1
+ Total dirs:			0
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	234881064 B
+ Total files:	1
+ Total blocks (validated):	8 (avg. block size 29360133 B)
+ Minimally replicated blocks:	8 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	3
+ Average block replication:	3.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Sat Dec 12 10:52:26 UTC 2026 in 12 milliseconds
+
+
+The filesystem under path '/events/events.csv' is HEALTHY
+2026-12-12 10:52:27,737 INFO DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at resourcemanager/172.27.0.5:8032
+Total Nodes:1
+         Node-Id	     Node-State	Node-Http-Address	Number-of-Running-Containers
+nodemanager:40169	        RUNNING	 nodemanager:8042	                           0
+PONG
+ Container ddia-hw3-clean-clickhouse-1 Running 
+ Container ddia-hw3-clean-redis-1 Running 
+ Container ddia-hw3-clean-namenode-1 Running 
+ Container ddia-hw3-clean-datanode-3-1 Running 
+ Container ddia-hw3-clean-resourcemanager-1 Running 
+ Container ddia-hw3-clean-nodemanager-1 Running 
+ Container ddia-hw3-clean-datanode-1-1 Running 
+ Container ddia-hw3-clean-datanode-2-1 Running 
+ Container ddia-hw3-clean-client-1 Running 
+ Container ddia-hw3-clean-namenode-1 Waiting 
+ Container ddia-hw3-clean-namenode-1 Waiting 
+ Container ddia-hw3-clean-resourcemanager-1 Waiting 
+ Container ddia-hw3-clean-namenode-1 Waiting 
+ Container ddia-hw3-clean-namenode-1 Waiting 
+ Container ddia-hw3-clean-namenode-1 Healthy 
+ Container ddia-hw3-clean-namenode-1 Healthy 
+ Container ddia-hw3-clean-namenode-1 Healthy 
+ Container ddia-hw3-clean-hdfs-init-1 Starting 
+ Container ddia-hw3-clean-namenode-1 Healthy 
+ Container ddia-hw3-clean-resourcemanager-1 Healthy 
+ Container ddia-hw3-clean-hdfs-init-1 Started 
+ Container ddia-hw3-clean-hdfs-init-1 Waiting 
+ Container ddia-hw3-clean-hdfs-init-1 Exited 
+CLEAN_START_PASS: empty volumes initialized without manual commands; repeated startup kept 10000000 rows.
+ Container ddia-hw3-clean-redis-1 Stopping 
+ Container ddia-hw3-clean-clickhouse-1 Stopping 
+ Container ddia-hw3-clean-client-1 Stopping 
+ Container ddia-hw3-clean-redis-1 Stopped 
+ Container ddia-hw3-clean-redis-1 Removing 
+ Container ddia-hw3-clean-redis-1 Removed 
+ Container ddia-hw3-clean-client-1 Stopped 
+ Container ddia-hw3-clean-client-1 Removing 
+ Container ddia-hw3-clean-client-1 Removed 
+ Container ddia-hw3-clean-nodemanager-1 Stopping 
+ Container ddia-hw3-clean-hdfs-init-1 Stopping 
+ Container ddia-hw3-clean-hdfs-init-1 Stopped 
+ Container ddia-hw3-clean-hdfs-init-1 Removing 
+ Container ddia-hw3-clean-hdfs-init-1 Removed 
+ Container ddia-hw3-clean-datanode-2-1 Stopping 
+ Container ddia-hw3-clean-datanode-3-1 Stopping 
+ Container ddia-hw3-clean-datanode-1-1 Stopping 
+ Container ddia-hw3-clean-clickhouse-1 Stopped 
+ Container ddia-hw3-clean-clickhouse-1 Removing 
+ Container ddia-hw3-clean-clickhouse-1 Removed 
+ Container ddia-hw3-clean-nodemanager-1 Stopped 
+ Container ddia-hw3-clean-nodemanager-1 Removing 
+ Container ddia-hw3-clean-nodemanager-1 Removed 
+ Container ddia-hw3-clean-resourcemanager-1 Stopping 
+ Container ddia-hw3-clean-datanode-2-1 Stopped 
+ Container ddia-hw3-clean-datanode-2-1 Removing 
+ Container ddia-hw3-clean-datanode-1-1 Stopped 
+ Container ddia-hw3-clean-datanode-1-1 Removing 
+ Container ddia-hw3-clean-datanode-3-1 Stopped 
+ Container ddia-hw3-clean-datanode-3-1 Removing 
+ Container ddia-hw3-clean-datanode-2-1 Removed 
+ Container ddia-hw3-clean-datanode-1-1 Removed 
+ Container ddia-hw3-clean-datanode-3-1 Removed 
+ Container ddia-hw3-clean-namenode-1 Stopping 
+ Container ddia-hw3-clean-resourcemanager-1 Stopped 
+ Container ddia-hw3-clean-resourcemanager-1 Removing 
+ Container ddia-hw3-clean-resourcemanager-1 Removed 
+ Container ddia-hw3-clean-namenode-1 Stopped 
+ Container ddia-hw3-clean-namenode-1 Removing 
+ Container ddia-hw3-clean-namenode-1 Removed 
+ Volume ddia-hw3-clean_datanode-1 Removing 
+ Volume ddia-hw3-clean_datanode-3 Removing 
+ Volume ddia-hw3-clean_redis Removing 
+ Volume ddia-hw3-clean_clickhouse Removing 
+ Volume ddia-hw3-clean_dataset Removing 
+ Volume ddia-hw3-clean_namenode Removing 
+ Volume ddia-hw3-clean_datanode-2 Removing 
+ Network ddia-hw3-clean_lab Removing 
+ Network ddia-hw3-clean_lab Removed 
+ Volume ddia-hw3-clean_clickhouse Removed 
+ Volume ddia-hw3-clean_dataset Removed 
+ Volume ddia-hw3-clean_datanode-2 Removed 
+ Volume ddia-hw3-clean_datanode-1 Removed 
+ Volume ddia-hw3-clean_namenode Removed 
+ Volume ddia-hw3-clean_redis Removed 
+ Volume ddia-hw3-clean_datanode-3 Removed 
+ Container ddia-hw3-resourcemanager-1 Starting 
+ Container ddia-hw3-clickhouse-1 Starting 
+ Container ddia-hw3-namenode-1 Starting 
+ Container ddia-hw3-redis-1 Starting 
+ Container ddia-hw3-clickhouse-1 Started 
+ Container ddia-hw3-namenode-1 Started 
+ Container ddia-hw3-namenode-1 Waiting 
+ Container ddia-hw3-namenode-1 Waiting 
+ Container ddia-hw3-namenode-1 Waiting 
+ Container ddia-hw3-redis-1 Started 
+ Container ddia-hw3-resourcemanager-1 Started 
+ Container ddia-hw3-resourcemanager-1 Waiting 
+ Container ddia-hw3-namenode-1 Waiting 
+ Container ddia-hw3-resourcemanager-1 Healthy 
+ Container ddia-hw3-namenode-1 Healthy 
+ Container ddia-hw3-namenode-1 Healthy 
+ Container ddia-hw3-datanode-2-1 Starting 
+ Container ddia-hw3-datanode-3-1 Starting 
+ Container ddia-hw3-namenode-1 Healthy 
+ Container ddia-hw3-datanode-1-1 Starting 
+ Container ddia-hw3-namenode-1 Healthy 
+ Container ddia-hw3-nodemanager-1 Starting 
+ Container ddia-hw3-datanode-3-1 Started 
+ Container ddia-hw3-datanode-2-1 Started 
+ Container ddia-hw3-datanode-1-1 Started 
+ Container ddia-hw3-hdfs-init-1 Starting 
+ Container ddia-hw3-nodemanager-1 Started 
+ Container ddia-hw3-hdfs-init-1 Started 
+ Container ddia-hw3-hdfs-init-1 Waiting 
+ Container ddia-hw3-hdfs-init-1 Exited 
+ Container ddia-hw3-client-1 Starting 
+ Container ddia-hw3-client-1 Started 

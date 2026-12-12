@@ -1,0 +1,34 @@
+{
+  "mode": "combined",
+  "counters": {
+    "Map input records": 4837108,
+    "Map output records": 4832271,
+    "Reduce input records": 35,
+    "Combine input records": 4832271,
+    "Combine output records": 35,
+    "BadRows": 4837
+  },
+  "totals": {
+    "add_to_cart": {
+      "count": 967421,
+      "cents": 48372299187
+    },
+    "click": {
+      "count": 967422,
+      "cents": 0
+    },
+    "purchase": {
+      "count": 967421,
+      "cents": 48367702006
+    },
+    "refund": {
+      "count": 967421,
+      "cents": 48377309925
+    },
+    "view": {
+      "count": 962586,
+      "cents": 0
+    }
+  },
+  "verified": true
+}

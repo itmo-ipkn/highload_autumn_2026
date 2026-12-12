@@ -1,0 +1,14 @@
+{
+  "hdfs_blocks": 8,
+  "replicas_per_block": 3,
+  "under_replicated_blocks": 0,
+  "clickhouse_rows": 10000000,
+  "redis_members": 1000,
+  "screenshots": 9,
+  "clean_start_pass": true,
+  "local_passwords_in_publishable_files": false,
+  "hypothesis_provided_before_repeat": true,
+  "failure_repeat_verified": true,
+  "failure_repeat_checkpoint_utc": "2026-12-12T13:59:13.251556+00:00",
+  "screencast_added_separately": true
+}

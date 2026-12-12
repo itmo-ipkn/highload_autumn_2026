@@ -1,0 +1,6 @@
+SQL (analyst_ro)
+INSERT INTO homework.events SELECT * FROM homework.events LIMIT 0;
+
+Received exception from server (version 25.3.2):
+Code: 497. DB::Exception: Received from localhost:9000. DB::Exception: analyst_ro: Not enough privileges. To execute this query, it's necessary to have the grant INSERT(event_time, event_type, user_id, country, amount) ON homework.events. (ACCESS_DENIED)
+(query: INSERT INTO homework.events SELECT * FROM homework.events LIMIT 0;)
