@@ -161,4 +161,3 @@ cat out/5_redis_load_report.txt
 ## [Cкриншоты с результатами](./img)
 
 ## Скринкаст расположен здесь https://disk.yandex.ru/i/KpYbQei6ZNrniA
-
