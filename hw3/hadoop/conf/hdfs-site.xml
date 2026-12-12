@@ -1,0 +1,3 @@
+<configuration>
+  <property><name>dfs.namenode.name.dir</name><value>file:///data/name</value></property>
+</configuration>
