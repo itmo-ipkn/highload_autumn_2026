@@ -1,0 +1,12 @@
+FROM apache/hadoop:3.5.0
+
+COPY config/core-site.xml /opt/hadoop/etc/hadoop/core-site.xml
+COPY config/hdfs-site.xml /opt/hadoop/etc/hadoop/hdfs-site.xml
+
+COPY scripts/generate_events.py /scripts/generate_events.py
+COPY scripts/init-hdfs.sh /scripts/init-hdfs.sh
+
+COPY scripts/init-entrypoint.sh /entrypoint.sh
+
+USER root
+ENTRYPOINT ["/bin/bash", "/entrypoint.sh"]

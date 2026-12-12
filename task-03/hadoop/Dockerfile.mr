@@ -1,0 +1,9 @@
+FROM apache/hadoop:3.5.0
+
+COPY config/core-site.xml /opt/hadoop/etc/hadoop/core-site.xml
+COPY config/hdfs-site.xml /opt/hadoop/etc/hadoop/hdfs-site.xml
+
+COPY mr/mapper.py /mr/mapper.py
+COPY mr/reducer.py /mr/reducer.py
+
+COPY --chmod=755 scripts/run-mr.sh /scripts/run-mr.sh

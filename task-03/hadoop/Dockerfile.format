@@ -1,0 +1,7 @@
+FROM apache/hadoop:3.5.0
+
+COPY config/core-site.xml /opt/hadoop/etc/hadoop/core-site.xml
+COPY config/hdfs-site.xml /opt/hadoop/etc/hadoop/hdfs-site.xml
+
+COPY --chmod=755 scripts/format-namenode.sh /scripts/format-namenode.sh
+USER root

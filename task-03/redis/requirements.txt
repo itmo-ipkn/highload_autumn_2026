@@ -1,0 +1,3 @@
+fastapi==0.165.0
+uvicorn==0.54.0
+redis==8.2.0

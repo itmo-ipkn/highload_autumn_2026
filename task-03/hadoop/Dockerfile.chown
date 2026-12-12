@@ -1,0 +1,7 @@
+FROM apache/hadoop:3.5.0
+
+COPY config/core-site.xml /opt/hadoop/etc/hadoop/core-site.xml
+COPY config/hdfs-site.xml /opt/hadoop/etc/hadoop/hdfs-site.xml
+
+COPY --chmod=755 scripts/chown-datanode-volumes.sh /scripts/chown-datanode-volumes.sh
+USER root
