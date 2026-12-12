@@ -45,3 +45,12 @@ docker compose logs hdfs-init -f
 ```sh
 printf '%s\n' '1,10,purchase,2026-11-27T00:00:00Z,12.34' '2,10,purchase,2026-11-27T00:00:00Z,5.00' 'broken' | awk -f hadoop/mapper.awk
 ```
+
+### Reducer
+
+Проверим соедините mapper и reducer через сортировку. Для двух покупок ожидаем `purchase 2 1734`.
+
+```sh
+printf '%s\n' '1,10,purchase,2026-11-27T00:00:00Z,12.34' '2,10,purchase,2026-11-27T00:00:00Z,5.00' 'broken' \
+  | awk -f hadoop/mapper.awk | LC_ALL=C sort | awk -f hadoop/sum.awk
+```
