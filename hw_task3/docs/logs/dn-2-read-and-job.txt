@@ -1,11 +1,11 @@
 
 ##### [3] reading the file with one DataNode down
-hdfs dfs -cat /data/events/events.csv | wc -l  ->  3260001 lines in 4512 ms
+hdfs dfs -cat /data/events/events.csv | wc -l  ->  3260001 lines in 2516 ms
 /data/events/events.csv	MD5-of-65536MD5-of-512CRC32C	000002000000000000010000256a4c6183d0161dfd87164d87af6103
 
 ##### [4] MapReduce job with one DataNode down
 live datanodes before the job = 2
-2026-12-12 16:51:49 INFO  Job:1765 - Job job_1797093555901_0004 completed successfully
+2026-12-12 17:30:39 INFO  Job:1765 - Job job_1797093555901_0005 completed successfully
 		Launched map tasks=7
 		Rack-local map tasks=7
 		Map output records=3253366
@@ -17,5 +17,5 @@ refund	32570	1805976.53
 view	1951103	0.00
 live datanodes after the job = 2
 replication of the new output file (only 2 live DataNodes):
-/out/during_failure/part-r-00000 119 bytes, replicated: replication=3, 1 block(s):  Under replicated BP-493032725-172.30.0.10-1797093531039:blk_1073741871_1047. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+/out/during_failure/part-r-00000 119 bytes, replicated: replication=3, 1 block(s):  Under replicated BP-493032725-172.30.0.10-1797093531039:blk_1073741881_1057. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
  Under-replicated blocks:	1 (100.0 %)

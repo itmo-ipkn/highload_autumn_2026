@@ -1,21 +1,21 @@
 
-##### [1] docker compose stop datanode-3   (19:49:24)
+##### [1] docker compose stop datanode-3   (20:28:47)
 waiting for the NameNode to declare it dead (2*recheck 15s + 10*heartbeat 3s = ~60s)...
-live datanodes = 2   (19:50:30)
+live datanodes = 2   (20:29:49)
 Dead datanodes (1):
 Name: 172.30.0.13:9866 (172.30.0.13)
 Hostname: datanode-3
-Last contact: Sat Dec 12 16:49:22 UTC 2026
+Last contact: Sat Dec 12 17:28:45 UTC 2026
 
 ##### [2] fsck after the DataNode is dead
  Number of data-nodes:	2
- Total blocks (validated):	21 (avg. block size 11038790 B)
- Minimally replicated blocks:	21 (100.0 %)
- Under-replicated blocks:	21 (100.0 %)
+ Total blocks (validated):	25 (avg. block size 9286883 B)
+ Minimally replicated blocks:	25 (100.0 %)
+ Under-replicated blocks:	25 (100.0 %)
  Average block replication:	2.0
  Missing blocks:		0
  Corrupt blocks:		0
- Missing replicas:		21 (33.333332 %)
+ Missing replicas:		25 (33.333332 %)
 The filesystem under path '/' is HEALTHY
 0. BP-493032725-172.30.0.10-1797093531039:blk_1073741825_1001 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.30.0.11:9866,DS-68cc0f1f-05e2-4298-bb72-19b90c18563e,DISK], DatanodeInfoWithStorage[172.30.0.12:9866,DS-75514413-b063-41ae-91d5-a515d7a3c293,DISK]]
 1. BP-493032725-172.30.0.10-1797093531039:blk_1073741826_1002 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.30.0.11:9866,DS-68cc0f1f-05e2-4298-bb72-19b90c18563e,DISK], DatanodeInfoWithStorage[172.30.0.12:9866,DS-75514413-b063-41ae-91d5-a515d7a3c293,DISK]]
