@@ -1,0 +1,140 @@
+x-hadoop-common: &hadoop-common
+  image: ghcr.io/apache/hadoop:3.4.3
+  user: root
+  entrypoint: ["/bin/bash", "-c"]
+  environment:
+    HADOOP_HEAPSIZE_MAX: "512m"
+
+services:
+  namenode:
+    <<: *hadoop-common
+    hostname: namenode
+    command:
+      - |
+        if [ ! -f /data/namenode/current/VERSION ]; then
+          hdfs namenode -format -nonInteractive
+        fi
+        exec hdfs namenode
+    ports:
+      - "9870:9870"
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - namenode-data:/data/namenode
+
+  datanode-1:
+    <<: *hadoop-common
+    hostname: datanode-1
+    command: ["exec hdfs datanode"]
+    depends_on:
+      - namenode
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode-1-data:/data/datanode
+
+  datanode-2:
+    <<: *hadoop-common
+    hostname: datanode-2
+    command: ["exec hdfs datanode"]
+    depends_on:
+      - namenode
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode-2-data:/data/datanode
+
+  datanode-3:
+    <<: *hadoop-common
+    hostname: datanode-3
+    command: ["exec hdfs datanode"]
+    depends_on:
+      - namenode
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode-3-data:/data/datanode
+
+  hadoop-init:
+    <<: *hadoop-common
+    image: hw3-hadoop-python:3.4.3
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - namenode
+      - datanode-1
+      - datanode-2
+      - datanode-3
+    command: ["bash /app/scripts/init-hdfs.sh"]
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hadoop:/app:ro
+    restart: "no"
+
+  hadoop-worker:
+    <<: *hadoop-common
+    image: hw3-hadoop-python:3.4.3
+    environment:
+      HADOOP_HEAPSIZE_MAX: "1024m"
+    depends_on:
+      hadoop-init:
+        condition: service_completed_successfully
+    command: ["sleep infinity"]
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hadoop:/app:ro
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    hostname: clickhouse
+    environment:
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: hw3_admin_password
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./clickhouse/02_users.sql:/docker-entrypoint-initdb.d/02_users.sql:ro
+      - ./clickhouse/03_seed.sql:/docker-entrypoint-initdb.d/03_seed.sql:ro
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+
+  redis:
+    image: redis:7.4.2
+    hostname: redis
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    volumes:
+      - redis-data:/data
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  redis-client:
+    build:
+      context: .
+      dockerfile: redis/Dockerfile
+    environment:
+      REDIS_HOST: redis
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  namenode-data:
+  datanode-1-data:
+  datanode-2-data:
+  datanode-3-data:
+  clickhouse-data:
+  redis-data:
