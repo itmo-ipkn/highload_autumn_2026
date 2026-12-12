@@ -1,0 +1,88 @@
+local-validation 2026-11-26T13:40:56.373460020Z
+waiting finished_producers=3/3 generated=4660 missing=1490 pending=0 lag=1450
+waiting finished_producers=3/3 generated=4660 missing=1407 pending=0 lag=1377
+waiting finished_producers=3/3 generated=4660 missing=1353 pending=0 lag=1343
+waiting finished_producers=3/3 generated=4660 missing=1321 pending=0 lag=1321
+waiting finished_producers=3/3 generated=4660 missing=1296 pending=0 lag=1282
+waiting finished_producers=3/3 generated=4660 missing=1263 pending=0 lag=1263
+waiting finished_producers=3/3 generated=4660 missing=1240 pending=0 lag=1240
+waiting finished_producers=3/3 generated=4660 missing=1214 pending=0 lag=1201
+waiting finished_producers=3/3 generated=4660 missing=1183 pending=0 lag=1183
+waiting finished_producers=3/3 generated=4660 missing=1161 pending=0 lag=1161
+waiting finished_producers=3/3 generated=4660 missing=1136 pending=0 lag=1122
+waiting finished_producers=3/3 generated=4660 missing=1104 pending=0 lag=1103
+waiting finished_producers=3/3 generated=4660 missing=1080 pending=0 lag=1080
+waiting finished_producers=3/3 generated=4660 missing=1054 pending=0 lag=1041
+waiting finished_producers=3/3 generated=4660 missing=1023 pending=0 lag=1023
+waiting finished_producers=3/3 generated=4660 missing=1001 pending=0 lag=1001
+waiting finished_producers=3/3 generated=4660 missing=975 pending=0 lag=962
+waiting finished_producers=3/3 generated=4660 missing=943 pending=0 lag=938
+waiting finished_producers=3/3 generated=4660 missing=917 pending=0 lag=917
+waiting finished_producers=3/3 generated=4660 missing=891 pending=0 lag=889
+waiting finished_producers=3/3 generated=4660 missing=863 pending=0 lag=858
+waiting finished_producers=3/3 generated=4660 missing=837 pending=0 lag=837
+waiting finished_producers=3/3 generated=4660 missing=811 pending=0 lag=809
+waiting finished_producers=3/3 generated=4660 missing=783 pending=0 lag=778
+waiting finished_producers=3/3 generated=4660 missing=757 pending=0 lag=757
+waiting finished_producers=3/3 generated=4660 missing=731 pending=0 lag=729
+waiting finished_producers=3/3 generated=4660 missing=703 pending=0 lag=698
+waiting finished_producers=3/3 generated=4660 missing=677 pending=0 lag=677
+waiting finished_producers=3/3 generated=4660 missing=651 pending=0 lag=649
+waiting finished_producers=3/3 generated=4660 missing=623 pending=0 lag=618
+waiting finished_producers=3/3 generated=4660 missing=597 pending=0 lag=597
+waiting finished_producers=3/3 generated=4660 missing=571 pending=0 lag=569
+waiting finished_producers=3/3 generated=4660 missing=543 pending=0 lag=538
+waiting finished_producers=3/3 generated=4660 missing=517 pending=0 lag=517
+waiting finished_producers=3/3 generated=4660 missing=491 pending=0 lag=489
+waiting finished_producers=3/3 generated=4660 missing=463 pending=0 lag=458
+waiting finished_producers=3/3 generated=4660 missing=437 pending=0 lag=437
+waiting finished_producers=3/3 generated=4660 missing=411 pending=0 lag=409
+waiting finished_producers=3/3 generated=4660 missing=383 pending=0 lag=378
+waiting finished_producers=3/3 generated=4660 missing=357 pending=0 lag=357
+waiting finished_producers=3/3 generated=4660 missing=331 pending=0 lag=329
+waiting finished_producers=3/3 generated=4660 missing=303 pending=0 lag=298
+waiting finished_producers=3/3 generated=4660 missing=277 pending=0 lag=277
+waiting finished_producers=3/3 generated=4660 missing=251 pending=0 lag=249
+waiting finished_producers=3/3 generated=4660 missing=223 pending=0 lag=218
+waiting finished_producers=3/3 generated=4660 missing=197 pending=0 lag=197
+waiting finished_producers=3/3 generated=4660 missing=171 pending=0 lag=169
+waiting finished_producers=3/3 generated=4660 missing=143 pending=0 lag=138
+waiting finished_producers=3/3 generated=4660 missing=117 pending=0 lag=117
+waiting finished_producers=3/3 generated=4660 missing=91 pending=0 lag=89
+waiting finished_producers=3/3 generated=4660 missing=63 pending=0 lag=58
+waiting finished_producers=3/3 generated=4660 missing=37 pending=0 lag=37
+waiting finished_producers=3/3 generated=4660 missing=11 pending=0 lag=9
+generated=4660 sink=4567 dlt_unique=93 dlt_duplicates=0
+dedup_discarded=0 missing_events=0 unexpected_events=0 invalid_events=0
+order_violations=0 finished_producers=3/3 pending_publications=0 group_lag=0
+user=producer-1-user-1 expected=156 accounted=156 missing_seq=0 order_violations=0
+user=producer-1-user-10 expected=155 accounted=155 missing_seq=0 order_violations=0
+user=producer-1-user-2 expected=156 accounted=156 missing_seq=0 order_violations=0
+user=producer-1-user-3 expected=156 accounted=156 missing_seq=0 order_violations=0
+user=producer-1-user-4 expected=156 accounted=156 missing_seq=0 order_violations=0
+user=producer-1-user-5 expected=156 accounted=156 missing_seq=0 order_violations=0
+user=producer-1-user-6 expected=156 accounted=156 missing_seq=0 order_violations=0
+user=producer-1-user-7 expected=155 accounted=155 missing_seq=0 order_violations=0
+user=producer-1-user-8 expected=155 accounted=155 missing_seq=0 order_violations=0
+user=producer-1-user-9 expected=155 accounted=155 missing_seq=0 order_violations=0
+user=producer-2-user-1 expected=156 accounted=156 missing_seq=0 order_violations=0
+user=producer-2-user-10 expected=155 accounted=155 missing_seq=0 order_violations=0
+user=producer-2-user-2 expected=155 accounted=155 missing_seq=0 order_violations=0
+user=producer-2-user-3 expected=155 accounted=155 missing_seq=0 order_violations=0
+user=producer-2-user-4 expected=155 accounted=155 missing_seq=0 order_violations=0
+user=producer-2-user-5 expected=155 accounted=155 missing_seq=0 order_violations=0
+user=producer-2-user-6 expected=155 accounted=155 missing_seq=0 order_violations=0
+user=producer-2-user-7 expected=155 accounted=155 missing_seq=0 order_violations=0
+user=producer-2-user-8 expected=155 accounted=155 missing_seq=0 order_violations=0
+user=producer-2-user-9 expected=155 accounted=155 missing_seq=0 order_violations=0
+user=producer-3-user-1 expected=156 accounted=156 missing_seq=0 order_violations=0
+user=producer-3-user-10 expected=155 accounted=155 missing_seq=0 order_violations=0
+user=producer-3-user-2 expected=156 accounted=156 missing_seq=0 order_violations=0
+user=producer-3-user-3 expected=156 accounted=156 missing_seq=0 order_violations=0
+user=producer-3-user-4 expected=155 accounted=155 missing_seq=0 order_violations=0
+user=producer-3-user-5 expected=155 accounted=155 missing_seq=0 order_violations=0
+user=producer-3-user-6 expected=155 accounted=155 missing_seq=0 order_violations=0
+user=producer-3-user-7 expected=155 accounted=155 missing_seq=0 order_violations=0
+user=producer-3-user-8 expected=155 accounted=155 missing_seq=0 order_violations=0
+user=producer-3-user-9 expected=155 accounted=155 missing_seq=0 order_violations=0
+RESULT=PASS expect_order=true

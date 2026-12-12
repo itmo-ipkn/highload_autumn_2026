@@ -1,0 +1,7 @@
+target
+.env
+.tools
+.m2
+results
+README.md
+docs
