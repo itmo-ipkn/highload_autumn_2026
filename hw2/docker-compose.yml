@@ -1,0 +1,125 @@
+x-broker: &broker
+  image: apache/kafka:4.1.1
+  healthcheck:
+    test: [CMD-SHELL, '/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:29092 >/dev/null 2>&1']
+    interval: 10s
+    timeout: 8s
+    retries: 18
+
+x-kafka-env: &kafka-env
+  CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+  KAFKA_PROCESS_ROLES: broker,controller
+  KAFKA_CONTROLLER_QUORUM_VOTERS: 1@broker-1:29093,2@broker-2:29093,3@broker-3:29093
+  KAFKA_LISTENERS: INTERNAL://:29092,CONTROLLER://:29093,EXTERNAL://:9092
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
+  KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+  KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+  KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 1000
+  KAFKA_LOG_DIRS: /var/lib/kafka/data
+  KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+
+x-app-env: &app-env
+  BOOTSTRAP_SERVERS: broker-1:29092,broker-2:29092,broker-3:29092
+  USERS_PER_PRODUCER: ${USERS_PER_PRODUCER:-4}
+  EVENTS_PER_USER: ${EVENTS_PER_USER:-300}
+
+x-app: &app
+  build: .
+  depends_on:
+    topics:
+      condition: service_completed_successfully
+
+x-producer: &producer
+  <<: *app
+  command: [python, producer.py]
+  stop_grace_period: 125s
+
+x-producer-env: &producer-env
+  <<: *app-env
+  KEY_MODE: ${KEY_MODE:-user_id}
+  RATE: ${RATE:-40}
+
+x-consumer: &consumer
+  <<: *app
+  command: [python, consumer.py]
+  volumes: [sink:/sink]
+  stop_grace_period: 135s
+
+x-consumer-env: &consumer-env
+  <<: *app-env
+  SINK_PATH: /sink/events.sqlite
+  PROCESSING_DELAY_MS: ${PROCESSING_DELAY_MS:-30}
+  COMMIT_INTERVAL: ${COMMIT_INTERVAL:-3}
+
+services:
+  broker-1:
+    <<: *broker
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 1
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://broker-1:29092,EXTERNAL://localhost:19092
+    ports: ['127.0.0.1:19092:9092']
+    volumes: [broker-1:/var/lib/kafka/data]
+  broker-2:
+    <<: *broker
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 2
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://broker-2:29092,EXTERNAL://localhost:19093
+    ports: ['127.0.0.1:19093:9092']
+    volumes: [broker-2:/var/lib/kafka/data]
+  broker-3:
+    <<: *broker
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 3
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://broker-3:29092,EXTERNAL://localhost:19094
+    ports: ['127.0.0.1:19094:9092']
+    volumes: [broker-3:/var/lib/kafka/data]
+
+  topics:
+    build:
+      context: .
+      dockerfile: Dockerfile.topics
+    depends_on:
+      broker-1: {condition: service_healthy}
+      broker-2: {condition: service_healthy}
+      broker-3: {condition: service_healthy}
+
+  producer-1:
+    <<: *producer
+    environment: {<<: *producer-env, POD_ID: 1}
+  producer-2:
+    <<: *producer
+    environment: {<<: *producer-env, POD_ID: 2}
+  producer-3:
+    <<: *producer
+    environment: {<<: *producer-env, POD_ID: 3}
+
+  consumer-1:
+    <<: *consumer
+    environment: {<<: *consumer-env, POD_ID: 1}
+  consumer-2:
+    <<: *consumer
+    environment: {<<: *consumer-env, POD_ID: 2}
+  consumer-3:
+    <<: *consumer
+    environment: {<<: *consumer-env, POD_ID: 3}
+
+  verify:
+    <<: *app
+    profiles: [tools]
+    command: [python, verify.py]
+    environment:
+      <<: *app-env
+      SINK_PATH: /sink/events.sqlite
+      GITHUB_LOGIN: ${GITHUB_LOGIN:-}
+    volumes: ['sink:/sink']
+
+volumes:
+  broker-1:
+  broker-2:
+  broker-3:
+  sink:
