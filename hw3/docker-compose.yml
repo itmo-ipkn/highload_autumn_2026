@@ -1,0 +1,77 @@
+name: ddia-hw3
+
+x-hadoop: &hadoop
+  image: ghcr.io/apache/hadoop:3.5.0
+  user: "0:0"
+  environment:
+    HADOOP_CONF_DIR: /lab/conf
+    HADOOP_LOG_DIR: /tmp/hadoop-logs
+    HADOOP_HEAPSIZE_MAX: 384m
+  entrypoint: ["/bin/bash", "/lab/hdfs.sh"]
+
+services:
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    command: ["namenode"]
+    ports: ["127.0.0.1:9870:9870"]
+    volumes: [./hadoop:/lab:ro, nn:/data]
+  dn1:
+    <<: *hadoop
+    hostname: dn1
+    command: ["datanode"]
+    depends_on: [namenode]
+    volumes: [./hadoop:/lab:ro, dn1:/data]
+  dn2:
+    <<: *hadoop
+    hostname: dn2
+    command: ["datanode"]
+    depends_on: [namenode]
+    volumes: [./hadoop:/lab:ro, dn2:/data]
+  dn3:
+    <<: *hadoop
+    hostname: dn3
+    command: ["datanode"]
+    depends_on: [namenode]
+    volumes: [./hadoop:/lab:ro, dn3:/data]
+  hdfs-init:
+    <<: *hadoop
+    command: ["init"]
+    depends_on: [dn1, dn2, dn3]
+    volumes: [./hadoop:/lab:ro]
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.8.63.7
+    environment:
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: "${CLICKHOUSE_PASSWORD:-ddia_demo_admin}"
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports: ["127.0.0.1:8123:8123", "127.0.0.1:9000:9000"]
+    volumes:
+      - clickhouse:/var/lib/clickhouse
+      - ./clickhouse/init:/docker-entrypoint-initdb.d:ro
+      - ./clickhouse/queries:/queries:ro
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --password \"$$CLICKHOUSE_PASSWORD\" --query 'SELECT count() >= 10000000 FROM events' | grep -qx 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      
+  redis:
+    image: redis:8.12.2
+    command: ["redis-server", "/etc/redis/lab.conf"]
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: [./redis.conf:/etc/redis/lab.conf:ro, redis:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+volumes:
+  nn:
+  dn1:
+  dn2:
+  dn3:
+  clickhouse:
+  redis:
