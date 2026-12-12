@@ -10,6 +10,8 @@ docker compose -f docker-compose.part1.yml logs -f init
 
 ./scripts/capture_evidence.sh
 
+Входной CSV занял 8 блоков HDFS: семь по 32 MiB и последний в 12 байт
+
 ![img_4.png](../screenshots/img_4.png)
 
 docker compose -f docker-compose.part1.yml run --rm job_no_combiner
@@ -18,7 +20,13 @@ docker compose -f docker-compose.part1.yml run --rm job_no_combiner
 docker compose -f docker-compose.part1.yml run --rm job_with_combiner
 ![img_14.png](../screenshots/img_14.png)
 
+## Результат:
+
+Combiner уменьшил число пар, переданных reducer, но не число записей mapper. Результат reducer совпал во всех трёх запусках на этом файле
+
 ## Гипотеза:
+
+При трёх живых копиях каждого из блоков потеря одной из нод будет означать N недореплицированных блоков, но ни одного потерянного. SHA-256 и результат задачи не изменятся
 
 docker compose -f docker-compose.part1.yml stop datanode2
 ./scripts/capture_evidence.sh
@@ -30,13 +38,15 @@ docker compose -f docker-compose.part1.yml start datanode2
 
 ## Результат
 
+После обнаружения отказа у всех восьми блоков осталось по две реплики; чтение до EOF и задача прошли. После возврата узла на прежнем томе каждый блок снова имел три живые реплики
+
 docker compose -f docker-compose.part1.yml down -v
 
 # 2 часть
 
 cp .env.example .env
 docker compose -f docker-compose.part2.yml up -d
-docker compose -f docker-compose.part1.yml logs -f clickhouse
+docker compose -f docker-compose.part2.yml logs -f clickhouse
 
 ![img_5.png](../screenshots/img_5.png)
 
@@ -87,6 +97,8 @@ order by country;
 
 docker compose -f docker-compose.part2.yml down -v
 
+Результат: созданные пользователь с ограничениями может читать данные, но не вставлять новые. Распределение данных по типам и датам генерацией прошло равномерно, аналитические запросы показывают ожидаемый результат
+
 # 3 часть
 
 docker compose -f docker-compose.part3.yml up -d
@@ -99,4 +111,14 @@ docker compose -f docker-compose.part3.yml logs -f redis_init
 ![img_15.png](../screenshots/img_15.png)
 
 ./scripts/redis_evidence.sh
+
+Сценарий 1: ограничитель частоты запросов (rate limiter) на INCR + EXPIRE:
+лимит 10 запросов в минуту на пользователя, нагрузка: 50 пользователей × 100 запросов
+
+Результат прогона: 5 000 операций, разрешено 500, заблокировано 4 500
+(ровно 50 пользователей × лимит 10), TTL ключа после прогона — около 60 секунд,
+`aof_enabled:1`, `aof_last_write_status:ok`, `maxmemory_policy:allkeys-lfu`.
+
+![img_20.png](../screenshots/img_20.png)
+
 docker compose -f docker-compose.part3.yml down -v
