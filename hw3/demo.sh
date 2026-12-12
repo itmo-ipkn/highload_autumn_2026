@@ -9,10 +9,12 @@ case "${1:-}" in
         hdfs fsck /input/events.csv -files -blocks -locations
         ;;
     mapreduce)
-        docker compose exec -T namenode bash /lab/job.sh
+        mode=${2:-}
+        case "$mode" in with|without) ;; *) echo 'Use mapreduce with|without' >&2; exit 2 ;; esac
+        docker compose exec -T namenode bash /lab/job.sh "$mode"
         ;;
     *)
-        echo "Usage: $0 hdfs-health | mapreduce" >&2
+        echo "Usage: $0 hdfs-health | mapreduce with|without" >&2
         exit 2
         ;;
 esac
