@@ -160,6 +160,11 @@ docker compose -f docker-compose.part3.yml logs -f redis_init
 
 redis.conf: appendonly yes, appendfsync everysec, maxmemory 256mb, maxmemory-policy allkeys-lfu
 
+AOF включён: каждая пишущая команда дописывается в журнал, и после падения теряется не больше одной секунды (appendfsync everysec)
+RDB-снимки оставляем как есть: они дешевле при восстановлении, но между снимками данные теряются.
+256mb Взято с запасом к объёму наших ключей (50 пользователей), но с явным потолком,
+
+
 ```bash
 ./scripts/redis_evidence.sh
 ```
