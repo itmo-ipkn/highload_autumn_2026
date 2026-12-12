@@ -1,0 +1,130 @@
+name: hw-3
+
+x-hdfs-common: &hdfs-common
+  image: apache/hadoop:3.4.1
+  environment: &hdfs-common-environment
+    CORE-SITE.XML_fs.defaultFS: hdfs://namenode:9000
+    HDFS-SITE.XML_dfs.replication: "3"
+    HDFS-SITE.XML_dfs.blocksize: "16777216"
+
+x-datanode-common: &datanode-common
+  <<: *hdfs-common
+  command: ["hdfs", "datanode"]
+  environment:
+    <<: *hdfs-common-environment
+    HDFS-SITE.XML_dfs.datanode.data.dir: file:///data/datanode
+  depends_on:
+    namenode:
+      condition: service_healthy
+  healthcheck:
+    test: ["CMD", "curl", "--fail", "--silent", "http://localhost:9864/"]
+    interval: 10s
+    timeout: 5s
+    retries: 12
+    start_period: 20s
+
+services:
+  namenode:
+    <<: *hdfs-common
+    container_name: hw-3-namenode
+    command: ["hdfs", "namenode"]
+    environment:
+      <<: *hdfs-common-environment
+      ENSURE_NAMENODE_DIR: /data/namenode
+      HDFS-SITE.XML_dfs.namenode.name.dir: file:///data/namenode
+      HDFS-SITE.XML_dfs.namenode.heartbeat.recheck-interval: "10000"
+    ports:
+      - "19000:9000"
+      - "9870:9870"
+    volumes:
+      - namenode-data:/data
+      - ./mapreduce:/opt/mapreduce:ro
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:9870/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  datanode-1:
+    <<: *datanode-common
+    container_name: hw-3-datanode-1
+    volumes:
+      - datanode-1-data:/data
+
+  datanode-2:
+    <<: *datanode-common
+    container_name: hw-3-datanode-2
+    volumes:
+      - datanode-2-data:/data
+
+  datanode-3:
+    <<: *datanode-common
+    container_name: hw-3-datanode-3
+    volumes:
+      - datanode-3-data:/data
+
+  hdfs-init:
+    <<: *hdfs-common
+    environment: *hdfs-common-environment
+    volumes:
+      - ./data:/input:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode-1:
+        condition: service_healthy
+      datanode-2:
+        condition: service_healthy
+      datanode-3:
+        condition: service_healthy
+    command:
+      - sh
+      - -c
+      - |
+        hdfs dfs -mkdir -p /data &&
+        hdfs dfs -put -f /input/events.csv /data/events.csv
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8.14.39
+    container_name: hw-3-clickhouse
+    environment:
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: default-pass-2026
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --password \"$$CLICKHOUSE_PASSWORD\" --query 'SELECT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+
+  redis:
+    image: redis:7.2.5-bookworm
+    container_name: hw-3-redis
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  namenode-data:
+  datanode-1-data:
+  datanode-2-data:
+  datanode-3-data:
+  clickhouse-data:
+  redis-data:
