@@ -1,0 +1,123 @@
+# Часть 1: HDFS (NameNode + 3 DataNode) и YARN (ResourceManager + NodeManager) для MapReduce.
+
+x-hadoop: &hadoop
+  build: .
+  image: hw3/hadoop:local
+  env_file: hadoop.env
+
+x-healthcheck: &healthcheck
+  interval: 5s
+  timeout: 5s
+  retries: 60
+
+x-datanode: &datanode
+  <<: *hadoop
+  command: ["hdfs", "datanode"]
+  environment:
+    HADOOP_HEAPSIZE_MAX: 384m
+  mem_limit: 768m
+  depends_on:
+    namenode:
+      condition: service_healthy
+  healthcheck:
+    <<: *healthcheck
+    test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://localhost:9864/"]
+
+services:
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    # форматируем только пустой каталог: volume переживает перезапуски
+    command: ["bash", "-c", "[ -d /data/nn/current ] || hdfs namenode -format -force -nonInteractive; exec hdfs namenode"]
+    environment:
+      HADOOP_HEAPSIZE_MAX: 768m
+    mem_limit: 1536m
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:9870:9870"
+    volumes:
+      - nn:/data/nn
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://localhost:9870/"]
+
+  datanode-1:
+    <<: *datanode
+    hostname: datanode-1
+    volumes:
+      - dn1:/data/dn
+
+  datanode-2:
+    <<: *datanode
+    hostname: datanode-2
+    volumes:
+      - dn2:/data/dn
+
+  datanode-3:
+    <<: *datanode
+    hostname: datanode-3
+    volumes:
+      - dn3:/data/dn
+
+  resourcemanager:
+    <<: *hadoop
+    hostname: resourcemanager
+    command: ["yarn", "resourcemanager"]
+    environment:
+      HADOOP_HEAPSIZE_MAX: 768m
+    mem_limit: 1536m
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:8088:8088"
+    depends_on:
+      namenode:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://localhost:8088/ws/v1/cluster/info"]
+
+  nodemanager:
+    <<: *hadoop
+    hostname: nodemanager
+    command: ["yarn", "nodemanager"]
+    environment:
+      HADOOP_HEAPSIZE_MAX: 512m
+    # 4 ГБ под контейнеры задач (yarn.nodemanager.resource.memory-mb) + сам NodeManager
+    mem_limit: 5g
+    depends_on:
+      resourcemanager:
+        condition: service_healthy
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://localhost:8042/ws/v1/node/info"]
+
+  hdfs-init:
+    <<: *hadoop
+    command: ["bash", "/opt/hw3/init.sh"]
+    environment:
+      EVENTS_SIZE_MB: ${EVENTS_SIZE_MB:-250}
+    mem_limit: 1g
+    restart: "no"
+    depends_on:
+      datanode-1:
+        condition: service_healthy
+      datanode-2:
+        condition: service_healthy
+      datanode-3:
+        condition: service_healthy
+
+  # клиент для fsck и запуска задач: docker compose exec client ...
+  client:
+    <<: *hadoop
+    hostname: client
+    command: ["sleep", "infinity"]
+    mem_limit: 1g
+    depends_on:
+      hdfs-init:
+        condition: service_completed_successfully
+      nodemanager:
+        condition: service_healthy
+
+volumes:
+  nn:
+  dn1:
+  dn2:
+  dn3:

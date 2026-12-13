@@ -1,0 +1,52 @@
+
+== analyst_ro: профиль
+   ┌─user───────┬─readonly─┬─max_memory_usage─┬─max_execution_time─┐
+1. │ analyst_ro │        1 │       2000000000 │                 30 │
+   └────────────┴──────────┴──────────────────┴────────────────────┘
+
+== как хранятся пароли
+   ┌─name───────┬─auth_type──────────────┬─storage─────────┐
+1. │ analyst_ro │ ['sha256_password']    │ local_directory │
+2. │ default    │ ['plaintext_password'] │ users_xml       │
+   └────────────┴────────────────────────┴─────────────────┘
+CREATE USER analyst_ro IDENTIFIED WITH sha256_password SETTINGS PROFILE `analyst_ro_profile`
+CREATE SETTINGS PROFILE `analyst_ro_profile` SETTINGS readonly = 1, max_memory_usage = 2000000000, max_execution_time = 30.
+CREATE QUOTA analyst_ro_quota FOR INTERVAL 1 hour MAX queries = 100 TO analyst_ro
+
+== default без пароля
+Code: 516. DB::Exception: Received from localhost:9000. DB::Exception: default: Authentication failed: password is incorrect, or there is no user with such name
+
+If you use ClickHouse Cloud, the password can be reset at https://clickhouse.cloud/
+on the settings page for the corresponding service.
+
+If you have installed ClickHouse and forgot password you can reset it in the configuration file.
+The password for default user is typically located at /etc/clickhouse-server/users.d/default-password.xml
+and deleting this file will reset the password.
+See also /etc/clickhouse-server/users.xml on the server where ClickHouse is installed.
+
+. (AUTHENTICATION_FAILED)
+
+
+== INSERT от analyst_ro: прав на INSERT нет (GRANT только SELECT)
+Received exception from server (version 26.8.51):
+Code: 497. DB::Exception: Received from localhost:9000. DB::Exception: analyst_ro: Not enough privileges. To execute this query, it's necessary to have the grant INSERT(event_time, event_type, user_id, country, amount) ON default.events. (ACCESS_DENIED)
+(query: INSERT INTO events VALUES (now(), 'view', 1, 'RU', 0))
+
+== readonly = 1: временная таблица и смена настройки
+Received exception from server (version 26.8.51):
+Code: 497. DB::Exception: Received from localhost:9000. DB::Exception: analyst_ro: Not enough privileges. To execute this query, it's necessary to have the grant CREATE TEMPORARY TABLE ON *.*. (ACCESS_DENIED)
+(query: CREATE TEMPORARY TABLE t (x UInt8))
+Received exception from server (version 26.8.51):
+Code: 164. DB::Exception: Received from localhost:9000. DB::Exception: Cannot modify 'max_execution_time' setting in readonly mode. (READONLY)
+(query: SELECT count() FROM events SETTINGS max_execution_time = 300)
+
+== квота: запросы analyst_ro к events до отказа
+   ┌─queries─┬─max_queries─┐
+1. │       8 │         100 │
+   └─────────┴─────────────┘
+запрос 93 в этом цикле: Received exception from server (version 26.8.51):
+Code: 201. DB::Exception: Received from localhost:9000. DB::Exception: Quota for user `analyst_ro` for 3600s has been exceeded: queries = 101/100. Interval will end at 2026-12-01 15:00:00. Name of quota template: `analyst_ro_quota`. (QUOTA_EXCEEDED)
+(query: SELECT count() FROM events)
+   ┌─quota_name───────┬──────────start_time─┬────────────end_time─┬─queries─┬─max_queries─┬─errors─┐
+1. │ analyst_ro_quota │ 2026-12-01 14:00:00 │ 2026-12-01 15:00:00 │     101 │         100 │      3 │
+   └──────────────────┴─────────────────────┴─────────────────────┴─────────┴─────────────┴────────┘

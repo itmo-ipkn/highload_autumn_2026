@@ -1,0 +1,47 @@
+FSCK started by hadoop (auth:SIMPLE) from /172.18.0.10 for path /out/during-failure at Tue Dec 01 14:56:36 UTC 2026
+
+/out/during-failure <dir>
+/out/during-failure/_SUCCESS 0 bytes, replicated: replication=3, 0 block(s):  OK
+
+/out/during-failure/part-00000 122 bytes, replicated: replication=3, 1 block(s):  Under replicated BP-903729782-172.18.0.4-1796136722513:blk_1073741866_1042. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+0. BP-903729782-172.18.0.4-1796136722513:blk_1073741866_1042 len=122 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.8:9866,DS-8a194b72-50f9-42be-ac5f-e6053ae18c6a,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-c523ea1a-5ece-4403-b796-e96e0f5333e9,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	2
+ Number of racks:		1
+ Total dirs:			1
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	122 B
+ Total files:	2
+ Total blocks (validated):	1 (avg. block size 122 B)
+ Minimally replicated blocks:	1 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	1 (100.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	3
+ Average block replication:	2.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		1 (33.333332 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Tue Dec 01 14:56:36 UTC 2026 in 1 milliseconds
+
+
+The filesystem under path '/out/during-failure' is HEALTHY

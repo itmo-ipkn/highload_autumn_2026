@@ -1,0 +1,15 @@
+[project]
+name = "hw-3"
+version = "0.1.0"
+requires-python = ">=3.10"
+
+[tool.ruff]
+# скрипты MapReduce выполняются системным Python 3.10 образа apache/hadoop
+target-version = "py310"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

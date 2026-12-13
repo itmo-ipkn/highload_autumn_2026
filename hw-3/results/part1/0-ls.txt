@@ -1,0 +1,3 @@
+Found 2 items
+-rw-r--r--   3 hadoop supergroup        718 2026-12-01 14:52 /data/events/_manifest.json
+-rw-r--r--   3 hadoop supergroup    250.0 M 2026-12-01 14:52 /data/events/events.csv

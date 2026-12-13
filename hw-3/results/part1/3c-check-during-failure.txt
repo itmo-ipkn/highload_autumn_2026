@@ -1,0 +1,18 @@
+type           событий    сумма amount  проверка
+view           3115387            0.00  OK
+click          1414254            0.00  OK
+add_to_cart     566277     34368493.70  OK
+purchase        396192     24048230.72  OK
+refund          170668     10364666.95  OK
+
+Map input records        5674329  OK
+Map output records       5662778  OK
+HW3 BAD_LINES              11550  OK
+HW3 BAD_FIELDS              1928  OK
+HW3 BAD_EVENT_ID            1953  OK
+HW3 BAD_USER_ID             1917  OK
+HW3 BAD_TYPE                1840  OK
+HW3 BAD_PRODUCED_AT         1925  OK
+HW3 BAD_AMOUNT              1987  OK
+
+OK: результат и счётчики совпадают с манифестом

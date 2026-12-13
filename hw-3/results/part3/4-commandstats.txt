@@ -1,0 +1,8 @@
+== INFO commandstats после прогонов
+cmdstat_hget:calls=20004,usec=11494,usec_per_call=0.57,rejected_calls=0,failed_calls=0
+cmdstat_del:calls=10004,usec=8738,usec_per_call=0.87,rejected_calls=0,failed_calls=0
+cmdstat_get:calls=20006,usec=3766,usec_per_call=0.19,rejected_calls=0,failed_calls=0
+cmdstat_evalsha:calls=389191,usec=755459,usec_per_call=1.94,rejected_calls=0,failed_calls=3
+cmdstat_incr:calls=10002,usec=3573,usec_per_call=0.36,rejected_calls=0,failed_calls=0
+cmdstat_set:calls=379186,usec=85250,usec_per_call=0.22,rejected_calls=0,failed_calls=0
+cmdstat_hset:calls=10001,usec=8275,usec_per_call=0.83,rejected_calls=0,failed_calls=0

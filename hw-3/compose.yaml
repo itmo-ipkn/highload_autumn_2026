@@ -1,0 +1,10 @@
+# HW-3: три независимые части в одном проекте. docker compose up -d поднимает всё.
+name: hw3
+
+include:
+  - path: hadoop/compose.yaml
+    env_file: .env
+  - path: clickhouse/compose.yaml
+    env_file: .env
+  - path: redis/compose.yaml
+    env_file: .env
