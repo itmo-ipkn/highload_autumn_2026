@@ -1,0 +1,216 @@
+name: homework-03
+
+x-hadoop-environment: &hadoop-environment
+  CORE-SITE.XML_fs.defaultFS: hdfs://namenode:8020
+  HDFS-SITE.XML_dfs.namenode.rpc-address: namenode:8020
+  HDFS-SITE.XML_dfs.namenode.name.dir: file:///data/namenode
+  HDFS-SITE.XML_dfs.datanode.data.dir: file:///data/datanode
+  HDFS-SITE.XML_dfs.replication: "3"
+  HDFS-SITE.XML_dfs.blocksize: "16777216"
+  HDFS-SITE.XML_dfs.heartbeat.interval: "3s"
+  HDFS-SITE.XML_dfs.namenode.heartbeat.recheck-interval: "5000"
+  HADOOP_HEAPSIZE_MAX: "512"
+
+x-hadoop-service: &hadoop-service
+  image: apache/hadoop:3.3.6
+  restart: unless-stopped
+  networks:
+    - bigdata
+
+services:
+  namenode:
+    <<: *hadoop-service
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    environment:
+      <<: *hadoop-environment
+      ENSURE_NAMENODE_DIR: /data/namenode
+    ports:
+      - "9870:9870"
+    volumes:
+      - hadoop-namenode:/data
+    healthcheck:
+      test: ["CMD-SHELL", "hdfs dfsadmin -safemode get | grep -q 'Safe mode is OFF'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  datanode1:
+    <<: *hadoop-service
+    hostname: datanode1
+    command: ["hdfs", "datanode"]
+    environment: *hadoop-environment
+    depends_on:
+      namenode:
+        condition: service_started
+    volumes:
+      - hadoop-datanode1:/data
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "9866"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  datanode2:
+    <<: *hadoop-service
+    hostname: datanode2
+    command: ["hdfs", "datanode"]
+    environment: *hadoop-environment
+    depends_on:
+      namenode:
+        condition: service_started
+    volumes:
+      - hadoop-datanode2:/data
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "9866"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  datanode3:
+    <<: *hadoop-service
+    hostname: datanode3
+    command: ["hdfs", "datanode"]
+    environment: *hadoop-environment
+    depends_on:
+      namenode:
+        condition: service_started
+    volumes:
+      - hadoop-datanode3:/data
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "9866"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  events-generator:
+    image: python:3.12.3-alpine3.19
+    restart: "no"
+    command: ["python", "/opt/hw3/generate_events.py"]
+    environment:
+      TARGET_SIZE_BYTES: "268435456"
+    volumes:
+      - ./hadoop/scripts:/opt/hw3:ro
+      - events-data:/events
+    networks:
+      - bigdata
+
+  hdfs-init:
+    <<: *hadoop-service
+    restart: "no"
+    command: ["bash", "/opt/hw3/init-hdfs.sh"]
+    environment: *hadoop-environment
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode1:
+        condition: service_healthy
+      datanode2:
+        condition: service_healthy
+      datanode3:
+        condition: service_healthy
+      events-generator:
+        condition: service_completed_successfully
+    volumes:
+      - ./hadoop/scripts:/opt/hw3:ro
+      - events-data:/events
+      - ./artifacts/hadoop:/artifacts
+
+  mapreduce:
+    <<: *hadoop-service
+    profiles: ["mapreduce"]
+    restart: "no"
+    command: ["bash", "/opt/hw3/run-mapreduce.sh"]
+    environment:
+      <<: *hadoop-environment
+      MAPRED-SITE.XML_mapreduce.framework.name: local
+    depends_on:
+      hdfs-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./hadoop/scripts:/opt/hw3:ro
+      - ./artifacts/hadoop:/artifacts
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8.14.39
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_PASSWORD: hw3-clickhouse
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/initdb:/docker-entrypoint-initdb.d:ro
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --password \"$${CLICKHOUSE_PASSWORD}\" --query 'SELECT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - bigdata
+
+  redis:
+    image: redis:7.2.5-alpine
+    restart: unless-stopped
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    environment:
+      REDIS_PASSWORD: hw3-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --no-auth-warning -a \"$${REDIS_PASSWORD}\" ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    networks:
+      - bigdata
+
+  redis-load:
+    build:
+      context: ./redis
+      dockerfile: Dockerfile
+    profiles: ["load"]
+    restart: "no"
+    environment:
+      REDIS_HOST: redis
+      REDIS_PASSWORD: hw3-redis
+      TOTAL_REQUESTS: "5000"
+      WORKERS: "32"
+      USER_COUNT: "8"
+      LIMIT: "100"
+      WINDOW_SECONDS: "300"
+    volumes:
+      - ./artifacts/redis:/artifacts
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - bigdata
+
+networks:
+  bigdata:
+    driver: bridge
+
+volumes:
+  hadoop-namenode:
+  hadoop-datanode1:
+  hadoop-datanode2:
+  hadoop-datanode3:
+  events-data:
+  clickhouse-data:
+  redis-data:
