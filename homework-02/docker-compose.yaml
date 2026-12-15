@@ -1,0 +1,207 @@
+x-app-common: &app-common
+  build: .
+  init: true
+  restart: "no"
+  environment: &app-environment
+    KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
+    DATABASE_DSN: postgresql://events:events@postgres:5432/events
+    PYTHONUNBUFFERED: 1
+  depends_on: &app-dependencies
+    kafka-init:
+      condition: service_completed_successfully
+
+x-kafka-common: &kafka-common
+  image: apache/kafka:4.1.0
+  restart: unless-stopped
+  environment: &kafka-environment
+    KAFKA_PROCESS_ROLES: broker,controller
+    KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+    KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-1:9093,2@kafka-2:9093,3@kafka-3:9093
+    KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+    KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+    KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+    KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+    KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+    KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    KAFKA_HEAP_OPTS: -Xms256M -Xmx256M
+    KAFKA_CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+  healthcheck:
+    test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+    interval: 5s
+    timeout: 5s
+    retries: 24
+    start_period: 20s
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: events
+      POSTGRES_USER: events
+      POSTGRES_PASSWORD: events
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U events -d events"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  kafka-1:
+    <<: *kafka-common
+    environment:
+      <<: *kafka-environment
+      KAFKA_NODE_ID: 1
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:19092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka-1:9092,EXTERNAL://localhost:29092
+    ports:
+      - "29092:19092"
+    volumes:
+      - kafka-1-data:/var/lib/kafka/data
+
+  kafka-2:
+    <<: *kafka-common
+    environment:
+      <<: *kafka-environment
+      KAFKA_NODE_ID: 2
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:19092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka-2:9092,EXTERNAL://localhost:29093
+    ports:
+      - "29093:19092"
+    volumes:
+      - kafka-2-data:/var/lib/kafka/data
+
+  kafka-3:
+    <<: *kafka-common
+    environment:
+      <<: *kafka-environment
+      KAFKA_NODE_ID: 3
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:19092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka-3:9092,EXTERNAL://localhost:29094
+    ports:
+      - "29094:19092"
+    volumes:
+      - kafka-3-data:/var/lib/kafka/data
+
+  kafka-init:
+    image: apache/kafka:4.1.0
+    restart: "no"
+    depends_on:
+      kafka-1:
+        condition: service_healthy
+      kafka-2:
+        condition: service_healthy
+      kafka-3:
+        condition: service_healthy
+    command:
+      - /bin/bash
+      - -ec
+      - |
+        BOOTSTRAP=kafka-1:9092,kafka-2:9092,kafka-3:9092
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server "$$BOOTSTRAP" --describe --topic events >/dev/null 2>&1 || \
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server "$$BOOTSTRAP" --create --topic events --partitions 3 --replication-factor 3 --config min.insync.replicas=2
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server "$$BOOTSTRAP" --describe --topic events.dlt >/dev/null 2>&1 || \
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server "$$BOOTSTRAP" --create --topic events.dlt --partitions 3 --replication-factor 3
+
+  producer-1:
+    <<: *app-common
+    command: ["python", "-m", "app.producer"]
+    environment:
+      <<: *app-environment
+      PRODUCER_INDEX: 1
+      PRODUCER_COUNT: 3
+      USER_COUNT: 300
+      PRODUCER_RATE_PER_SEC: 10
+      POISON_RATE: 0.02
+      KEY_MODE: ${KEY_MODE:-user_id}
+    stop_grace_period: 70s
+
+  producer-2:
+    <<: *app-common
+    command: ["python", "-m", "app.producer"]
+    environment:
+      <<: *app-environment
+      PRODUCER_INDEX: 2
+      PRODUCER_COUNT: 3
+      USER_COUNT: 300
+      PRODUCER_RATE_PER_SEC: 10
+      POISON_RATE: 0.02
+      KEY_MODE: ${KEY_MODE:-user_id}
+    stop_grace_period: 70s
+
+  producer-3:
+    <<: *app-common
+    command: ["python", "-m", "app.producer"]
+    environment:
+      <<: *app-environment
+      PRODUCER_INDEX: 3
+      PRODUCER_COUNT: 3
+      USER_COUNT: 300
+      PRODUCER_RATE_PER_SEC: 10
+      POISON_RATE: 0.02
+      KEY_MODE: ${KEY_MODE:-user_id}
+    stop_grace_period: 70s
+
+  consumer-1:
+    <<: *app-common
+    command: ["python", "-m", "app.consumer"]
+    environment:
+      <<: *app-environment
+      CONSUMER_ID: consumer-1
+      PROCESSING_DELAY_MS: ${PROCESSING_DELAY_MS:-50}
+      RETRY_DELAY_MS: 200
+    depends_on:
+      <<: *app-dependencies
+      postgres:
+        condition: service_healthy
+    stop_grace_period: 45s
+
+  consumer-2:
+    <<: *app-common
+    command: ["python", "-m", "app.consumer"]
+    environment:
+      <<: *app-environment
+      CONSUMER_ID: consumer-2
+      PROCESSING_DELAY_MS: ${PROCESSING_DELAY_MS:-50}
+      RETRY_DELAY_MS: 200
+    depends_on:
+      <<: *app-dependencies
+      postgres:
+        condition: service_healthy
+    stop_grace_period: 45s
+
+  consumer-3:
+    <<: *app-common
+    command: ["python", "-m", "app.consumer"]
+    environment:
+      <<: *app-environment
+      CONSUMER_ID: consumer-3
+      PROCESSING_DELAY_MS: ${PROCESSING_DELAY_MS:-50}
+      RETRY_DELAY_MS: 200
+    depends_on:
+      <<: *app-dependencies
+      postgres:
+        condition: service_healthy
+    stop_grace_period: 45s
+
+  verify:
+    <<: *app-common
+    command: ["python", "-m", "app.verify"]
+    profiles: ["verify"]
+    environment:
+      <<: *app-environment
+      GITHUB_LOGIN: ${GITHUB_LOGIN:-unknown}
+    depends_on:
+      <<: *app-dependencies
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  kafka-1-data:
+  kafka-2-data:
+  kafka-3-data:
