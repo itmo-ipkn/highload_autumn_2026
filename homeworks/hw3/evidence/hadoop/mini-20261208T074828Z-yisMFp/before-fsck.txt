@@ -1,0 +1,44 @@
+FSCK started by root (auth:SIMPLE) from /172.19.0.2 for path /hw3/runs/mini-20261208T074828Z-yisMFp/mini.csv at Tue Dec 08 07:48:39 UTC 2026
+
+/hw3/runs/mini-20261208T074828Z-yisMFp/mini.csv 77 bytes, replicated: replication=3, 1 block(s):  OK
+0. BP-2059073407-172.19.0.2-1796716057936:blk_1073741834_1010 len=77 Live_repl=3  [DatanodeInfoWithStorage[172.19.0.4:9866,DS-ed4f7b35-1028-48ef-843b-434da75c18f7,DISK], DatanodeInfoWithStorage[172.19.0.3:9866,DS-b81b011b-2dce-4317-abcc-454ccc9dc774,DISK], DatanodeInfoWithStorage[172.19.0.6:9866,DS-6ff9b834-f1dc-494d-ae54-7412fbcb9eb6,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	3
+ Number of racks:		1
+ Total dirs:			0
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	77 B
+ Total files:	1
+ Total blocks (validated):	1 (avg. block size 77 B)
+ Minimally replicated blocks:	1 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	3
+ Average block replication:	3.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Tue Dec 08 07:48:39 UTC 2026 in 12 milliseconds
+
+
+The filesystem under path '/hw3/runs/mini-20261208T074828Z-yisMFp/mini.csv' is HEALTHY

@@ -1,0 +1,34 @@
+HW3 | REVIEW.md L13 | 2026-12-08 08:17:52 UTC | cwd: homeworks/hw3
+export COMPOSE_PROJECT_NAME=hw3-clean-9be542d9e36740b5be0072dad37706f1 CLICKHOUSE_HTTP_PORT=60457 CLICKHOUSE_NATIVE_PORT=60458
+Оба порта проверены bind на 127.0.0.1. До старта docker compose ps -a пуст;
+docker volume ls -q --filter label=com.docker.compose.project=$COMPOSE_PROJECT_NAME пуст.
+Ни одно из шести имён томов из docker compose config не встречалось в docker volume ls -q.
+
+Ход прогона                   | Чистый старт       | Повтор на сохранённых томах
+make up (включает make ready) | rc=0               | rc=0
+hadoop-init (docker inspect)  | exited 0, ec96a579 | exited 0, c508fb7d
+namenode, datanode1/2/3       | running            | running
+Redis, ClickHouse             | healthy            | healthy
+make down (без -v)            | rc=0               | rc=0
+После каждого down: docker compose ps -a пуст; сохранились те же шесть томов с префиксом проекта:
+clickhouse-data, hadoop-name, hadoop-dn1, hadoop-dn2, hadoop-dn3, redis-data.
+
+Проверки после каждого up, до down. Результаты ниже одинаковы в обоих проходах:
+  docker compose exec -T namenode hdfs dfs -cat /hw3/input/metadata
+    rows=4760314 valid=4759838 bad=476
+  docker compose exec -T namenode hdfs dfs -stat %b /hw3/input/events.csv
+    234881036 байт
+  docker compose exec -T namenode bash -eo pipefail -c 'hdfs dfs -cat /hw3/input/events.csv | sha256sum'
+    553edd3521f750e2786834a5c5a1ea6be3c4ea2efd9bb51ff92caeb65dc1fb42  -
+  docker compose exec -T redis redis-cli --raw PING -> PONG
+  docker compose exec -T redis redis-cli --raw GET hw3:clean-start -> значение COMPOSE_PROJECT_NAME
+    Только в первом проходе перед чтением: SET hw3:clean-start <значение COMPOSE_PROJECT_NAME> NX -> OK.
+  ClickHouse (результаты полной проверки в этом прогоне): 10000000 строк, 3 месяца,
+    user_id 1..100000, 0 ненулевых сумм для view/click, 5 типов. Распределение:
+    view=5500203, click=2500432, add_to_cart=999214, purchase=799721, refund=200430.
+    analyst_ro: readonly=1, max_execution_time=30, max_memory_usage=2000000000;
+    квота 100 запросов за 3600 с найдена; INSERT отклонён (ожидаемый код 497 ACCESS_DENIED).
+
+Для воспроизведения с текущим Makefile: проверка готовности ClickHouse в make ready
+выполняется от default и требует не менее 10 млн строк. Для проверки точных параметров
+исходного набора, профиля, назначения квоты и отказа INSERT выполните make clickhouse-check.

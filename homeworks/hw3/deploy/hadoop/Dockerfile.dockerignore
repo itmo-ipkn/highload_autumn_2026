@@ -1,0 +1,8 @@
+*
+!go.mod
+!go.sum
+!cmd/events/**
+!internal/**
+!deploy/hadoop/**
+!scripts/hadoop-node.sh
+!scripts/hadoop-client.sh

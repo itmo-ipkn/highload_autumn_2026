@@ -1,0 +1,48 @@
+SELECT toStartOfHour(event_time) AS hour, event_type, count() AS events
+FROM default.events
+GROUP BY hour, event_type
+ORDER BY hour, event_type;
+hour	event_type	events
+2025-01-01 00:00:00	add_to_cart	446
+2025-01-01 00:00:00	click	1162
+2025-01-01 00:00:00	purchase	376
+2025-01-01 00:00:00	refund	92
+2025-01-01 00:00:00	view	2619
+2025-01-01 01:00:00	add_to_cart	457
+2025-01-01 01:00:00	click	1105
+2025-01-01 01:00:00	purchase	380
+2025-01-01 01:00:00	refund	108
+2025-01-01 01:00:00	view	2588
+2025-01-01 02:00:00	add_to_cart	446
+2025-01-01 02:00:00	click	1213
+(10800 rows)
+SELECT country, quantiles(0.5, 0.9, 0.99)(amount) AS quantiles
+FROM default.events
+GROUP BY country
+ORDER BY country;
+country	quantiles
+BR	[0,138.6,859.8]
+CN	[0,105.93,829.71]
+DE	[0,115.08,821.29]
+IN	[0,132.55,845.07]
+RU	[0,126.42,875.25]
+US	[0,124.03,841.63]
+(6 rows)
+SELECT user_id, sum(amount) AS purchases
+FROM default.events
+WHERE event_type = 'purchase'
+GROUP BY user_id
+ORDER BY purchases DESC, user_id
+LIMIT 10;
+user_id	purchases
+57329	8269.87
+4748	8239.92
+62137	8217.73
+97905	7961.74
+77570	7837.76
+35545	7747.45
+1923	7592.26
+75432	7495.96
+92637	7435.27
+30051	7416.6
+(10 rows)

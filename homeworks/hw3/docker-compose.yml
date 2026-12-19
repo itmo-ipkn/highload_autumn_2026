@@ -1,0 +1,4 @@
+include:
+  - compose.hadoop.yaml
+  - compose.clickhouse.yaml
+  - compose.redis.yaml

@@ -1,0 +1,44 @@
+x-hdfs: &hdfs
+  platform: linux/amd64
+  build:
+    context: .
+    dockerfile: deploy/hadoop/Dockerfile
+    target: hdfs
+  environment:
+    HADOOP_HEAPSIZE_MAX: 384m
+  command: [datanode]
+
+services:
+  namenode:
+    <<: *hdfs
+    hostname: namenode
+    command: [namenode]
+    volumes: [hadoop-name:/data]
+  datanode1:
+    <<: *hdfs
+    hostname: datanode1
+    volumes: [hadoop-dn1:/data]
+  datanode2:
+    <<: *hdfs
+    hostname: datanode2
+    volumes: [hadoop-dn2:/data]
+  datanode3:
+    <<: *hdfs
+    hostname: datanode3
+    volumes: [hadoop-dn3:/data]
+  hadoop-init:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: deploy/hadoop/Dockerfile
+      target: client
+    depends_on: [namenode, datanode1, datanode2, datanode3]
+    environment:
+      EVENT_SEED: ${EVENT_SEED:-42}
+      EVENT_TARGET_BYTES: ${EVENT_TARGET_BYTES:-234881024}
+    command: [init]
+volumes:
+  hadoop-name: {}
+  hadoop-dn1: {}
+  hadoop-dn2: {}
+  hadoop-dn3: {}

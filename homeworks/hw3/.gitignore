@@ -1,0 +1,7 @@
+.DS_Store
+.devcontainer
+PLAN.md
+TASK.md
+
+.env
+/events

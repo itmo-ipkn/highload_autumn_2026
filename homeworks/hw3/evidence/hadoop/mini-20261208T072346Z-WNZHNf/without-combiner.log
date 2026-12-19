@@ -1,0 +1,4 @@
+ Container hw3-events-check-hadoop-init-run-80bf4f3cdda7 Creating 
+ Container hw3-events-check-hadoop-init-run-80bf4f3cdda7 Created 
+/usr/local/bin/hadoop-client: line 28: args[@]: unbound variable
+

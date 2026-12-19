@@ -1,0 +1,3 @@
+command     operations  errors    ops/s    p95(ms)
+zadd        1           0         286.4    3.00
+zrevrange   1           0         286.4    0.00

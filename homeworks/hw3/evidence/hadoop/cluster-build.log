@@ -1,0 +1,135 @@
+ Image hw3-hdfs-check-1013-datanode1 Building 
+ Image hw3-hdfs-check-1013-datanode2 Building 
+ Image hw3-hdfs-check-1013-datanode3 Building 
+ Image hw3-hdfs-check-1013-namenode Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.54kB done
+#1 DONE 0.0s
+
+#2 [datanode1 internal] load build definition from Dockerfile
+#2 transferring dockerfile: 710B done
+#2 DONE 0.0s
+
+#3 [datanode3 internal] load metadata for docker.io/apache/hadoop:3.4.1
+#3 ...
+
+#4 [auth] apache/hadoop:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#3 [datanode3 internal] load metadata for docker.io/apache/hadoop:3.4.1
+#3 DONE 2.2s
+
+#5 [datanode2 internal] load build context
+#5 transferring context: 1.06kB 0.0s done
+#5 DONE 0.0s
+
+#6 [namenode hdfs 1/3] FROM docker.io/apache/hadoop:3.4.1@sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e
+#6 resolve docker.io/apache/hadoop:3.4.1@sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e 0.0s done
+#6 sha256:cb57cff56e549dd3bcb673a7215f2a7268dd6626df3b7cdffdb337534f7bd6a3 724.57MB / 933.43MB 0.2s
+#6 sha256:cb57cff56e549dd3bcb673a7215f2a7268dd6626df3b7cdffdb337534f7bd6a3 732.95MB / 933.43MB 5.3s
+#6 sha256:cb57cff56e549dd3bcb673a7215f2a7268dd6626df3b7cdffdb337534f7bd6a3 779.09MB / 933.43MB 10.4s
+#6 sha256:cb57cff56e549dd3bcb673a7215f2a7268dd6626df3b7cdffdb337534f7bd6a3 826.28MB / 933.43MB 15.2s
+#6 sha256:cb57cff56e549dd3bcb673a7215f2a7268dd6626df3b7cdffdb337534f7bd6a3 875.56MB / 933.43MB 19.7s
+#6 sha256:cb57cff56e549dd3bcb673a7215f2a7268dd6626df3b7cdffdb337534f7bd6a3 923.80MB / 933.43MB 24.3s
+#6 sha256:cb57cff56e549dd3bcb673a7215f2a7268dd6626df3b7cdffdb337534f7bd6a3 933.43MB / 933.43MB 25.2s done
+#6 extracting sha256:cb57cff56e549dd3bcb673a7215f2a7268dd6626df3b7cdffdb337534f7bd6a3
+#6 extracting sha256:cb57cff56e549dd3bcb673a7215f2a7268dd6626df3b7cdffdb337534f7bd6a3 4.2s done
+#6 extracting sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1
+#6 extracting sha256:cb57cff56e549dd3bcb673a7215f2a7268dd6626df3b7cdffdb337534f7bd6a3 4.2s done
+#6 extracting sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1 done
+#6 extracting sha256:2f91676ace52d79b3b1e0fb7b065a1d26d19e1ec1af907623dc5ac3fd766e57c done
+#6 extracting sha256:3da47e30e0b8eb70f15c0693419a79a757502d0b97ff2c123eb846c1866bfaae done
+#6 DONE 30.1s
+
+#7 [namenode hdfs 2/3] COPY deploy/hadoop/*-site.xml /opt/hadoop/etc/hadoop/
+#7 DONE 0.4s
+
+#8 [datanode3 hdfs 3/3] COPY scripts/hadoop-node.sh /usr/local/bin/hadoop-node
+#8 DONE 0.0s
+
+#9 [datanode2] exporting to image
+#9 exporting layers 0.1s done
+#9 exporting manifest sha256:a10d06505ee3340455320feec557b9f9de79bdec6bb5048e46ec6ffbee6798f7 0.0s done
+#9 exporting config sha256:95660c4190decb7278a5c42d561707400f53c8625e6e670e4f1125c8dc145229 0.0s done
+#9 exporting attestation manifest sha256:85c33d93ffedc90f2c1f56c5fb086ef194ff2e4bb9ce1c9a771d25c3a25e929b 0.0s done
+#9 exporting manifest list sha256:95722e715cdfd9ca1f1117bb1933293ddea6e88e404ee080de1229c6ea8540c9 0.0s done
+#9 naming to docker.io/library/hw3-hdfs-check-1013-datanode2:latest
+#9 naming to docker.io/library/hw3-hdfs-check-1013-datanode2:latest done
+#9 unpacking to docker.io/library/hw3-hdfs-check-1013-datanode2:latest 0.0s done
+#9 DONE 0.3s
+
+#10 [namenode] exporting to image
+#10 exporting layers 0.1s done
+#10 exporting manifest sha256:7bdec9a7b7da416a8c05d40496b3f143ef70e0c9c6f4d5a153bb0d9951de4427 0.0s done
+#10 exporting config sha256:1f173f324b79d9356dd0146351fba6f3ddc6e4dd3150f60b527a64fda7decfce 0.0s done
+#10 exporting attestation manifest sha256:feeeb1ed0c222ea6ee35335ac236cd95a4185417470dee606c54c63a164dc84e 0.0s done
+#10 exporting manifest list sha256:bd651b363b9c15aeed1ea7450230acf8448c38802edee65808187e37738f7155 0.0s done
+#10 naming to docker.io/library/hw3-hdfs-check-1013-namenode:latest done
+#10 unpacking to docker.io/library/hw3-hdfs-check-1013-namenode:latest 0.0s done
+#10 DONE 0.3s
+
+#11 [datanode1] exporting to image
+#11 exporting layers 0.1s done
+#11 exporting manifest sha256:c2a91a6074f56360e640ac558126dd92449f1b21ba8ee751ba19105754bf9ae9 0.0s done
+#11 exporting config sha256:dc9e5ad2ec3e168d27465710d8ecac42e41902a5f1b46071d71ef4c9113dc88b 0.0s done
+#11 exporting attestation manifest sha256:fd9add722e6dc22e474c0a0cda20a710629bfec5ff5a5c97ab5cb1dd032824d5 0.0s done
+#11 exporting manifest list sha256:3ce88f656ec2d1bbb8ffd730052a762880cba4f69350765a9cd3ab0474a58863 0.0s done
+#11 naming to docker.io/library/hw3-hdfs-check-1013-datanode1:latest done
+#11 unpacking to docker.io/library/hw3-hdfs-check-1013-datanode1:latest 0.0s done
+#11 DONE 0.3s
+
+#12 [datanode3] exporting to image
+#12 exporting layers 0.1s done
+#12 exporting manifest sha256:90076ab4e11a329729f7eb8398c1df1ba86f968d5cfa6f035503f900abfc0c9d 0.0s done
+#12 exporting config sha256:4d2f01341dd158a5fa771bcfdcf9f384a82b1d8961e08d5e11060284a4d0eaf8 0.0s done
+#12 exporting attestation manifest sha256:d0c01887d8a20f99243278032cdabef2f66712ad1019972f782f3f5a86d40af6 0.0s done
+#12 exporting manifest list sha256:35d35a17525042488977ad438bed7e07350698467fd34144b8ca86db4a1fc38c 0.0s done
+#12 naming to docker.io/library/hw3-hdfs-check-1013-datanode3:latest done
+#12 unpacking to docker.io/library/hw3-hdfs-check-1013-datanode3:latest 0.0s done
+#12 DONE 0.3s
+
+#13 [datanode1] resolving provenance for metadata file
+#13 DONE 0.1s
+
+#14 [datanode2] resolving provenance for metadata file
+#14 DONE 0.1s
+
+#15 [datanode3] resolving provenance for metadata file
+#15 DONE 0.0s
+
+#16 [namenode] resolving provenance for metadata file
+#16 DONE 0.0s
+ Image hw3-hdfs-check-1013-datanode3 Built 
+ Image hw3-hdfs-check-1013-namenode Built 
+ Image hw3-hdfs-check-1013-datanode1 Built 
+ Image hw3-hdfs-check-1013-datanode2 Built 
+ Network hw3-hdfs-check-1013_default Creating 
+ Network hw3-hdfs-check-1013_default Created 
+ Volume hw3-hdfs-check-1013_hadoop-dn3 Creating 
+ Volume hw3-hdfs-check-1013_hadoop-dn3 Created 
+ Volume hw3-hdfs-check-1013_hadoop-name Creating 
+ Volume hw3-hdfs-check-1013_hadoop-name Created 
+ Volume hw3-hdfs-check-1013_hadoop-dn1 Creating 
+ Volume hw3-hdfs-check-1013_hadoop-dn1 Created 
+ Volume hw3-hdfs-check-1013_hadoop-dn2 Creating 
+ Volume hw3-hdfs-check-1013_hadoop-dn2 Created 
+ Container hw3-hdfs-check-1013-namenode-1 Creating 
+ Container hw3-hdfs-check-1013-datanode2-1 Creating 
+ Container hw3-hdfs-check-1013-datanode1-1 Creating 
+ Container hw3-hdfs-check-1013-datanode3-1 Creating 
+ datanode2 The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested 
+ datanode1 The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested 
+ Container hw3-hdfs-check-1013-datanode1-1 Created 
+ Container hw3-hdfs-check-1013-datanode2-1 Created 
+ namenode The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested 
+ datanode3 The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested 
+ Container hw3-hdfs-check-1013-namenode-1 Created 
+ Container hw3-hdfs-check-1013-datanode3-1 Created 
+ Container hw3-hdfs-check-1013-namenode-1 Starting 
+ Container hw3-hdfs-check-1013-datanode2-1 Starting 
+ Container hw3-hdfs-check-1013-datanode3-1 Starting 
+ Container hw3-hdfs-check-1013-datanode1-1 Starting 
+ Container hw3-hdfs-check-1013-namenode-1 Started 
+ Container hw3-hdfs-check-1013-datanode3-1 Started 
+ Container hw3-hdfs-check-1013-datanode1-1 Started 
+ Container hw3-hdfs-check-1013-datanode2-1 Started 

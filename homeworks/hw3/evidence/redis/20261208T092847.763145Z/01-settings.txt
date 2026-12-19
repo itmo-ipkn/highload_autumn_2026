@@ -1,0 +1,9 @@
+project=hw3-redis-48e47abb  Redis 7.4.2 / k6 0.57.0
+users=1000 vus=10 iterations=5000
+maxmemory=134217728
+appendonly=yes
+maxmemory-policy=noeviction
+appendfsync=everysec
+INFO commandstats (after smoke -> after load)
+zadd: 3 -> 5003  delta=5000
+zrevrange: 1 -> 5001  delta=5000

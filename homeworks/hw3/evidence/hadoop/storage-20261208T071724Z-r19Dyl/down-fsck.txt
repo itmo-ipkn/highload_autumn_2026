@@ -1,0 +1,58 @@
+FSCK started by root (auth:SIMPLE) from /172.20.0.2 for path /hw3/runs/storage-20261208T071724Z-r19Dyl/storage.csv at Tue Dec 08 07:18:09 UTC 2026
+
+/hw3/runs/storage-20261208T071724Z-r19Dyl/storage.csv 235110400 bytes, replicated: replication=3, 8 block(s):  Under replicated BP-1356905680-172.20.0.2-1796714075926:blk_1073741826_1002. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1356905680-172.20.0.2-1796714075926:blk_1073741827_1003. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1356905680-172.20.0.2-1796714075926:blk_1073741828_1004. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1356905680-172.20.0.2-1796714075926:blk_1073741829_1005. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1356905680-172.20.0.2-1796714075926:blk_1073741830_1006. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1356905680-172.20.0.2-1796714075926:blk_1073741831_1007. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1356905680-172.20.0.2-1796714075926:blk_1073741832_1008. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1356905680-172.20.0.2-1796714075926:blk_1073741833_1009. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+0. BP-1356905680-172.20.0.2-1796714075926:blk_1073741826_1002 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.20.0.5:9866,DS-64071faa-6ca1-43d3-a6ba-2ce25afa0333,DISK], DatanodeInfoWithStorage[172.20.0.4:9866,DS-eb2d4788-8539-4448-9143-794708e92ad7,DISK]]
+1. BP-1356905680-172.20.0.2-1796714075926:blk_1073741827_1003 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.20.0.4:9866,DS-eb2d4788-8539-4448-9143-794708e92ad7,DISK], DatanodeInfoWithStorage[172.20.0.5:9866,DS-64071faa-6ca1-43d3-a6ba-2ce25afa0333,DISK]]
+2. BP-1356905680-172.20.0.2-1796714075926:blk_1073741828_1004 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.20.0.4:9866,DS-eb2d4788-8539-4448-9143-794708e92ad7,DISK], DatanodeInfoWithStorage[172.20.0.5:9866,DS-64071faa-6ca1-43d3-a6ba-2ce25afa0333,DISK]]
+3. BP-1356905680-172.20.0.2-1796714075926:blk_1073741829_1005 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.20.0.5:9866,DS-64071faa-6ca1-43d3-a6ba-2ce25afa0333,DISK], DatanodeInfoWithStorage[172.20.0.4:9866,DS-eb2d4788-8539-4448-9143-794708e92ad7,DISK]]
+4. BP-1356905680-172.20.0.2-1796714075926:blk_1073741830_1006 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.20.0.4:9866,DS-eb2d4788-8539-4448-9143-794708e92ad7,DISK], DatanodeInfoWithStorage[172.20.0.5:9866,DS-64071faa-6ca1-43d3-a6ba-2ce25afa0333,DISK]]
+5. BP-1356905680-172.20.0.2-1796714075926:blk_1073741831_1007 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.20.0.4:9866,DS-eb2d4788-8539-4448-9143-794708e92ad7,DISK], DatanodeInfoWithStorage[172.20.0.5:9866,DS-64071faa-6ca1-43d3-a6ba-2ce25afa0333,DISK]]
+6. BP-1356905680-172.20.0.2-1796714075926:blk_1073741832_1008 len=33554432 Live_repl=2  [DatanodeInfoWithStorage[172.20.0.5:9866,DS-64071faa-6ca1-43d3-a6ba-2ce25afa0333,DISK], DatanodeInfoWithStorage[172.20.0.4:9866,DS-eb2d4788-8539-4448-9143-794708e92ad7,DISK]]
+7. BP-1356905680-172.20.0.2-1796714075926:blk_1073741833_1009 len=229376 Live_repl=2  [DatanodeInfoWithStorage[172.20.0.4:9866,DS-eb2d4788-8539-4448-9143-794708e92ad7,DISK], DatanodeInfoWithStorage[172.20.0.5:9866,DS-64071faa-6ca1-43d3-a6ba-2ce25afa0333,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	2
+ Number of racks:		1
+ Total dirs:			0
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	235110400 B
+ Total files:	1
+ Total blocks (validated):	8 (avg. block size 29388800 B)
+ Minimally replicated blocks:	8 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	8 (100.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	3
+ Average block replication:	2.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		8 (33.333332 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Tue Dec 08 07:18:09 UTC 2026 in 8 milliseconds
+
+
+The filesystem under path '/hw3/runs/storage-20261208T071724Z-r19Dyl/storage.csv' is HEALTHY

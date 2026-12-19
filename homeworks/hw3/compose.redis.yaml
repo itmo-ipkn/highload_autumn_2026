@@ -1,0 +1,20 @@
+services:
+  redis:
+    image: redis:7.4.2-alpine
+    command: [redis-server, /usr/local/etc/redis/redis.conf]
+    volumes:
+      - ./deploy/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis-data:/data
+    healthcheck:
+      test: [CMD-SHELL, 'test "$$(redis-cli --raw ping)" = PONG']
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  redis-k6:
+    image: grafana/k6:0.57.0
+    profiles: [redis-load]
+    command: [run, --quiet, /scripts/redis-load.js]
+    volumes:
+      - ./scripts/redis-load.js:/scripts/redis-load.js:ro
+volumes:
+  redis-data:

@@ -1,0 +1,7 @@
+state	live nodes	validated blocks	under-replicated	missing
+before	3	8	0	0
+down	2	8	8	0
+restored	3	8	0	0
+
+SHA-256 before = down: de79fd4ce2a92a1680146163e0ece91d7af411f99b22d18dda391de173f3cd98  -
+Storage-only probe; Streaming NOT run

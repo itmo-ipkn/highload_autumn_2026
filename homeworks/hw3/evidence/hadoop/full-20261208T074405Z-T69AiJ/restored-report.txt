@@ -1,0 +1,82 @@
+Configured Capacity: 3243300384768 (2.95 TB)
+Present Capacity: 2757144024741 (2.51 TB)
+DFS Remaining: 2756433321984 (2.51 TB)
+DFS Used: 710702757 (677.78 MB)
+DFS Used%: 0.03%
+Replicated Blocks:
+	Under replicated blocks: 0
+	Blocks with corrupt replicas: 0
+	Missing blocks: 0
+	Missing blocks (with replication factor 1): 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+Erasure Coded Block Groups: 
+	Low redundancy block groups: 0
+	Block groups with corrupt internal blocks: 0
+	Missing block groups: 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+
+-------------------------------------------------
+Live datanodes (3):
+
+Name: 172.19.0.2:9866 (hw3-events-check-datanode3-1.hw3-events-check_default)
+Hostname: datanode3
+Decommission Status : Normal
+Configured Capacity: 1081100128256 (1006.85 GB)
+DFS Used: 236900919 (225.93 MB)
+Non DFS Used: 107059813833 (99.71 GB)
+DFS Remaining: 918811107328 (855.71 GB)
+DFS Used%: 0.02%
+DFS Remaining%: 84.99%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+Cache Remaining%: 0.00%
+Xceivers: 0
+Last contact: Tue Dec 08 07:46:05 UTC 2026
+Last Block Report: Tue Dec 08 07:46:02 UTC 2026
+Num of Blocks: 27
+
+
+Name: 172.19.0.3:9866 (hw3-events-check-datanode1-1.hw3-events-check_default)
+Hostname: datanode1
+Decommission Status : Normal
+Configured Capacity: 1081100128256 (1006.85 GB)
+DFS Used: 236900919 (225.93 MB)
+Non DFS Used: 107059813833 (99.71 GB)
+DFS Remaining: 918811107328 (855.71 GB)
+DFS Used%: 0.02%
+DFS Remaining%: 84.99%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+Cache Remaining%: 0.00%
+Xceivers: 0
+Last contact: Tue Dec 08 07:46:05 UTC 2026
+Last Block Report: Tue Dec 08 07:27:39 UTC 2026
+Num of Blocks: 27
+
+
+Name: 172.19.0.4:9866 (hw3-events-check-datanode2-1.hw3-events-check_default)
+Hostname: datanode2
+Decommission Status : Normal
+Configured Capacity: 1081100128256 (1006.85 GB)
+DFS Used: 236900919 (225.93 MB)
+Non DFS Used: 107059813833 (99.71 GB)
+DFS Remaining: 918811107328 (855.71 GB)
+DFS Used%: 0.02%
+DFS Remaining%: 84.99%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+Cache Remaining%: 0.00%
+Xceivers: 0
+Last contact: Tue Dec 08 07:46:05 UTC 2026
+Last Block Report: Tue Dec 08 07:27:39 UTC 2026
+Num of Blocks: 27
+
+

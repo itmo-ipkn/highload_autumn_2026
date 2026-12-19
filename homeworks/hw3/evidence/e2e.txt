@@ -1,0 +1,26 @@
+HW3 E2E | 2026-12-08 UTC | export COMPOSE_PROJECT_NAME=hw3-e2e-dec08
+Старт: стенд уже поднят; hadoop-init exited 0, ClickHouse и Redis healthy.
+
+1. make hadoop-mini hadoop-experiment clickhouse-analytics redis-experiment — все 4 цели OK.
+   Hadoop: hadoop/mini-20261208T074828Z-yisMFp/, hadoop/full-20261208T074856Z-2SmppE/
+   Redis: redis/20261208T075103.642738Z/
+2. make down up — OK, без -v. После старта: hadoop-init exited 0, ClickHouse и Redis healthy.
+   ClickHouse: в этом прогоне зафиксированы 10 000 000 событий за 3 месяца, профиль, назначенная квота и отказ INSERT для analyst_ro.
+   В текущей версии для этих проверок после make up нужна отдельная команда make clickhouse-check.
+3. make hadoop-mini hadoop-experiment clickhouse-analytics redis-experiment — все 4 цели OK.
+   Hadoop: hadoop/mini-20261208T075219Z-P6RSTR/, hadoop/full-20261208T075247Z-0FOdkW/
+   Redis: redis/20261208T075457.600987Z/
+
+Mini: view = 2 события, 375 копеек; 1 битая строка в обоих проходах.
+Full: 4 759 838 map output records, 476 BadRows. Reduce input без/с combiner: 4 759 838 / 35.
+При отказе: 8 из 8 блоков недореплицированы, 0 потеряно; после возврата все 8 снова имеют 3 копии.
+SHA-256 входа до/при отказе и в повторе: 553edd3521f750e2786834a5c5a1ea6be3c4ea2efd9bb51ff92caeb65dc1fb42.
+Счётчики и результат reducer совпали между проходами (diff).
+ClickHouse: все 3 аналитических запроса выполнены оба раза; в повторе по часам/типам 10 800 строк, по странам 6, топ покупателей 10.
+Redis (прежний сценарий): в каждом проходе по 5 000 ZADD и 5 000 ZREVRANGE, 0 ошибок.
+После нагрузки и после пересоздания без seed проверены ZCARD=1000 и топ-10; у лидера 1000 очков.
+Это не проверка сохранности изменённых очков у всех участников. Такой результат записан отдельно:
+redis/20261208T092847.763145Z/03-persistence.txt (1 000 пар, у лидера 6 000 очков).
+
+4. make down — OK. docker compose ps -a пуст; все 6 named volumes проекта сохранены.
+Таймаутов и ошибок целей не было. Предупреждение Compose об orphan-контейнерах при Redis-сценарии связано с частичным compose-файлом; --remove-orphans не применялся.

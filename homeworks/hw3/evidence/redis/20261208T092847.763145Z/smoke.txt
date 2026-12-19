@@ -1,0 +1,5 @@
+ Container hw3-redis-48e47abb-redis-k6-run-8310ced6e63c Creating
+ Container hw3-redis-48e47abb-redis-k6-run-8310ced6e63c Created
+command     operations  errors    ops/s    p95(ms)
+zadd        1           0         806.0    0.00
+zrevrange   1           0         806.0    1.00

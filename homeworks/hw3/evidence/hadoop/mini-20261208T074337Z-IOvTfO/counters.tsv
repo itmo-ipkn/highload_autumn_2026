@@ -1,0 +1,3 @@
+job	map output	combine input	combine output	reduce input	bad rows
+without-combiner	2	0	0	2	1
+with-combiner	2	2	1	1	1

@@ -1,0 +1,68 @@
+ Image hw3-hdfs-check-1013-hadoop-init Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 764B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 710B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/golang:1.26.4-alpine
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/apache/hadoop:3.4.1
+#4 DONE 1.0s
+
+#5 [hdfs 1/3] FROM docker.io/apache/hadoop:3.4.1@sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e
+#5 resolve docker.io/apache/hadoop:3.4.1@sha256:69ffa97339aff768c4e6120c3fb27aa04c121402b1c8158408a5fb5be586a30e done
+#5 DONE 0.0s
+
+#6 [builder 1/4] FROM docker.io/library/golang:1.26.4-alpine@sha256:3ad57304ad93bbec8548a0437ad9e06a455660655d9af011d58b993f6f615648
+#6 resolve docker.io/library/golang:1.26.4-alpine@sha256:3ad57304ad93bbec8548a0437ad9e06a455660655d9af011d58b993f6f615648 done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 2.73kB 0.0s done
+#7 DONE 0.0s
+
+#8 [hdfs 2/3] COPY deploy/hadoop/*-site.xml /opt/hadoop/etc/hadoop/
+#8 CACHED
+
+#9 [builder 2/4] WORKDIR /src
+#9 CACHED
+
+#10 [hdfs 3/3] COPY scripts/hadoop-node.sh /usr/local/bin/hadoop-node
+#10 CACHED
+
+#11 [builder 3/4] COPY . .
+#11 CACHED
+
+#12 [builder 4/4] RUN CGO_ENABLED=0 go build -trimpath -o /events ./cmd/events
+#12 0.176 go: go.mod file not found in current directory or any parent directory; see 'go help modules'
+#12 ERROR: process "/bin/sh -c CGO_ENABLED=0 go build -trimpath -o /events ./cmd/events" did not complete successfully: exit code: 1
+------
+ > [builder 4/4] RUN CGO_ENABLED=0 go build -trimpath -o /events ./cmd/events:
+0.176 go: go.mod file not found in current directory or any parent directory; see 'go help modules'
+------
+Dockerfile:4
+
+--------------------
+
+   2 |     WORKDIR /src
+
+   3 |     COPY . .
+
+   4 | >>> RUN CGO_ENABLED=0 go build -trimpath -o /events ./cmd/events
+
+   5 |     
+
+   6 |     FROM apache/hadoop:3.4.1 AS hdfs
+
+--------------------
+
+failed to solve: process "/bin/sh -c CGO_ENABLED=0 go build -trimpath -o /events ./cmd/events" did not complete successfully: exit code: 1
+
+
+
+View build details: docker-desktop://dashboard/build/default/default/w607gyv1cziy9218bryh42qeh
+

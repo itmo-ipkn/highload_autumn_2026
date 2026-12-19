@@ -1,0 +1,4 @@
+job	map output	combine input	combine output	reduce input	bad rows
+without-combiner	4759838	0	0	4759838	476
+with-combiner	4759838	4759838	35	35	476
+one-node-down	4759838	4759838	35	35	476
