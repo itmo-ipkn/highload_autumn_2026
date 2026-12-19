@@ -1,8 +1,8 @@
 # HW3/4: Hadoop, ClickHouse и Redis
 
-Один Compose-проект, три независимых эксперимента. `make up` запускает HDFS, ClickHouse и Redis; при первом запуске готовит входной CSV в HDFS и заполняет таблицу `events` в ClickHouse. Остановка DataNode и нагрузка k6 запускаются отдельно.
+[Посмотреть скринкаст: Hadoop, ClickHouse и Redis (Google Drive)](https://drive.google.com/file/d/1X9K_MNoPFq26zA8BKYDhDApWAJ9xHLlS/view?usp=sharing)
 
-[Протокол чистого старта](evidence/clean-start.txt) описывает первый запуск без томов и повторный на сохранённых томах. [Протокол E2E](evidence/e2e.txt) начинается на уже поднятом стенде. Его Redis-часть и [запись терминала](evidence/demo.cast) относятся к прежнему сценарию: после пересоздания проверялись размер рейтинга и топ-10. Обновление очков и сверка всего рейтинга показаны в отдельном прогоне в разделе Redis. Запись можно посмотреть командой `asciinema play evidence/demo.cast`; для нового прогона есть [инструкция по съёмке](docs/capture-guide.md).
+Один Compose-проект, три независимых эксперимента. `make up` запускает HDFS, ClickHouse и Redis; при первом запуске готовит входной CSV в HDFS и заполняет таблицу `events` в ClickHouse. Остановка DataNode и нагрузка k6 запускаются отдельно.
 
 ## Воспроизведение
 
