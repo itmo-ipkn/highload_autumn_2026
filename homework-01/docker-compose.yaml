@@ -1,0 +1,125 @@
+x-app: &app
+  build:
+    context: .
+  image: item-service:hw1
+  expose:
+    - "8000"
+  healthcheck:
+    test:
+      - CMD
+      - python
+      - -c
+      - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"
+    interval: 2s
+    timeout: 3s
+    retries: 15
+    start_period: 2s
+
+services:
+  app-a:
+    <<: *app
+    environment:
+      POD_ID: pod-a
+      DATACENTER: dc-a
+      SIMULATED_500_RATE: "0.03"
+    ports:
+      - "8001:8000"
+
+  app-b:
+    <<: *app
+    environment:
+      POD_ID: pod-b
+      DATACENTER: dc-b
+      SIMULATED_500_RATE: "0.03"
+    ports:
+      - "8002:8000"
+
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=1h
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      app-a:
+        condition: service_healthy
+      app-b:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --no-verbose
+        - --tries=1
+        - --spider
+        - http://localhost:9090/-/healthy
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 2s
+
+  grafana:
+    image: grafana/grafana:11.6.0
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --no-verbose
+        - --tries=1
+        - --spider
+        - http://localhost:3000/api/health
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+
+  dashboard-generator:
+    image: item-service:hw1
+    command: ["python", "-m", "generator.main"]
+    environment:
+      APP_URL: http://app-a:8000
+      GRAFANA_URL: http://grafana:3000
+      GRAFANA_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GRAFANA_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
+    depends_on:
+      app-a:
+        condition: service_healthy
+      app-b:
+        condition: service_healthy
+      grafana:
+        condition: service_healthy
+    restart: "no"
+
+  load-generator:
+    image: item-service:hw1
+    command: ["python", "-m", "loadgen.main"]
+    environment:
+      APP_URLS: http://app-a:8000,http://app-b:8000
+      TARGET_RPS: "50"
+      RAMP_SECONDS: "120"
+    depends_on:
+      app-a:
+        condition: service_healthy
+      app-b:
+        condition: service_healthy
+      dashboard-generator:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    stop_grace_period: 10s
+
+volumes:
+  grafana-data:
