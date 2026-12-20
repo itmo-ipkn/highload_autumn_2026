@@ -1,0 +1,74 @@
+services:
+  redis:
+    image: redis:8.10.2-alpine
+    container_name: redis_db
+    restart: always
+    expose:
+      - "6379"
+    volumes:
+      - redis_data:/data
+      - ./config/redis.conf:/usr/local/etc/redis/redis.conf
+    secrets:
+      - redis_users_acl
+    networks:
+      - backend_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "--user", "health_checker", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 15
+    command: redis-server /usr/local/etc/redis/redis.conf
+
+  app:
+    build:
+      context: .
+    container_name: app
+    restart: always
+    image: highload-leader-board
+    env_file:
+      - .env
+    depends_on:
+      - redis
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 15
+    networks:
+      - backend_network
+      - load_network
+
+  locust_master:
+    image: locustio/locust:2.47.0
+    ports:
+     - "8089:8089"
+    volumes:
+      - ./load_test/:/mnt/locust
+    command: -f /mnt/locust/locustfile.py --master -H http://locust_master:8089 --autostart -r 25 -t 100m -u 500
+    depends_on:
+      - app
+    networks:
+      - load_network
+
+  locust_worker:
+    image: locustio/locust:2.47.0
+    volumes:
+      - ./load_test/:/mnt/locust
+    depends_on:
+      - app
+    command: -f /mnt/locust/locustfile.py --worker --master-host locust_master --process 2
+    networks:
+      - load_network
+
+volumes:
+  redis_data: null
+
+secrets:
+  redis_users_acl:
+    file: ./config/users.acl
+
+networks:
+  backend_network: null
+  load_network: null
