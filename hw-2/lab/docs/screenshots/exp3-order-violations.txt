@@ -1,0 +1,14 @@
+Experiment 4.4 - KEY_MODE=none: per-user order violations by insert_order
+user-0087: seq 1..10 OK (sink=10, dlt=0, order_violations=3)
+user-0091: seq 1..6  OK (sink=6,  dlt=0, order_violations=1)
+user-0093: seq 1..6  OK (sink=6,  dlt=0, order_violations=1)
+user-0002: seq 1..9  OK (sink=9,  dlt=0, order_violations=1)
+user-0017: seq 1..11 OK (sink=10, dlt=1, order_violations=1)
+user-0021: seq 1..7  OK (sink=7,  dlt=0, order_violations=1)
+user-0023: seq 1..6  OK (sink=6,  dlt=0, order_violations=1)
+user-0026: seq 1..6  OK (sink=6,  dlt=0, order_violations=1)
+user-0037: seq 1..13 OK (sink=13, dlt=0, order_violations=1)
+user-0038: seq 1..11 OK (sink=11, dlt=0, order_violations=1)
+user-0051: seq 1..12 OK (sink=12, dlt=0, order_violations=1)
+user-0062: seq 1..7  OK (sink=7,  dlt=0, order_violations=1)
+total: order violations=14, seq gaps=0

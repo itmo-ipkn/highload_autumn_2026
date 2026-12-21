@@ -1,0 +1,12 @@
+Experiment 4.1 - kill -9 consumer-1: rebalance and duplicate suppression
+$ docker compose kill --signal SIGKILL consumer-1
+consumer-1  exited with code 137
+consumer-3  WARNING rebalance: revoking ['events[2]']
+consumer-3  INFO    committed 1 processed offset(s) during rebalance: 2@395
+consumer-3  WARNING rebalance: assigned ['events[2]@-1001']
+consumer-2  WARNING rebalance: revoking ['events[1]']
+consumer-2  INFO    committed 1 processed offset(s) during rebalance: 1@353
+consumer-2  WARNING rebalance: assigned ['events[0]@-1001', 'events[1]@-1001']
+consumer-2  WARNING duplicate delivery discarded ... user-0090 seq=3
+consumer-2  WARNING duplicate delivery discarded ... user-0038 seq=15
+consumer-2  INFO    processed=400 duplicates=2 dlt_sent=12

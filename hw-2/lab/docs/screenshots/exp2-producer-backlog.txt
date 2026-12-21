@@ -1,0 +1,10 @@
+Experiment 4.2 - stop kafka-3, then kafka-2: producers buffer, min ISR blocks writes
+producer-2  status sent=401 failed=0 queued=28
+producer-2  status sent=551 failed=0 queued=178
+producer-2  status sent=701 failed=0 queued=328
+kafka-1     NotEnoughReplicasException: The size of the current ISR Set(1)
+            is insufficient to satisfy the min.isr requirement of 2
+            for partition events-0
+consumer-1  ERROR failed to commit offsets during idle: COORDINATOR_NOT_AVAILABLE
+$ docker compose start kafka-2 kafka-3
+producer-2  status sent=751 failed=0 queued=0
