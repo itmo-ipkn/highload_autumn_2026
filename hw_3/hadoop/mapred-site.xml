@@ -1,0 +1,1 @@
+<configuration><property><name>mapreduce.framework.name</name><value>local</value></property><property><name>mapreduce.job.reduces</name><value>1</value></property></configuration>
