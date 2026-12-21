@@ -33,7 +33,7 @@
   Event-driven, async I/O, epoll/io_uring, C10K/C10M, lock-free/wait-free, NUMA, cache locality, false sharing, GC, kernel bypass.
 
 
-## Материалы семинаров, осень 2026.
+## Материалы семинаров, осень 2026
 
 - [Семинар 1. Мониторинг высоконагруженных систем](seminar-01/README.md)  (2 октября 2026)
 - [Семинар 5. REST API, gRPC, балансировка и кэширование](seminar-05/README.md) (6 ноября 2026)
@@ -49,4 +49,4 @@ git clone https://github.com/itmo-ipkn/highload_autumn_2026.git
 cd highload_autumn_2026/seminar-01
 ```
 
-Первый семинар запускается локально с Docker Compose. Начните с `seminar-01/README.md`; команды запуска и экспериментов выполняются из `seminar-01/lab` на вашем компьютере.
+Первый семинар запускается локально с Docker Compose. Начните с `seminar-01/README.md`; команды запуска и экспериментов выполняются из `seminar-01/lab` на вашем компьютере
