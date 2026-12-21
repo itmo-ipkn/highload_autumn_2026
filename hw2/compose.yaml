@@ -1,0 +1,159 @@
+name: hw2-kafka
+
+volumes:
+  kafka-1-data:
+  kafka-2-data:
+  kafka-3-data:
+  consumer-data:
+
+x-consumer: &consumer
+  build: ./consumer
+  image: hw2-kafka-consumer
+  depends_on:
+    kafka-init:
+      condition: service_completed_successfully
+  environment: &consumer-env
+    KAFKA_BROKERS: kafka-1:29092,kafka-2:29092,kafka-3:29092
+    PROCESSING_DELAY_MS: ${PROCESSING_DELAY_MS:-50}
+  volumes:
+    - consumer-data:/data
+  restart: on-failure
+  stop_grace_period: 30s
+
+services:
+  kafka-1:
+    image: apache/kafka:4.2.2
+    env_file:
+      - .env
+    environment:
+      KAFKA_NODE_ID: "1"
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-1:29092,HOST://localhost:9092
+    healthcheck:
+      test: [ CMD, /opt/kafka/bin/kafka-topics.sh, --bootstrap-server, 127.0.0.1:29092, --list ]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+    ports:
+      - "127.0.0.1:9092:9092"
+    volumes:
+      - kafka-1-data:/var/lib/kafka/data
+
+  kafka-2:
+    image: apache/kafka:4.2.2
+    env_file:
+      - .env
+    environment:
+      KAFKA_NODE_ID: "2"
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-2:29092,HOST://localhost:9094
+    healthcheck:
+      test: [ CMD, /opt/kafka/bin/kafka-topics.sh, --bootstrap-server, 127.0.0.1:29092, --list ]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+    ports:
+      - "127.0.0.1:9094:9092"
+    volumes:
+      - kafka-2-data:/var/lib/kafka/data
+
+  kafka-3:
+    image: apache/kafka:4.2.2
+    env_file:
+      - .env
+    environment:
+      KAFKA_NODE_ID: "3"
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-3:29092,HOST://localhost:9095
+    healthcheck:
+      test: [ CMD, /opt/kafka/bin/kafka-topics.sh, --bootstrap-server, 127.0.0.1:29092, --list ]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+    ports:
+      - "127.0.0.1:9095:9092"
+    volumes:
+      - kafka-3-data:/var/lib/kafka/data
+
+  kafka-init:
+    image: apache/kafka:4.2.2
+    depends_on:
+      kafka-1:
+        condition: service_healthy
+      kafka-2:
+        condition: service_healthy
+      kafka-3:
+        condition: service_healthy
+    restart: "no"
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        bootstrap=kafka-1:29092,kafka-2:29092,kafka-3:29092
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server "$$bootstrap" \
+          --create --if-not-exists --topic events --partitions 3 \
+          --replication-factor 3 --config min.insync.replicas=2
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server "$$bootstrap" \
+          --create --if-not-exists --topic events.dlt --partitions 3 \
+          --replication-factor 3
+
+  producer:
+    build: ./producer
+    scale: 3
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    env_file:
+      - .env
+    environment:
+      KAFKA_BROKERS: kafka-1:29092,kafka-2:29092,kafka-3:29092
+    stop_grace_period: 30s
+
+  consumer-1:
+    build: ./consumer
+    image: hw2-kafka-consumer
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      CONSUMER_POD: "1"
+      KAFKA_BROKERS: kafka-1:29092,kafka-2:29092,kafka-3:29092
+    volumes:
+      - consumer-data:/data
+    restart: on-failure
+    stop_grace_period: 30s
+
+  consumer-2:
+    build: ./consumer
+    image: hw2-kafka-consumer
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      CONSUMER_POD: "2"
+      KAFKA_BROKERS: kafka-1:29092,kafka-2:29092,kafka-3:29092
+    volumes:
+      - consumer-data:/data
+    restart: on-failure
+    stop_grace_period: 30s
+
+  consumer-3:
+    build: ./consumer
+    image: hw2-kafka-consumer
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      CONSUMER_POD: "3"
+      KAFKA_BROKERS: kafka-1:29092,kafka-2:29092,kafka-3:29092
+    volumes:
+      - consumer-data:/data
+    restart: on-failure
+    stop_grace_period: 30s
+
+  verify:
+    profiles: [tools]
+    build: ./verify
+    image: hw2-kafka-verify
+    env_file:
+      - .env
+    environment:
+      KAFKA_BROKERS: kafka-1:29092,kafka-2:29092,kafka-3:29092
+    volumes:
+      - consumer-data:/data:ro
