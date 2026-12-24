@@ -6,21 +6,77 @@ import os
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
+PROMETHEUS = {"type": "prometheus", "uid": "prometheus"}
+
+
+def selector(name, label):
+    query = f'label_values(http_requests_total{{job="items"}}, {name})'
+    return {
+        "name": name,
+        "label": label,
+        "type": "query",
+        "datasource": PROMETHEUS,
+        "query": {"query": query, "refId": "StandardVariableQuery"},
+        "refresh": 1,
+        "multi": True,
+        "includeAll": True,
+        "allValue": ".*",
+        "current": {"text": "All", "value": "$__all"},
+    }
+
+
+def route_panels(handler, row_id, y):
+    labels = (
+        f'job="items",method={json.dumps(handler["method"])},'
+        f'route={json.dumps(handler["route"])},'
+        'datacenter=~"$datacenter",pod_id=~"$pod_id"'
+    )
+    buckets = f"http_request_duration_seconds_bucket{{{labels}}}"
+    requests = f"http_requests_total{{{labels}}}"
+    errors = f'http_requests_total{{{labels},status_code=~"[45].."}}'
+    latency = [
+        (f"P{p}", f"histogram_quantile({p / 100}, sum by (le) (rate({buckets}[$__rate_interval])))")
+        for p in (50, 95, 99)
+    ]
+    rps = f"sum(rate({requests}[$__rate_interval]))"
+    error_rate = f"sum by (status_code) (rate({errors}[$__rate_interval]))"
+    charts = [
+        ("Latency", "s", latency),
+        ("RPS", "reqps", [("Requests", rps)]),
+        ("Errors by status", "reqps", [("{{status_code}}", error_rate)]),
+    ]
+    for column, (title, unit, queries) in enumerate(charts):
+        yield {
+            "id": row_id + column + 1,
+            "type": "timeseries",
+            "title": title,
+            "datasource": PROMETHEUS,
+            "gridPos": {"x": column * 8, "y": y + 1, "w": 8, "h": 8},
+            "fieldConfig": {"defaults": {"unit": unit, "min": 0}, "overrides": []},
+            "targets": [
+                {"refId": ref, "expr": expr, "legendFormat": legend, "datasource": PROMETHEUS}
+                for ref, (legend, expr) in zip("ABC", queries)
+            ],
+        }
+
 
 def build_dashboard(handlers):
     if not isinstance(handlers, list) or not handlers:
         raise ValueError("Expected a non-empty list from /handlers")
 
-    rows = []
+    panels = []
     for index, handler in enumerate(handlers):
-        rows.append({
-            "id": index + 1,
+        row_id = len(panels) + 1
+        y = index * 9
+        panels.append({
+            "id": row_id,
             "type": "row",
             "title": f"{handler['method']} {handler['route']}",
             "collapsed": False,
             "panels": [],
-            "gridPos": {"x": 0, "y": index, "w": 24, "h": 1},
+            "gridPos": {"x": 0, "y": y, "w": 24, "h": 1},
         })
+        panels.extend(route_panels(handler, row_id, y))
 
     return {
         "uid": "items-api",
@@ -29,7 +85,8 @@ def build_dashboard(handlers):
         "schemaVersion": 39,
         "refresh": "5s",
         "time": {"from": "now-15m", "to": "now"},
-        "panels": rows,
+        "templating": {"list": [selector("datacenter", "Datacenter"), selector("pod_id", "Pod")]},
+        "panels": panels,
     }
 
 
