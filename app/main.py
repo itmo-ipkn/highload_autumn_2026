@@ -3,8 +3,12 @@ from itertools import count
 from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 
+from metrics import MetricsMiddleware, metrics
+
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(MetricsMiddleware)
+app.add_api_route("/metrics", metrics, methods=["GET"])
 
 
 class ItemData(BaseModel):
