@@ -1,6 +1,15 @@
+x-app: &app
+  image: hw1-app:0.1.0
+  healthcheck:
+    test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+    interval: 5s
+    timeout: 3s
+    retries: 5
+    start_period: 5s
+
 services:
   app:
-    image: hw1-app:0.1.0
+    <<: *app
     pull_policy: build
     build: ./app
     environment:
@@ -8,9 +17,28 @@ services:
       DATACENTER: "${DATACENTER:-dc1}"
     ports:
       - "127.0.0.1:${APP_PORT:-8000}:8000"
+
+  app2:
+    <<: *app
+    pull_policy: never
+    environment:
+      POD_ID: "${POD_ID_2:-2}"
+      DATACENTER: "${DATACENTER_2:-dc2}"
+    ports:
+      - "127.0.0.1:${APP_PORT_2:-8001}:8000"
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
     healthcheck:
-      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:9090/-/ready"]
       interval: 5s
       timeout: 3s
-      retries: 5
-      start_period: 5s
+      retries: 10
+
+volumes:
+  prometheus_data:
