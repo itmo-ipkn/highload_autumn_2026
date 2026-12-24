@@ -1,8 +1,3 @@
-# Highload HW3 — Hadoop/HDFS + ClickHouse + Redis
-
-Рабочий стенд из трёх независимых частей в одном `docker-compose.yml`.
-Всё поднимается одной командой:
-
 ```bash
 docker compose up -d --build
 ```
@@ -20,7 +15,6 @@ docker compose up -d --build
 | `clickhouse` | 8123 (HTTP), 9000 (Native) | ClickHouse 24.8.14.39 |
 | `redis` | 6379 | Redis 7.4.2 |
 
-> Все `hdfs` / `hadoop` команды выполняются **внутри Compose-сети**
 > (`docker compose exec hadoop-client ...`), потому что `dfs.client.use.datanode.hostname=true`
 > и имена(DataNode) резолвятся через встроенный DNS Docker.
 
@@ -32,7 +26,7 @@ docker compose up -d --build
 
 * Образ: `apache/hadoop:3.4.1` (собранный `hadoop/Dockerfile` добавляет скомпилированные Java-классы и XML-конфиги).
 * `dfs.replication = 3`, `dfs.blocksize = 16777216` (16 MiB).
-* `mapreduce.framework.name = local` — настоящий MapReduce (сплиты по блокам HDFS, Mapper, Combiner, Reducer, счётчики), но без дополнительных JVM YARN, чтобы стек помещался в память ноутбука.
+* `mapreduce.framework.name = local` — настоящий MapReduce (сплиты по блокам HDFS, Mapper, Combiner, Reducer, счётчики)`
 * Для эксперимента с отказом ускорены таймеры: `dfs.heartbeat.interval=1`, `dfs.namenode.heartbeat.recheck-interval=3000` (≈16 с до объявления DataNode мёртвым), `dfs.namenode.replication.interval=5`.
 
 ### Генерация данных (Java)
@@ -106,7 +100,7 @@ reduce input снижен в ~64 000 раз, объём shuffle и время ag
 MapReduce должны отработать без ошибок и выдать те же счётчики. После возврата
 `datanode2` NameNode восстановит репликацию до 3, `Under replicated blocks` станет 0.
 
-**Результат:** гипотеза подтвердилась. После `docker compose stop datanode2`:
+**Результат:** гипотеза подтвердилас. После `docker compose stop datanode2`:
 `Live datanodes (2)`, `Under-replicated blocks: 13 (100.0 %)`,
 `Average block replication: 2.0`, `Missing replicas: 13 (33.333332 %)`,
 `Missing blocks: 0`, итог fsck `HEALTHY` (см. `evidence/hadoop/05-fsck-dn-down.txt`).
@@ -227,18 +221,3 @@ MapReduce должны отработать без ошибок и выдать 
 
 ---
 
-## Скринкаст (DoR DevOps/ФиБ)
-
-[`screencast.mp4`](screencast.mp4) — ≤ 1 минуты, все три части, собран из реальных
-скриншотов выполненных команд.
-
-## GitHub и PR
-
-Локальный git-репозиторий создан с историей `main` → ветка `feature/stack` → merge (PR-style).
-Для публикации на GitHub:
-
-```bash
-git remote add origin git@github.com:<user>/<repo>.git
-git push -u origin main
-gh pr create --title "Hadoop + ClickHouse + Redis lab" --body "See README.MD"
-```
