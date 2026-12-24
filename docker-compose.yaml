@@ -60,6 +60,23 @@ services:
       retries: 12
       start_period: 10s
 
+  dashboard:
+    image: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+    user: "10001:10001"
+    volumes:
+      - ./dashboard:/dashboard:ro
+    command: ["python", "/dashboard/generate.py"]
+    environment:
+      GF_SECURITY_ADMIN_USER: "${GF_SECURITY_ADMIN_USER:?Set GF_SECURITY_ADMIN_USER in .env}"
+      GF_SECURITY_ADMIN_PASSWORD: "${GF_SECURITY_ADMIN_PASSWORD:?Set GF_SECURITY_ADMIN_PASSWORD in .env}"
+    depends_on:
+      app:
+        condition: service_healthy
+      app2:
+        condition: service_healthy
+      grafana:
+        condition: service_healthy
+
 volumes:
   prometheus_data:
   grafana_data:
