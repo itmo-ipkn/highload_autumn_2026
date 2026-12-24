@@ -1,0 +1,38 @@
+#! HDFS: 205 MiB CSV -> 13 blocks x 3 replicas
+#? PART 1 / HDFS
+$ docker compose exec hadoop-client hdfs dfs -ls -h /input/events.csv
+-rw-r--r--   3 hadoop supergroup    205.0 M 2026-12-24 18:09 /input/events.csv
+$ docker compose exec hadoop-client hdfs dfsadmin -report | grep -E "Live datanodes|Name:|Hostname:"
+Live datanodes (3):
+Name: 172.19.0.5:9866 (datanode3.highload-hw3_lab)
+Hostname: datanode3
+Name: 172.19.0.6:9866 (datanode2.highload-hw3_lab)
+Hostname: datanode2
+Name: 172.19.0.8:9866 (datanode1.highload-hw3_lab)
+Hostname: datanode1
+$ docker compose exec hadoop-client hdfs fsck /input/events.csv -files -blocks -locations
+/input/events.csv 215000040 bytes, replicated: replication=3, 13 block(s):  OK
+0. BP-1922975022-172.19.0.4-1798135453140:blk_1073741851_1027 len=16777216 Live_repl=3  [172.19.0.6:9866, 172.19.0.5:9866, 172.19.0.8:9866]
+1. BP-1922975022-172.19.0.4-1798135453140:blk_1073741852_1028 len=16777216 Live_repl=3  [172.19.0.5:9866, 172.19.0.6:9866, 172.19.0.8:9866]
+11. BP-1922975022-172.19.0.4-1798135453140:blk_1073741862_1038 len=16777216 Live_repl=3  [172.19.0.8:9866, 172.19.0.5:9866, 172.19.0.6:9866]
+12. BP-1922975022-172.19.0.4-1798135453140:blk_1073741863_1039 len=13673448 Live_repl=3  [172.19.0.6:9866, 172.19.0.5:9866, 172.19.0.8:9866]
+  ... blocks 2..10: len=16777216 Live_repl=3  [3 DataNodes each] ...
+Status: HEALTHY
+ Number of data-nodes:	3
+ Number of racks:		1
+ Total dirs:			0
+ Total symlinks:		0
+Replicated Blocks:
+ Total size:	215000040 B
+ Total files:	1
+ Total blocks (validated):	13 (avg. block size 16538464 B)
+ Minimally replicated blocks:	13 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	3
+ Average block replication:	3.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0

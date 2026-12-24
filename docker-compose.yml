@@ -1,0 +1,169 @@
+name: highload-hw3
+
+services:
+  # ===================== PART 1: HDFS + MapReduce =====================
+  namenode:
+    image: hadoop-lab:3.4.1
+    container_name: namenode
+    hostname: namenode
+    environment:
+      HDFS_NAMENODE_OPTS: "-Xmx512m -Xms256m"
+    command: ["/opt/hadoop-lab/scripts/namenode.sh"]
+    ports:
+      - "9870:9870"       # HDFS Web UI
+      - "19000:9000"      # HDFS RPC (internal namenode:9000)
+    volumes:
+      - namenode-data:/opt/hadoop/data/namenode
+    mem_limit: 900m
+    healthcheck:
+      test: ["CMD-SHELL", "hdfs dfs -ls / >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    networks: [lab]
+
+  datanode1:
+    image: hadoop-lab:3.4.1
+    container_name: datanode1
+    hostname: datanode1
+    environment:
+      HDFS_DATANODE_OPTS: "-Xmx384m -Xms128m -Ddfs.datanode.hostname=datanode1"
+    command: ["/opt/hadoop-lab/scripts/datanode.sh"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - datanode1-data:/opt/hadoop/data/datanode
+    mem_limit: 650m
+    networks: [lab]
+
+  datanode2:
+    image: hadoop-lab:3.4.1
+    container_name: datanode2
+    hostname: datanode2
+    environment:
+      HDFS_DATANODE_OPTS: "-Xmx384m -Xms128m -Ddfs.datanode.hostname=datanode2"
+    command: ["/opt/hadoop-lab/scripts/datanode.sh"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - datanode2-data:/opt/hadoop/data/datanode
+    mem_limit: 650m
+    networks: [lab]
+
+  datanode3:
+    image: hadoop-lab:3.4.1
+    container_name: datanode3
+    hostname: datanode3
+    environment:
+      HDFS_DATANODE_OPTS: "-Xmx384m -Xms128m -Ddfs.datanode.hostname=datanode3"
+    command: ["/opt/hadoop-lab/scripts/datanode.sh"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - datanode3-data:/opt/hadoop/data/datanode
+    mem_limit: 650m
+    networks: [lab]
+
+  init:
+    image: hadoop-lab:3.4.1
+    container_name: hadoop-init
+    command: ["/opt/hadoop-lab/scripts/init.sh"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode1:
+        condition: service_started
+      datanode2:
+        condition: service_started
+      datanode3:
+        condition: service_started
+    environment:
+      HADOOP_CLIENT_OPTS: "-Xmx1g"
+    volumes:
+      - ./hadoop/data:/data
+      - ./evidence/hadoop:/reports
+    mem_limit: 1400m
+    networks: [lab]
+
+  hadoop-client:
+    image: hadoop-lab:3.4.1
+    container_name: hadoop-client
+    command: ["sleep", "infinity"]
+    depends_on:
+      namenode:
+        condition: service_healthy
+    environment:
+      HADOOP_CLIENT_OPTS: "-Xmx1g"
+    volumes:
+      - ./evidence/hadoop:/reports
+    mem_limit: 1400m
+    networks: [lab]
+
+  # ===================== PART 2: ClickHouse =====================
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8.14.39
+    container_name: clickhouse
+    environment:
+      CLICKHOUSE_DB: analytics
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: strong_default_pwd_2026
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "8123:8123"       # HTTP
+      - "9000:9000"       # Native TCP
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/initdb:/docker-entrypoint-initdb.d:ro
+      - ./clickhouse/queries:/queries:ro
+      - ./evidence/clickhouse:/reports
+    mem_limit: 3g
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --password=strong_default_pwd_2026 --query 'SELECT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+    networks: [lab]
+
+  # ===================== PART 3: Redis =====================
+  redis:
+    image: redis:7.4.2-alpine
+    container_name: redis
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [lab]
+
+  redis-load:
+    build:
+      context: ./redis
+    container_name: redis-load
+    depends_on:
+      redis:
+        condition: service_healthy
+    command: ["redis", "6379", "8", "3000", "20", "100", "20"]
+    mem_limit: 256m
+    networks: [lab]
+
+networks:
+  lab:
+    driver: bridge
+
+volumes:
+  namenode-data:
+  datanode1-data:
+  datanode2-data:
+  datanode3-data:
+  clickhouse-data:
+  redis-data:

@@ -1,0 +1,33 @@
+#! DataNode failure: under-replicated -> recovery
+#? PART 1 / RESILIENCE
+$ docker compose stop datanode2
+$ docker compose exec hadoop-client hdfs dfsadmin -report | grep "Live datanodes"
+Live datanodes (2):
+$ docker compose exec hadoop-client hdfs fsck /input/events.csv -files -blocks -locations
+... 13 x "Under replicated ... Target Replicas is 3 but found 2 live replica(s)" ...
+Status: HEALTHY
+ Minimally replicated blocks:	13 (100.0 %)
+ Under-replicated blocks:	13 (100.0 %)
+ Average block replication:	2.0
+ Missing replicas:		13 (33.333332 %)
+$ docker compose exec hadoop-client bash -lc "hdfs dfs -cat /input/events.csv | head -3"
+100000000000,37707,view,2026-07-09T13:12:09,0.00
+100000000001,81626,click,2026-08-13T16:47:42,0.00
+100000000002,41003,view,2026-09-13T14:38:23,0.00
+$ docker compose exec hadoop-client /opt/hadoop-lab/scripts/run_mr.sh dn-down true
+  Job: EventStats(combiner=true)   |   Combiner: ENABLED
+----------------------------------------------------------------
+  EventStats.ValidRecords      = 4165951
+  EventStats.MalformedRecords  = 21030
+  Map output records           = 4165951
+  Combine output records       = 65
+  Reduce input records         = 65
+  Reduce output records        = 5
+$ docker compose start datanode2
+$ docker compose exec hadoop-client hdfs dfsadmin -report | grep "Live datanodes"
+Live datanodes (3):
+$ docker compose exec hadoop-client hdfs fsck /input/events.csv -files -blocks -locations
+Status: HEALTHY
+ Under-replicated blocks:	0 (0.0 %)
+ Average block replication:	3.0
+ Missing replicas:		0 (0.0 %)

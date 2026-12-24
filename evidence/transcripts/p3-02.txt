@@ -1,0 +1,33 @@
+#! Redis: 24 000 ops INCR + EXPIRE under load
+#? PART 3 / LOAD
+=== Rate limiter load test: INCR + EXPIRE ===
+target=redis:6379  threads=8  req/thread=3000  total=24000  users=20  limit=100/20s
+------------------------------------------------------------
+  total requests       : 24000
+  ALLOWED (<= limit)   : 2000  (expected 2000)
+  BLOCKED (> limit)    : 22000
+  errors               : 0
+  elapsed              : 243 ms  (98765 req/s)
+  latency p50 / p95 / p99: 0.07 / 0.17 / 0.29 ms
+------------------------------------------------------------
+  Key verification (GET + TTL, first 8 users):
+    rl:u:0   GET=1157  TTL=20  s allowed=100
+    rl:u:1   GET=1179  TTL=20  s allowed=100
+    rl:u:2   GET=1198  TTL=20  s allowed=100
+    rl:u:3   GET=1168  TTL=20  s allowed=100
+    rl:u:4   GET=1217  TTL=20  s allowed=100
+    rl:u:5   GET=1164  TTL=20  s allowed=100
+    rl:u:6   GET=1193  TTL=20  s allowed=100
+    rl:u:7   GET=1202  TTL=20  s allowed=100
+  INFO stats:
+    total_commands_processed     48226
+    instantaneous_ops_per_sec    13540
+    keyspace_hits                32
+    keyspace_misses              0
+    evicted_keys                 0
+    expired_keys                 20
+  INFO persistence:
+    aof_enabled                  1
+    aof_last_write_status        ok
+    aof_current_size             1274725
+============================================================

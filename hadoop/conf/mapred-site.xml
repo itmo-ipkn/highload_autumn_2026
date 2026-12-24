@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- Local JobRunner: real MapReduce (splits, mapper, combiner, reducer, counters)
+         without extra YARN JVMs, so the whole stack fits in a laptop's RAM. -->
+    <property>
+        <name>mapreduce.framework.name</name>
+        <value>local</value>
+    </property>
+    <property>
+        <name>mapreduce.job.reduces</name>
+        <value>6</value>
+    </property>
+    <property>
+        <name>mapreduce.local.map.tasks.maximum</name>
+        <value>2</value>
+    </property>
+    <property>
+        <name>mapreduce.local.reduce.tasks.maximum</name>
+        <value>2</value>
+    </property>
+    <property>
+        <name>mapreduce.task.io.sort.mb</name>
+        <value>96</value>
+    </property>
+    <property>
+        <name>mapreduce.map.java.opts</name>
+        <value>-Xmx384m</value>
+    </property>
+    <property>
+        <name>mapreduce.reduce.java.opts</name>
+        <value>-Xmx384m</value>
+    </property>
+    <property>
+        <name>mapreduce.fileoutputcommitter.algorithm.version</name>
+        <value>2</value>
+    </property>
+</configuration>

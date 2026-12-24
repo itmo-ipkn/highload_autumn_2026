@@ -1,0 +1,68 @@
+FSCK started by hadoop (auth:SIMPLE) from /172.19.0.7 for path /input/events.csv at Thu Dec 24 18:18:58 UTC 2026
+
+/input/events.csv 215000040 bytes, replicated: replication=3, 13 block(s):  Under replicated BP-1922975022-172.19.0.4-1798135453140:blk_1073741851_1027. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1922975022-172.19.0.4-1798135453140:blk_1073741852_1028. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1922975022-172.19.0.4-1798135453140:blk_1073741853_1029. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1922975022-172.19.0.4-1798135453140:blk_1073741854_1030. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1922975022-172.19.0.4-1798135453140:blk_1073741855_1031. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1922975022-172.19.0.4-1798135453140:blk_1073741856_1032. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1922975022-172.19.0.4-1798135453140:blk_1073741857_1033. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1922975022-172.19.0.4-1798135453140:blk_1073741858_1034. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1922975022-172.19.0.4-1798135453140:blk_1073741859_1035. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1922975022-172.19.0.4-1798135453140:blk_1073741860_1036. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1922975022-172.19.0.4-1798135453140:blk_1073741861_1037. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1922975022-172.19.0.4-1798135453140:blk_1073741862_1038. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-1922975022-172.19.0.4-1798135453140:blk_1073741863_1039. Target Replicas is 3 but found 2 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+0. BP-1922975022-172.19.0.4-1798135453140:blk_1073741851_1027 len=16777216 Live_repl=2  [DatanodeInfoWithStorage[172.19.0.5:9866,DS-a49084b7-33ea-4f4f-84ea-08f811dbc7e8,DISK], DatanodeInfoWithStorage[172.19.0.8:9866,DS-8cf2f74c-b75e-43cc-acfc-61946156fc28,DISK]]
+1. BP-1922975022-172.19.0.4-1798135453140:blk_1073741852_1028 len=16777216 Live_repl=2  [DatanodeInfoWithStorage[172.19.0.5:9866,DS-a49084b7-33ea-4f4f-84ea-08f811dbc7e8,DISK], DatanodeInfoWithStorage[172.19.0.8:9866,DS-8cf2f74c-b75e-43cc-acfc-61946156fc28,DISK]]
+2. BP-1922975022-172.19.0.4-1798135453140:blk_1073741853_1029 len=16777216 Live_repl=2  [DatanodeInfoWithStorage[172.19.0.5:9866,DS-a49084b7-33ea-4f4f-84ea-08f811dbc7e8,DISK], DatanodeInfoWithStorage[172.19.0.8:9866,DS-8cf2f74c-b75e-43cc-acfc-61946156fc28,DISK]]
+3. BP-1922975022-172.19.0.4-1798135453140:blk_1073741854_1030 len=16777216 Live_repl=2  [DatanodeInfoWithStorage[172.19.0.5:9866,DS-a49084b7-33ea-4f4f-84ea-08f811dbc7e8,DISK], DatanodeInfoWithStorage[172.19.0.8:9866,DS-8cf2f74c-b75e-43cc-acfc-61946156fc28,DISK]]
+4. BP-1922975022-172.19.0.4-1798135453140:blk_1073741855_1031 len=16777216 Live_repl=2  [DatanodeInfoWithStorage[172.19.0.5:9866,DS-a49084b7-33ea-4f4f-84ea-08f811dbc7e8,DISK], DatanodeInfoWithStorage[172.19.0.8:9866,DS-8cf2f74c-b75e-43cc-acfc-61946156fc28,DISK]]
+5. BP-1922975022-172.19.0.4-1798135453140:blk_1073741856_1032 len=16777216 Live_repl=2  [DatanodeInfoWithStorage[172.19.0.5:9866,DS-a49084b7-33ea-4f4f-84ea-08f811dbc7e8,DISK], DatanodeInfoWithStorage[172.19.0.8:9866,DS-8cf2f74c-b75e-43cc-acfc-61946156fc28,DISK]]
+6. BP-1922975022-172.19.0.4-1798135453140:blk_1073741857_1033 len=16777216 Live_repl=2  [DatanodeInfoWithStorage[172.19.0.5:9866,DS-a49084b7-33ea-4f4f-84ea-08f811dbc7e8,DISK], DatanodeInfoWithStorage[172.19.0.8:9866,DS-8cf2f74c-b75e-43cc-acfc-61946156fc28,DISK]]
+7. BP-1922975022-172.19.0.4-1798135453140:blk_1073741858_1034 len=16777216 Live_repl=2  [DatanodeInfoWithStorage[172.19.0.5:9866,DS-a49084b7-33ea-4f4f-84ea-08f811dbc7e8,DISK], DatanodeInfoWithStorage[172.19.0.8:9866,DS-8cf2f74c-b75e-43cc-acfc-61946156fc28,DISK]]
+8. BP-1922975022-172.19.0.4-1798135453140:blk_1073741859_1035 len=16777216 Live_repl=2  [DatanodeInfoWithStorage[172.19.0.5:9866,DS-a49084b7-33ea-4f4f-84ea-08f811dbc7e8,DISK], DatanodeInfoWithStorage[172.19.0.8:9866,DS-8cf2f74c-b75e-43cc-acfc-61946156fc28,DISK]]
+9. BP-1922975022-172.19.0.4-1798135453140:blk_1073741860_1036 len=16777216 Live_repl=2  [DatanodeInfoWithStorage[172.19.0.5:9866,DS-a49084b7-33ea-4f4f-84ea-08f811dbc7e8,DISK], DatanodeInfoWithStorage[172.19.0.8:9866,DS-8cf2f74c-b75e-43cc-acfc-61946156fc28,DISK]]
+10. BP-1922975022-172.19.0.4-1798135453140:blk_1073741861_1037 len=16777216 Live_repl=2  [DatanodeInfoWithStorage[172.19.0.5:9866,DS-a49084b7-33ea-4f4f-84ea-08f811dbc7e8,DISK], DatanodeInfoWithStorage[172.19.0.8:9866,DS-8cf2f74c-b75e-43cc-acfc-61946156fc28,DISK]]
+11. BP-1922975022-172.19.0.4-1798135453140:blk_1073741862_1038 len=16777216 Live_repl=2  [DatanodeInfoWithStorage[172.19.0.5:9866,DS-a49084b7-33ea-4f4f-84ea-08f811dbc7e8,DISK], DatanodeInfoWithStorage[172.19.0.8:9866,DS-8cf2f74c-b75e-43cc-acfc-61946156fc28,DISK]]
+12. BP-1922975022-172.19.0.4-1798135453140:blk_1073741863_1039 len=13673448 Live_repl=2  [DatanodeInfoWithStorage[172.19.0.5:9866,DS-a49084b7-33ea-4f4f-84ea-08f811dbc7e8,DISK], DatanodeInfoWithStorage[172.19.0.8:9866,DS-8cf2f74c-b75e-43cc-acfc-61946156fc28,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	2
+ Number of racks:		1
+ Total dirs:			0
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	215000040 B
+ Total files:	1
+ Total blocks (validated):	13 (avg. block size 16538464 B)
+ Minimally replicated blocks:	13 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	13 (100.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	3
+ Average block replication:	2.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		13 (33.333332 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Thu Dec 24 18:18:58 UTC 2026 in 2 milliseconds
+
+
+The filesystem under path '/input/events.csv' is HEALTHY

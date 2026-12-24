@@ -1,76 +1,244 @@
-# HW2 — очередь Kafka
+# Highload HW3 — Hadoop/HDFS + ClickHouse + Redis
 
-Кластер из трёх брокеров KRaft, три продюсера, три консьюмера в одной группе, Postgres в качестве sink и CLI-скрипт проверки
-
-Скринкаст по экспериментам: [screenshots/demo.mp4](screenshots/demo.mp4) 
-
-## Модель события
-
-```json
-{
-  "event_id": "8be118d0-a721-45ca-9508-cd7c63109e80",
-  "user_id": "u-1-0",
-  "type": "page_view",
-  "seq": 1,
-  "produced_at": "2026-11-28T19:15:04.123Z",
-  "payload": { "source": "producer-1", "poison": false, "note": "regular synthetic event" }
-}
-```
-
-Продюсер `producer-N` владеет пользователями `u-N-0 … u-N-9`, других владельцев у этих `user_id` нет. `seq` выделяется в Postgres (`producer_state`) атомарной операцией `INSERT … ON CONFLICT DO UPDATE … RETURNING`, поэтому он не сбрасывается при рестарте пода и не имеет пропусков. Каждое 50-е событие пользователя ядовитое (`payload.poison = true`), т.е. ровно 2 %.
-
-Типы событий чередуются детерминированно: `page_view` (80 %), `add_to_cart` (10 %), `purchase` (10 %).
-
-## Устройство
-
-- `kafka-1..3` — `apache/kafka:3.9.1`, KRaft (`broker,controller`), три голосующих контроллера. Внутренний listener `kafka-N:29092`, внешний `localhost:9092/9094/9095`
-- `topic-init` — одноразовый сервис: `events` (3 партиции, RF=3, `min.insync.replicas=2`) и `events.dlt` (3 партиции, RF=3).
-- `producer-1..3` — `acks=all`, `enable.idempotence=true`, `retries=MAX`, `linger.ms=20`. Ключ — `user_id`, если `KEY_MODE=user_id`, и `null`, если `KEY_MODE=none`. Ошибки отправки логируются с `event_id`/`user_id`/`seq`. По SIGTERM генерация останавливается, `flush()` досылает буфер, затем `close()`.
-- `consumer-1..3` — группа `events-processor`, `enable.auto.commit=false`. После успешной записи в sink коммитится оффсет следующей записи. В `onPartitionsRevoked` коммитятся все уже сохранённые оффсеты перед отдачей партиций. Запись в `processed_events` идёт `INSERT … ON CONFLICT (event_id) DO NOTHING`;duplicates считаются счётчиком `counters.duplicate_drops`. Ядовитое событие трижды проходит через обработчик, который бросает `PoisonEventException`, после чего уходит в `events.dlt` с заголовками `dlt.reason`, `dlt.source.topic`, `dlt.source.partition`, `dlt.source.offset`, `dlt.attempts`; только после этого коммитится оффсет.
-- `auto.offset.reset=earliest`: новый или пересозданный consumer group должен дочитать историю, а коммиты и так делаются только после записи, поэтому повторная доставка безопасна благодаря идемпотентной вставке. Для проверяющего это важнее, чем экономия на повторной обработке.
-- Sink — Postgres. В таблице хранятся `event_id`, `user_id`, `seq`, `consumer_id`, `topic`, `partition`, `offset`, `processed_at`.
-
-Сборка и запуск:
+Рабочий стенд из трёх независимых частей в одном `docker-compose.yml`.
+Всё поднимается одной командой:
 
 ```bash
-export GITHUB_LOGIN=stanislav          # первая строка вывода verify
-./build.sh                              # gradlew installDist
 docker compose up -d --build
-# через 30–60 с, когда продюсеры нагенерируют событий:
-./verify.sh
 ```
-## Эксперимент 1 — kill -9 консьюмера
 
-**Гипотеза.** После `kill -9 consumer-1` его партиция уйдёт к выжившим консьюмерам. Потеряется не больше одного события: коммит делается сразу после записи, а перед ребалансом выжившие коммитят уже обработанные оффсеты. Дублей быть не должно, `seq` останется без пропусков.
+`init` (HDFS) и `redis-load` отрабатывают один раз, `hadoop-client` остаётся живым
+для интерактивных команд. Повторный запуск идемпотентен (данные не генерируются заново,
+если файл уже есть; HDFS-директории и SQL-скрипты защищены `IF NOT EXISTS` / `-f`).
 
-**Результат.** `consumer-2` получил `events-0` и `events-1`. Перед отдачей `events-1` он закоммитил оффсет 3686, `consumer-3` — 2207 для `events-2`. Последний коммит убитого пода — `events-0@4666`, обработка возобновилась с 4667, т.е. ровно со следующего оффсета. `verify`: 12600 событий в топике = 12360 в sink + 240 в DLT, `users_with_gaps=0`, `duplicate_drops=0`, `total_out_of_order_pairs=0`.
+**Полный сброс состояния:** `docker compose down -v && rm -rf hadoop/data evidence/*`
 
-![Ребаланс и оффсеты](screenshots/41a.png)
+| Сервис | Порт на хосте | Назначение |
+|---|---|---|
+| `namenode` | 9870 (Web UI), 19000 → 9000 (RPC) | HDFS NameNode |
+| `datanode1..3` | — | 3 DataNode |
+| `clickhouse` | 8123 (HTTP), 9000 (Native) | ClickHouse 24.8.14.39 |
+| `redis` | 6379 | Redis 7.4.2 |
 
-![Результат verify](screenshots/41b.png)
+> Все `hdfs` / `hadoop` команды выполняются **внутри Compose-сети**
+> (`docker compose exec hadoop-client ...`), потому что `dfs.client.use.datanode.hostname=true`
+> и имена(DataNode) резолвятся через встроенный DNS Docker.
 
-Из-за коммита после каждой записи окно потерь равно нулю, а дубли не появились. Первый `verify`, запущенный сразу после kill, показывал пропуски — это не потеря, а ещё не догнанный lag выживших консьюмеров; после того как lag стал нулевым, пропуски исчезли.
+---
 
-## Эксперимент 2 — отказ брокеров
+## Часть 1. Hadoop и MapReduce
 
-**Гипотеза.** При одном выключенном брокере `min.insync.replicas=2` ещё выполняется, лидерство переедет, продюсеры продолжат писать. При двух выключенных ISR станет равным 1: запись в `events` с `acks=all` встанет, а коммиты оффсетов (`__consumer_offsets`) тоже начнут падать — после возвращения брокеров возможны повторные доставки, которые подавит дедупликация.
+### Конфигурация
 
-**Результат.** После остановки `kafka-1` партиция `events-1` сменила лидера 1 → 2, ISR = {2,3}, ошибок у продюсеров не было. После остановки `kafka-2` оставшийся брокер логировал `NotEnoughReplicasException`, продюсеры — `NOT_ENOUGH_REPLICAS` с бесконечными ретраями, а по истечении `delivery.timeout.ms=60000` — `TimeoutException: Expiring 67 record(s)`; запись новых событий в `events` прекратилась. Консьюмеры продолжали читать доступные партиции, но коммиты падали с `coordinator is not available`. После возврата обоих брокеров ISR восстановился до {3,1,2}, лидеры перераспределились, продюсеры и консьюмеры продолжили работу.
+* Образ: `apache/hadoop:3.4.1` (собранный `hadoop/Dockerfile` добавляет скомпилированные Java-классы и XML-конфиги).
+* `dfs.replication = 3`, `dfs.blocksize = 16777216` (16 MiB).
+* `mapreduce.framework.name = local` — настоящий MapReduce (сплиты по блокам HDFS, Mapper, Combiner, Reducer, счётчики), но без дополнительных JVM YARN, чтобы стек помещался в память ноутбука.
+* Для эксперимента с отказом ускорены таймеры: `dfs.heartbeat.interval=1`, `dfs.namenode.heartbeat.recheck-interval=3000` (≈16 с до объявления DataNode мёртвым), `dfs.namenode.replication.interval=5`.
 
-![Отказ одного и двух брокеров](screenshots/42a.png)
+### Генерация данных (Java)
 
-![Восстановление и verify](screenshots/42b.png)
+`hadoop/src/main/java/com/example/hadoop/GenerateEvents.java` генерирует CSV со схемой
+`event_id,user_id,type,produced_at,amount` размером **205 MiB** (≈ 215 МБ),
+ события распределены на 92 дня, веса типов неравномерные (`view` 50%, `click` 25%,
+ `add_to_cart` 10%, `purchase` 8%, `refund` 7%), для `view`/`click` amount = 0,
+ для остальных — логнормальное распределение. ~0.5% строк намеренно испорчены
+ (лишнее поле, нечисловой/отрицательный `amount`, неизвестный тип, мусор).
 
-`verify` после восстановления: 17958 = 17601 + 357, `users_with_gaps=0`, `duplicate_drops=1`, `total_out_of_order_pairs=0`. Один дубль — подтверждение at-least-once: часть оффсетов не удалось закоммитить во время недоступности координатора, событие доставилось повторно, но в sink попало один раз. Отправленные во время отказа записи, которые так и не попали в топик, в проверке не участвуют — поэтому `seq` в `events` имеет пропуск в этом интервале, но через 60 с таймаута об этом явно сказано в логах продюсера.
+`init` загружает файл в `/input/events.csv` и сохраняет отчёты в `evidence/hadoop/`.
 
-## Эксперимент 3 — KEY_MODE=none
+### MapReduce-задача (Java)
 
-**Гипотеза.** Без ключа продюсеры пишут в партиции по round-robin/sticky-батчам, события одного пользователя оказываются в разных партициях и обрабатываются разными консьюмерами параллельно. Порядок записи в sink нарушится, хотя потери и дубли останутся нулевыми.
+`hadoop/src/main/java/com/example/hadoop/EventStats.java`:
 
-**Результат.** При `KEY_MODE=user_id` `total_out_of_order_pairs=0`; при `KEY_MODE=none` — 391 пара. Для пользователя `u-1-0` в ключевом прогоне все 447 событий оказались в партиции 0, а в безключевом — 650 / 38 / 35 по партициям 0 / 1 / 2. Причиной нарушений является параллельная обработка партиций: событие с меньшим `seq` может дойти до sink позже, чем событие с большим `seq` из другой партиции. Гарантия порядка в Kafka и есть только внутри партиции.
+* **Mapper**: разбирает строку, валидирует 5 полей и формат времени, суммирует
+  `amount` в центах (`long`, без ошибок округления) и эмитит `(type, StatsWritable(count=1, cents))`.
+  Любая битая строка игнорируется и увеличивает пользовательский счётчик
+  `EventStats.MalformedRecords` (успешные — `EventStats.ValidRecords`).
+* **Combiner**: отдельный `StatsCombiner` (типы ключа/значения те же, что у выхода Mapper:
+  `Text -> StatsWritable`), локально схлопывает записи до 5 ключей на каждый Map-сплит.
+  Использовать `StatsReducer` напрямую нельзя — его тип значения (`Text`) не совпадает
+  с типом выхода Mapper (`StatsWritable`).
+* **Reducer**: суммирует `count` и `cents` по типу события, пишет `count=..., amount=...`.
 
-![Сравнение verify](screenshots/43a.png)
+Запуск вручную:
 
-![Распределение по партициям](screenshots/43b.png)
+```bash
+docker compose exec hadoop-client /opt/hadoop-lab/scripts/run_mr.sh with-combiner true
+docker compose exec hadoop-client /opt/hadoop-lab/scripts/run_mr.sh no-combiner false
+```
 
-`verify` в безключевом режиме: 21558 = 21141 + 417, `users_with_gaps=0`, `duplicate_drops=1` (дубль остался от прошлого эксперимента), `total_out_of_order_pairs=391`.
+### Сравнение счётчиков (Combiner vs без)
+
+| Счётчик | С Combiner | Без Combiner |
+|---|---:|---:|
+| `EventStats.ValidRecords` | 4 165 951 | 4 165 951 |
+| `EventStats.MalformedRecords` | 21 030 | 21 030 |
+| `Map output records` | 4 165 951 | 4 165 951 |
+| `Combine output records` | 65 | 0 |
+| `Reduce input records` | 65 | 4 165 951 |
+| `Reduce output records` | 5 | 5 |
+
+**Объяснение.** Mapper создаёт по одной записи на каждую валидную строку, поэтому
+`Map output records` одинаков в обоих запусках и равен числу валидных событий
+(всего строк 4 186 981, из них 21 030 битых отброшены счётчиком `MalformedRecords`).
+С Combiner для каждого из 13 Map-сплитов локально суммируются записи по 5 типам,
+поэтому на вход Reducer попадает ровно `13 × 5 = 65` записей вместо 4 165 951 —
+reduce input снижен в ~64 000 раз, объём shuffle и время agg-per-key падают на порядки.
+`Reduce output records = 5` (по одному типу события) в обоих случаях, и итоговые
+суммы совпадают до цента: `view 1 602 521 / 0.00`, `click 961 361 / 0.00`,
+`add_to_cart 639 467 / 44 488 855.83`, `purchase 641 978 / 44 890 479.90`,
+`refund 320 624 / 22 420 633.47`.
+
+![HDFS fsck: блоки и реплики](screenshots/part1-01-fsck.png)
+
+![MapReduce counters: с combiner и без](screenshots/part1-02-mr-counters.png)
+
+### Эксперимент: отказ одного DataNode
+
+**Гипотеза (записана до запуска эксперимента `tools/run_resilience_experiment.sh`).**
+При остановке `datanode2` NameNode через ~16 с (3 × `dfs.heartbeat.interval` +
+`dfs.namenode.heartbeat.recheck-interval=3000`) отметит узел мёртвым, в `hdfs fsck`
+появятся `Under replicated blocks` (поскольку реплика каждого из 13 блоков лежала
+и на `datanode2`, ожидаем все 13 блоков, `Average block replication = 2.0`,
+`Missing replicas = 13`). При этом `Status: HEALTHY` сохранится: минимум
+`dfs.namenode.min-replication=1` выполнен, `Missing blocks = 0`, а `dfs.replication=3` —
+желаемое число реплик, а не требование для чтения. Поэтому `hdfs dfs -cat` и
+MapReduce должны отработать без ошибок и выдать те же счётчики. После возврата
+`datanode2` NameNode восстановит репликацию до 3, `Under replicated blocks` станет 0.
+
+**Результат:** гипотеза подтвердилась. После `docker compose stop datanode2`:
+`Live datanodes (2)`, `Under-replicated blocks: 13 (100.0 %)`,
+`Average block replication: 2.0`, `Missing replicas: 13 (33.333332 %)`,
+`Missing blocks: 0`, итог fsck `HEALTHY` (см. `evidence/hadoop/05-fsck-dn-down.txt`).
+`hdfs dfs -cat /input/events.csv | head -3` вернул первые 3 строки CSV
+(`06-read-dn-down.txt`), а MapReduce с combiner дал идентичные счётчики:
+4 165 951 валидных / 21 030 битых / 65 записей на вход Reducer / 5 на выходе
+(`07-mr-dn-down.txt`). После `docker compose start datanode2` репликация
+восстановилась: `Live datanodes (3)`, `Under-replicated blocks: 0`,
+`Average block replication: 3.0`, `Missing replicas: 0` (`08-fsck-recovered.txt`).
+
+![Отказ DataNode и восстановление репликации](screenshots/part1-03-datanode-failure.png)
+
+Воспроизведение: `tools/run_resilience_experiment.sh`.
+
+---
+
+## Часть 2. ClickHouse
+
+* Образ с фиксированной версией: `clickhouse/clickhouse-server:24.8.14.39`,
+  именованный volume `clickhouse-data` для `/var/lib/clickhouse`, порты `8123` и `9000`.
+* SQL-скрипты смонтированы в `/docker-entrypoint-initdb.d` с префиксами `01_`, `02_`, `03_`
+  (порядок применения детерминирован).
+* `CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1` разрешает `CREATE USER/PROFILE/QUOTA` в init-скриптах.
+
+### 01_schema.sql
+
+`analytics.events` на `MergeTree`: `event_time DateTime`, `event_type LowCardinality(String)`,
+`user_id UInt64`, `country LowCardinality(String)`, `amount Decimal(12,2)`.
+`PARTITION BY toYYYYMM(event_time)` (3 партиции: июль, август, сентябрь),
+`ORDER BY (event_type, toStartOfHour(event_time), user_id)` — оптимизирует
+группировку по типу/часу и топ-пользователей внутри типа.
+
+### 02_users.sql
+
+* `analyst_ro`: пароль задан **sha256-хешем** (`IDENTIFIED WITH sha256_hash BY 'cb17...fb3'`,
+  plaintext для стенда: `analyst_ro_2026`), профиль `readonly=1`,
+  `max_memory_usage=2 000 000 000` (2 GB), `max_execution_time=30`,
+  квота `FOR INTERVAL 1 HOUR MAX QUERIES 100`, `GRANT SELECT ON analytics.*`.
+* У `default` непустой пароль `strong_default_pwd_2026` (передан через `CLICKHOUSE_PASSWORD`).
+
+### 03_seed.sql
+
+`INSERT ... SELECT ... FROM numbers(10000000)`: время равномерно на 92 дня
+(2026-07-01 … 2026-09-30), `user_id` 1..100 000, 8 стран, типы через `multiIf(rand()%1000, ...)`
+с неравномерными весами, `amount` = `exp(3.0 + 1.2 * randNormal(0,1))` (0 для `view`/`click`).
+Проверено: **10 000 000** строк, **88.96 MiB** на диске, 12 активных партов
+в 3 партициях (июль/август/сентябрь). `analyst_ro` видит все 10 млн строк через
+`SELECT`, но `INSERT` отклоняется с `Code: 497 (ACCESS_DENIED)`
+(`evidence/clickhouse/04-analyst-ro-*.txt`).
+
+### Выполненные запросы
+
+Файлы запросов: `clickhouse/queries/01..03_*.sql`, запуск: `tools/run_ch_queries.sh`.
+
+1. Число событий по `event_type` и `toStartOfHour(event_time)` — **11 040 групп**
+   (2 208 часов × 5 типов, 2026-07-01 … 2026-09-30); например, в час
+   `2026-07-01 00:00:00`: `view 2521`, `click 1113`, `add_to_cart 475`,
+   `purchase 389`, `refund 96` (`evidence/clickhouse/01_events_by_type_hour.txt`).
+2. Топ-10 пользователей по сумме `amount` среди `purchase` — лидер `user_id=82901`
+   с 112 покупками на **13 419.61**, затем `83924` (104 / 10 920.23),
+   `65966` (113 / 8 419.07) … `20978` (106 / 7 792.89)
+   (`evidence/clickhouse/02_top_users_purchase.txt`).
+3. `quantiles(0.5, 0.9, 0.99)(amount)` по 8 странам (~1.25 млн событий каждая) —
+   `q50 = 0` (75% событий `view`/`click` с нулевой суммой), `q90 ≈ 18–21`,
+   `q99 ≈ 137–156` (например, `BR: [0, 21.05, 149.87]`). С фильтром `amount > 0`
+   квантили выглядят как `BR: [19.27, 96.37, 329.93]`
+   (`evidence/clickhouse/03_quantiles_by_country.txt`).
+
+![ClickHouse: схема, пользователь и 10M строк](screenshots/part2-01-schema-seed.png)
+
+![ClickHouse: события по типу и часу](screenshots/part2-02-type-hour.png)
+
+![ClickHouse: топ-10 пользователей и квантили по странам](screenshots/part2-03-top-quantiles.png)
+
+---
+
+## Часть 3. Redis
+
+* Образ `redis:7.4.2-alpine`, конфиг `redis/redis.conf`, именованный volume `redis-data:/data`.
+* `appendonly yes`, `appendfsync everysec` — AOF для сохранения состояния между рестартами.
+
+### Выбор политики вытеснения
+
+`maxmemory 128mb`, **`maxmemory-policy allkeys-lru`**.
+Сценарий — rate limiter: ключи `rl:u:<id>` создаются непрерывно и имеют TTL, но
+общий объём ключей при большом числе пользователей не ограничен. Redis здесь
+выступает bounded-хранилищем горячего состояния: при достижении лимита памяти
+вытеснение Least-Recently-Used по **всем** ключам удерживает память и сохраняет
+активные счётчики, к которым обращаются часто.
+* `noeviction` привёл бы к ошибкам `OOM command not allowed` на `INCR` под нагрузкой;
+* `volatile-lru` сработал бы только для ключей с TTL (у лидерборда/других данных TTL может не быть),
+  а при переполнении тоже давал бы OOM;
+* `allkeys-lfu` точнее для долгоживущих горячих ключей, но `allkeys-lru` проще и
+  хорошо подходит для коротких окон rate limiter.
+
+### Сценарий: rate limiter на `INCR` + `EXPIRE`
+
+`redis/src/main/java/com/example/redis/LoadTest.java` — чистый Java RESP-клиент без
+внешних зависимостей, многопоточная нагрузка (8 потоков × 3000 запросов = **24 000**):
+для пользователя `u` выполняется `INCR rl:u:u`; если счётчик стал `1`, выставляется
+`EXPIRE rl:u:u 20`; запрос разрешён при счётчике `<= 100`, иначе заблокирован.
+(В продакшене `INCR`+`EXPIRE` оборачивают в Lua-скрипт для полной атомарности
+при падении между командами; здесь намеренно использован базовый паттерн из задания.)
+
+Результат под нагрузкой: **24 000** запросов за **171 ms** (~140 351 req/s),
+`ALLOWED = 2 000` (ровно 20 пользователей × лимит 100), `BLOCKED = 22 000`,
+`errors = 0`, задержка `p50 / p95 / p99 = 0.04 / 0.11 / 0.19 ms`.
+Проверка сразу после нагрузки: `DBSIZE = 20`, для ключей `rl:u:0..19`
+`GET` ≈ 1150–1220 и `TTL` ≈ 18–20 s (окно истекает), `evicted_keys = 0`,
+`used_memory = 1.15M` при `maxmemory = 128M`, `aof_enabled = 1`,
+`aof_last_write_status = ok` (`evidence/transcripts/p3-02.txt`, `p3-03.txt`).
+
+![Redis: конфигурация AOF и maxmemory](screenshots/part3-01-config.png)
+
+![Redis: нагрузка 24 000 операций INCR + EXPIRE](screenshots/part3-02-load.png)
+
+![Redis: проверка ключей, TTL и статистики](screenshots/part3-03-verify.png)
+
+---
+
+## Скринкаст (DoR DevOps/ФиБ)
+
+[`screencast.mp4`](screencast.mp4) — ≤ 1 минуты, все три части, собран из реальных
+скриншотов выполненных команд.
+
+## GitHub и PR
+
+Локальный git-репозиторий создан с историей `main` → ветка `feature/stack` → merge (PR-style).
+Для публикации на GitHub:
+
+```bash
+git remote add origin git@github.com:<user>/<repo>.git
+git push -u origin main
+gh pr create --title "Hadoop + ClickHouse + Redis lab" --body "See README.MD"
+```

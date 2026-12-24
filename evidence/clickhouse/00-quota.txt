@@ -1,0 +1,3 @@
+   ┌─quota_name───────┬─duration─┬─max_queries─┐
+1. │ analyst_ro_quota │     3600 │         100 │
+   └──────────────────┴──────────┴─────────────┘

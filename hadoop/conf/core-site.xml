@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <property>
+        <name>fs.defaultFS</name>
+        <value>hdfs://namenode:9000</value>
+    </property>
+    <property>
+        <name>hadoop.tmp.dir</name>
+        <value>/opt/hadoop/tmp</value>
+    </property>
+    <property>
+        <name>fs.trash.interval</name>
+        <value>0</value>
+    </property>
+    <property>
+        <name>fs.file.impl.disable.cache</name>
+        <value>true</value>
+    </property>
+</configuration>

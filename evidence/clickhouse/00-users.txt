@@ -1,0 +1,4 @@
+   ┌─name───────┬─auth_type──────────┬─default_database─┐
+1. │ default    │ plaintext_password │                  │
+2. │ analyst_ro │ sha256_password    │                  │
+   └────────────┴────────────────────┴──────────────────┘

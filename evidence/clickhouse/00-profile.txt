@@ -1,0 +1,5 @@
+   ┌─profile_name───────┬─setting_name───────┬─value──────┐
+1. │ analyst_ro_profile │ max_execution_time │ 30         │
+2. │ analyst_ro_profile │ max_memory_usage   │ 2000000000 │
+3. │ analyst_ro_profile │ readonly           │ 1          │
+   └────────────────────┴────────────────────┴────────────┘
