@@ -77,6 +77,28 @@ services:
       grafana:
         condition: service_healthy
 
+  load:
+    image: grafana/k6:2.4.0
+    entrypoint: ["/bin/sh", "-ec"]
+    volumes:
+      - ./load:/load:ro
+    command:
+      - |
+        trap 'kill -INT "$$pid" 2>/dev/null || true; wait "$$pid" || true; exit 0' TERM INT
+        while true; do
+          k6 run --quiet --no-usage-report /load/items.js &
+          pid=$$!
+          wait "$$pid"
+          export SKIP_RAMP=true
+        done
+    depends_on:
+      app:
+        condition: service_healthy
+      app2:
+        condition: service_healthy
+      dashboard:
+        condition: service_completed_successfully
+
 volumes:
   prometheus_data:
   grafana_data:
