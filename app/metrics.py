@@ -1,6 +1,8 @@
 import os
 from time import perf_counter
 
+from fastapi import Request
+from fastapi.routing import APIRoute
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from starlette.responses import Response
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
@@ -56,3 +58,12 @@ class MetricsMiddleware:
 
 def metrics() -> Response:
     return Response(generate_latest(), headers={"Content-Type": CONTENT_TYPE_LATEST})
+
+
+async def handlers(request: Request) -> list[dict[str, str]]:
+    return [
+        {"method": method, "route": route.path}
+        for route in request.app.routes
+        if isinstance(route, APIRoute) and route.path not in SERVICE_PATHS
+        for method in sorted(route.methods)
+    ]
