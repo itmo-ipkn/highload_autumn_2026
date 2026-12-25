@@ -1,0 +1,179 @@
+x-broker: &broker
+  image: apache/kafka:4.1.1
+  mem_limit: 1152m
+  stop_grace_period: 45s
+  healthcheck:
+    test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+    interval: 30s
+    timeout: 15s
+    start_period: 45s
+    retries: 3
+
+x-environment: &environment
+  CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+  KAFKA_PROCESS_ROLES: broker,controller
+  KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-1:9093,2@kafka-2:9093,3@kafka-3:9093
+  KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+  KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093,HOST://:9094
+  KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+  KAFKA_LOG_DIRS: /var/lib/kafka/data
+  KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+
+x-producer: &producer
+  build: .
+  stop_grace_period: 140s
+  depends_on:
+    kafka-init:
+      condition: service_completed_successfully
+  environment: &producer-env
+    KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka-1:9092,kafka-2:9092,kafka-3:9092}
+    EVENTS_TOPIC: ${EVENTS_TOPIC:-events}
+    EVENTS_PER_SECOND: ${EVENTS_PER_SECOND:-20}
+    KEY_MODE: ${KEY_MODE:-user_id}
+    POISON_RATE: ${POISON_RATE:-0.02}
+
+x-consumer: &consumer
+  build: .
+  command: ["python", "-u", "-m", "app.consumer"]
+  restart: on-failure
+  stop_grace_period: 90s
+  depends_on:
+    kafka-init:
+      condition: service_completed_successfully
+    postgres:
+      condition: service_healthy
+  environment: &consumer-env
+    KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka-1:9092,kafka-2:9092,kafka-3:9092}
+    EVENTS_TOPIC: ${EVENTS_TOPIC:-events}
+    DLT_TOPIC: ${DLT_TOPIC:-events.dlt}
+    CONSUMER_GROUP: ${CONSUMER_GROUP:-events-processor}
+    PROCESSING_DELAY_MS: ${PROCESSING_DELAY_MS:-20}
+    POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
+    POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+    POSTGRES_DB: ${POSTGRES_DB:-events}
+    POSTGRES_USER: ${POSTGRES_USER:-processor}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+
+services:
+  verify:
+    build: .
+    profiles: ["tools"]
+    command: ["python", "-u", "-m", "app.verify"]
+    environment:
+      <<: *consumer-env
+      GITHUB_LOGIN: ${GITHUB_LOGIN:-Rusgalll}
+
+  consumer-1:
+    <<: *consumer
+    environment:
+      <<: *consumer-env
+      CONSUMER_ID: "1"
+
+  consumer-2:
+    <<: *consumer
+    environment:
+      <<: *consumer-env
+      CONSUMER_ID: "2"
+
+  consumer-3:
+    <<: *consumer
+    environment:
+      <<: *consumer-env
+      CONSUMER_ID: "3"
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-events}
+      POSTGRES_USER: ${POSTGRES_USER:-processor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./sql/001_sink.sql:/docker-entrypoint-initdb.d/001_sink.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  producer-1:
+    <<: *producer
+    environment:
+      <<: *producer-env
+      PRODUCER_ID: "1"
+
+  producer-2:
+    <<: *producer
+    environment:
+      <<: *producer-env
+      PRODUCER_ID: "2"
+
+  producer-3:
+    <<: *producer
+    environment:
+      <<: *producer-env
+      PRODUCER_ID: "3"
+
+  kafka-1:
+    <<: *broker
+    environment:
+      <<: *environment
+      KAFKA_NODE_ID: 1
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-1:9092,HOST://127.0.0.1:19092
+    ports:
+      - "127.0.0.1:19092:9094"
+    volumes:
+      - kafka-1-data:/var/lib/kafka/data
+
+  kafka-2:
+    <<: *broker
+    environment:
+      <<: *environment
+      KAFKA_NODE_ID: 2
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-2:9092,HOST://127.0.0.1:29092
+    ports:
+      - "127.0.0.1:29092:9094"
+    volumes:
+      - kafka-2-data:/var/lib/kafka/data
+
+  kafka-3:
+    <<: *broker
+    environment:
+      <<: *environment
+      KAFKA_NODE_ID: 3
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-3:9092,HOST://127.0.0.1:39092
+    ports:
+      - "127.0.0.1:39092:9094"
+    volumes:
+      - kafka-3-data:/var/lib/kafka/data
+
+  kafka-init:
+    image: apache/kafka:4.1.1
+    restart: "no"
+    depends_on:
+      kafka-1:
+        condition: service_healthy
+      kafka-2:
+        condition: service_healthy
+      kafka-3:
+        condition: service_healthy
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms64m -Xmx256m"
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka-1:9092,kafka-2:9092,kafka-3:9092 \
+          --create --if-not-exists --topic "${EVENTS_TOPIC:-events}" \
+          --partitions 3 --replication-factor 3 --config min.insync.replicas=2
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka-1:9092,kafka-2:9092,kafka-3:9092 \
+          --create --if-not-exists --topic "${DLT_TOPIC:-events.dlt}" \
+          --partitions 3 --replication-factor 3
+
+volumes:
+  postgres-data:
+  kafka-1-data:
+  kafka-2-data:
+  kafka-3-data:
