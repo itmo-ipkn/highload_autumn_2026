@@ -1,0 +1,10 @@
+RATE_LIMIT=20 docker compose run --rm redis-load
+
+2026-12-25T17:30:23.009111137Z | requests=10000 users=100 limit=20 window=60s
+Inspect: ./scripts/redis-status limit:dbc211f6-df78-49f5-b47a-37e6e94bb8df:0
+allowed=2000 denied=8000 | 1.317s | 7591.5 requests/s | p50=0.106 ms | p95=0.259 ms
+
+instantaneous_ops_per_sec:22373
+evicted_keys:0
+total_error_replies:0
+key=limit:dbc211f6-df78-49f5-b47a-37e6e94bb8df:0 count=100 ttl_ms=58123

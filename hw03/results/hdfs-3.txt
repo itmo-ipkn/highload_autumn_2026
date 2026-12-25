@@ -1,0 +1,26 @@
+Before stopping dn3
+hdfs fsck /input/events.csv -files -blocks -locations   17:30:54 UTC
+0. len=33554432 Live_repl=3  [172.24.0.5, 172.24.0.3, 172.24.0.4]
+ Under-replicated blocks: 0 (0.0 %)
+ Missing replicas:  0 (0.0 %)
+With dn3 offline
+hdfs fsck /input/events.csv -files -blocks -locations   17:31:13 UTC
+0. len=33554432 Live_repl=2  [172.24.0.5, 172.24.0.3]
+ Under-replicated blocks: 7 (100.0 %)
+ Missing replicas:  7 (33.333332 %)
+CSV lines read: 4623857
+Combiner: on
+Map output records: 4623395
+Reduce input records: 65
+Bad rows: 462
+Output: /output/on-20261225-173120-12306
+add_to_cart 927278 1160777981.95
+click 924189 0.00
+purchase 924733 1156439302.35
+refund 923503 1154792183.68
+view 923692 0.00
+After starting dn3
+hdfs fsck /input/events.csv -files -blocks -locations   17:31:35 UTC
+0. len=33554432 Live_repl=3  [172.24.0.5, 172.24.0.3, 172.24.0.4]
+ Under-replicated blocks: 0 (0.0 %)
+ Missing replicas:  0 (0.0 %)

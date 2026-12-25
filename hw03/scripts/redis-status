@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+docker compose exec -T redis sh -ec '
+  redis-cli CONFIG GET appendonly maxmemory maxmemory-policy
+  redis-cli INFO persistence | grep -E "^aof_(enabled|last_write_status|current_size):"
+  redis-cli INFO stats | grep -E "^(instantaneous_ops_per_sec|total_commands_processed|evicted_keys|expired_keys|total_error_replies):"
+  redis-cli INFO commandstats | grep -E "^cmdstat_(incr|expire|eval|evalsha|multi|exec|pttl):" || true
+  if [ -n "$1" ]; then
+    printf "key=%s count=%s ttl_ms=%s\n" "$1" "$(redis-cli --raw GET "$1")" "$(redis-cli --raw PTTL "$1")"
+  fi
+' redis-status "${1:-}"

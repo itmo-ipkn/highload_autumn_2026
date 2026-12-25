@@ -1,0 +1,19 @@
+SELECT user_id, sum(amount) AS purchase_total
+FROM events
+WHERE event_type = 'purchase'
+GROUP BY user_id
+ORDER BY purchase_total DESC, user_id
+LIMIT 10;
+
+    ┌─user_id─┬─purchase_total─┐
+ 1. │   43065 │       77704.62 │
+ 2. │   85554 │       73355.08 │
+ 3. │   15285 │       73309.67 │
+ 4. │   44785 │       71843.25 │
+ 5. │   30089 │       70834.95 │
+ 6. │   89979 │       70309.44 │
+ 7. │   37165 │       68607.07 │
+ 8. │   13419 │       68511.59 │
+ 9. │   43040 │       68089.26 │
+10. │   49660 │       67779.78 │
+    └─────────┴────────────────┘

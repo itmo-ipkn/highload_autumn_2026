@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+# Keep the raw command available. The compact view only shortens identifiers.
+run_fsck() {
+  docker compose exec -T namenode hdfs fsck /input/events.csv -files -blocks -locations
+}
+if [[ "${1:-}" = raw ]]; then
+  run_fsck
+  exit
+fi
+printf 'hdfs fsck /input/events.csv -files -blocks -locations   %s\n' "$(date -u '+%H:%M:%S UTC')"
+docker compose exec -T namenode getent hosts dn1 dn2 dn3 || true
+run_fsck | sed -E -n '
+  /\/input\/events.csv .*bytes|Status:|Under-replicated blocks|Missing replicas|Total blocks \(validated\)/p
+  /^[0-9]+\. / {
+    s/BP-[^ ]+ //g
+    s/DatanodeInfoWithStorage\[//g
+    s/:9866,DS-[^]]+\]//g
+    p
+  }'

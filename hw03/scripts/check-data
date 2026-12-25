@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+case "${1:-}" in
+  --plan)
+    exec ./scripts/ch -q "
+      EXPLAIN indexes = 1 SELECT count() FROM events
+      WHERE event_time >= toDateTime('2026-02-14 08:00:00', 'UTC')
+        AND event_time <  toDateTime('2026-02-14 09:00:00', 'UTC')
+      FORMAT TSVRaw"
+    ;;
+  "") ;;
+  *) echo "Use: $0 [--plan]" >&2; exit 2 ;;
+esac
+./scripts/ch -q "
+  SELECT currentUser() AS account, getSetting('readonly') AS ro,
+         getSetting('max_memory_usage') AS memory, getSetting('max_execution_time') AS seconds;
+  SELECT count() AS records, uniqExact(toYYYYMM(event_time)) AS months,
+         uniqExact(toDate(event_time)) AS days,
+         min(user_id) AS min_uid, max(user_id) AS max_uid, uniqExact(event_type) AS types,
+         countIf(event_type IN ('view', 'click') AND amount != 0) AS wrong_amount
+  FROM events"
+./scripts/ch --admin -q "
+  SHOW CREATE QUOTA analyst_hour;
+  SELECT name, auth_type FROM system.users WHERE name='analyst_ro';
+  SELECT partition_key, sorting_key FROM system.tables WHERE database='default' AND name='events';
+  SELECT uniqExact(partition_id) AS active_partitions, count() AS active_parts, sum(rows) AS records
+  FROM system.parts WHERE active AND database='default' AND table='events'"
+./scripts/redis-status

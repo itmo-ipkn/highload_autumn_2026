@@ -1,0 +1,21 @@
+INFO and CONFIG GET after two runs of 10,000 requests
+appendonly
+yes
+maxmemory-policy
+volatile-ttl
+maxmemory
+134217728
+aof_enabled:1
+aof_last_write_status:ok
+aof_current_size:1344501
+total_commands_processed:90232
+instantaneous_ops_per_sec:22373
+expired_keys:3
+evicted_keys:0
+total_error_replies:0
+cmdstat_pttl:calls=4,usec=7,usec_per_call=1.75,rejected_calls=0,failed_calls=0
+cmdstat_expire:calls=20005,usec=9253,usec_per_call=0.46,rejected_calls=0,failed_calls=0
+cmdstat_incr:calls=20005,usec=25886,usec_per_call=1.29,rejected_calls=0,failed_calls=0
+cmdstat_multi:calls=20005,usec=5890,usec_per_call=0.29,rejected_calls=0,failed_calls=0
+cmdstat_exec:calls=20005,usec=54103,usec_per_call=2.70,rejected_calls=0,failed_calls=0
+key=limit:dbc211f6-df78-49f5-b47a-37e6e94bb8df:0 count=100 ttl_ms=58123

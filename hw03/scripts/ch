@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+user=analyst_ro
+if [ "${1:-}" = --admin ]; then user=default; shift; fi
+exec docker compose exec -T clickhouse sh -ec '
+  user=$1
+  shift
+  export CLICKHOUSE_PASSWORD="$(cat "/run/local/$user")"
+  exec clickhouse-client --user "$user" --format PrettyCompact --multiquery "$@"
+' ch "$user" "$@"

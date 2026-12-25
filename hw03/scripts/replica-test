@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Run only against the lab cluster. Keep data volumes and always return dn3.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+state() {
+  local required=$1 report
+  for attempt in {1..25}; do
+    report=$(./scripts/fsck)
+    if grep -Eq "Under-replicated blocks:[[:space:]]+$required " <<<"$report"; then
+      printf '%s\n' "$report" | grep -E '^hdfs fsck|^0\. |Under-replicated blocks|Missing replicas'
+      return 0
+    fi
+    sleep 2
+  done
+  echo "Timed out waiting for $required under-replicated blocks" >&2
+  return 1
+}
+echo "Before stopping dn3"
+state 0
+trap 'docker compose start dn3 >&2' EXIT
+docker compose stop dn3 >&2
+echo "With dn3 offline"
+blocks=$(docker compose exec -T namenode hdfs dfs -stat '%b %o' /input/events.csv | awk '{print int(($1+$2-1)/$2)}')
+state "$blocks"
+docker compose exec -T namenode bash -o pipefail -c 'hdfs dfs -cat /input/events.csv | wc -l' |
+  awk '{print "CSV lines read:",$1}'
+./scripts/mr on
+docker compose start dn3 >&2
+trap - EXIT
+echo "After starting dn3"
+state 0

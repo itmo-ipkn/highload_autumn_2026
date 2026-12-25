@@ -1,0 +1,142 @@
+name: fib26-data
+
+x-hadoop: &hadoop
+  image: fib26-hadoop:local
+  pull_policy: never
+  stop_grace_period: 20s
+  environment:
+    DFS_BLOCK_BYTES: ${DFS_BLOCK_BYTES:-33554432}
+  volumes:
+    - ./hadoop/job:/job:ro
+
+x-datanode: &datanode
+  <<: *hadoop
+  depends_on:
+    namenode: {condition: service_healthy}
+  command: ["hdfs", "datanode"]
+  healthcheck:
+    test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9864/"]
+    interval: 4s
+    timeout: 3s
+    retries: 30
+
+services:
+  namenode:
+    <<: *hadoop
+    build: ./hadoop
+    hostname: namenode
+    ports: ["127.0.0.1:9870:9870"]
+    volumes: ["name:/data", "./hadoop/job:/job:ro"]
+    command:
+      - bash
+      - -ec
+      - |
+        if ! [[ "$$DFS_BLOCK_BYTES" =~ ^[0-9]+$$ ]] || (( DFS_BLOCK_BYTES < 16777216 || DFS_BLOCK_BYTES > 33554432 || DFS_BLOCK_BYTES % 512 != 0 )); then
+          echo "Set DFS_BLOCK_BYTES in .env to a 16–32 MiB block size, divisible by 512" >&2
+          exit 1
+        fi
+        if [ ! -f /data/name/current/VERSION ]; then
+          hdfs namenode -format -nonInteractive
+        fi
+        exec hdfs namenode
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9870/jmx?qry=Hadoop:service=NameNode,name=FSNamesystemState"]
+      interval: 4s
+      timeout: 3s
+      retries: 30
+  dn1:
+    <<: *datanode
+    hostname: dn1
+    volumes: ["dn1:/data"]
+  dn2:
+    <<: *datanode
+    hostname: dn2
+    volumes: ["dn2:/data"]
+  dn3:
+    <<: *datanode
+    hostname: dn3
+    volumes: ["dn3:/data"]
+  hdfs-init:
+    <<: *hadoop
+    depends_on:
+      dn1: {condition: service_healthy}
+      dn2: {condition: service_healthy}
+      dn3: {condition: service_healthy}
+    command: ["bash", "/opt/lab/init.sh"]
+
+  ch-prepare:
+    image: python:3.12-alpine
+    environment:
+      CH_PARTITION_BY: "${CH_PARTITION_BY:-toDate(event_time)}"
+      CH_ORDER_BY: "${CH_ORDER_BY:-(event_time, event_type, user_id)}"
+    volumes:
+      - ./clickhouse:/templates:ro
+      - ch-init:/init
+      - ch-passwords:/run/local
+    command: ["python", "/templates/prepare.py"]
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8.12.129
+    stop_grace_period: 45s
+    depends_on:
+      ch-prepare: {condition: service_completed_successfully}
+    ports: ["127.0.0.1:8123:8123", "127.0.0.1:9000:9000"]
+    environment:
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD_FILE: /run/local/default
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+      CLICKHOUSE_ALWAYS_RUN_INITDB_SCRIPTS: "1"
+      TZ: UTC
+    volumes:
+      - ch-data:/var/lib/clickhouse
+      - ch-init:/docker-entrypoint-initdb.d:ro
+      - ch-passwords:/run/local:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://clickhouse:8123/ping | grep -q Ok"]
+      interval: 4s
+      timeout: 3s
+      retries: 45
+
+  redis:
+    image: redis:7.4.7-alpine
+    stop_grace_period: 15s
+    environment:
+      REDIS_MAXMEMORY: ${REDIS_MAXMEMORY:-128mb}
+      REDIS_POLICY: ${REDIS_POLICY:-volatile-ttl}
+    command:
+      - sh
+      - -ec
+      - |
+        test -n "$$REDIS_POLICY" || { echo "Choose REDIS_POLICY in .env" >&2; exit 1; }
+        exec docker-entrypoint.sh redis-server --appendonly yes --appendfsync everysec \
+          --maxmemory "$$REDIS_MAXMEMORY" --maxmemory-policy "$$REDIS_POLICY"
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: ["redis-data:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+
+  redis-load:
+    build: ./redis
+    image: fib26-redis-load:local
+    pull_policy: never
+    profiles: [tools]
+    environment:
+      ITERATIONS: ${ITERATIONS:-10000}
+      LIMIT_USERS: ${LIMIT_USERS:-100}
+      RATE_LIMIT: ${RATE_LIMIT:-50}
+      WINDOW_SECONDS: ${WINDOW_SECONDS:-60}
+    depends_on:
+      redis: {condition: service_healthy}
+
+volumes:
+  name:
+  dn1:
+  dn2:
+  dn3:
+  ch-data:
+  ch-init:
+  ch-passwords:
+  redis-data:

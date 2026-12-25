@@ -1,0 +1,14 @@
+./scripts/mr off                         ./scripts/mr on
+Map output records: 4623395              Map output records: 4623395
+Reduce input records: 4623395            Reduce input records: 65
+Bad rows: 462                            Bad rows: 462
+
+Output: /output/off-20261225-172959-9233
+Output: /output/on-20261225-173018-15237
+
+Both outputs match (type, count, amount)
+add_to_cart          927278      1160777981.95
+click                924189               0.00
+purchase             924733      1156439302.35
+refund               923503      1154792183.68
+view                 923692               0.00
