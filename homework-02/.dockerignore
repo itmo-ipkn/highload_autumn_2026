@@ -1,0 +1,8 @@
+.env
+.git
+bin/
+runs/
+*.md
+deploy/
+scripts/
+docker-compose.yaml
