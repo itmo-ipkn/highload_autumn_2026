@@ -1,0 +1,111 @@
+name: fib26-items
+
+x-app: &app
+  image: fib26-items:local
+  pull_policy: never
+  healthcheck:
+    test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+    interval: 3s
+    timeout: 2s
+    retries: 30
+  mem_limit: 480m
+
+services:
+  app1:
+    <<: *app
+    build: .
+    environment: {POD_ID: "1", DATACENTER: "msk"}
+    ports: ["127.0.0.1:8081:8080"]
+  app2:
+    <<: *app
+    depends_on:
+      app1: {condition: service_started}
+    environment: {POD_ID: "2", DATACENTER: "spb"}
+    ports: ["127.0.0.1:8082:8080"]
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes: ["./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=6h"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/ready"]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+
+  credentials:
+    image: grafana/grafana:12.1.1
+    user: "0:0"
+    volumes: ["credentials:/run/local"]
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ ! -s /run/local/password ]; then
+          umask 077
+          od -An -N24 -tx1 /dev/urandom | tr -d ' \n' > /run/local/password
+          chown 472:0 /run/local/password
+        fi
+
+  grafana:
+    image: grafana/grafana:12.1.1
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      credentials: {condition: service_completed_successfully}
+      prometheus: {condition: service_healthy}
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/local/password
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - credentials:/run/local:ro
+      - grafana:/var/lib/grafana
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/health"]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+
+
+  dashboard:
+    user: "472:0"
+    image: fib26-items:local
+    pull_policy: never
+    depends_on:
+      app1: {condition: service_healthy}
+      app2: {condition: service_healthy}
+      grafana: {condition: service_healthy}
+    environment:
+      APP_URL: http://app1:8080
+      GRAFANA_URL: http://grafana:3000
+      GRAFANA_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      DATASOURCE_UID: items-prom
+    volumes:
+      - ./dashboard:/work:ro
+      - credentials:/run/local:ro
+    working_dir: /work
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        export GRAFANA_ADMIN_PASSWORD="$$(cat /run/local/password)"
+        exec sh run.sh
+
+  load:
+    image: fib26-items:local
+    pull_policy: never
+    depends_on:
+      app1: {condition: service_healthy}
+      app2: {condition: service_healthy}
+      dashboard: {condition: service_completed_successfully}
+    environment:
+      APP_URLS: http://app1:8080,http://app2:8080
+    volumes: ["./load:/work:ro"]
+    working_dir: /work
+    entrypoint: ["/bin/sh", "run.sh"]
+
+volumes:
+  credentials:
+  grafana:
