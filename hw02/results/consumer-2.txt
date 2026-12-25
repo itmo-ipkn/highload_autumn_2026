@@ -1,0 +1,24 @@
+klodmit 2026-12-25T17:37:05.387967753Z
+DLT sample: events-2 offset=41 attempts=3 reason=poison flag
+DLT records=97 | offsets of events-processor unchanged by verify
+ user    sink     DLT  max_seq   missing   late
+    1     400       8      408         0      0
+    2     400       8      408         0      0
+    3     400       8      408         0      0
+    4     394       8      402         0      0
+    5     397       8      405         0      0
+    6     394       8      402         0      0
+    7     392       8      400         0      0
+    8     392       8      400         0      0
+    9     392       8      400         0      0
+   10     392       8      400         0      0
+   11     392       8      400         0      0
+   12     392       8      400         0      0
+users=12 acked=4833 sink=4737 dlt_unique=96 pending=0 overlap=0
+missing=0 duplicates=11 out_of_order=0
+
+After drain
+CLIENT       PART.    OFFSET     END    LAG
+consumer-2     0       2013       2013      0
+consumer-2     1       1604       1604      0
+consumer-3     2       1216       1216      0

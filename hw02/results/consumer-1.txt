@@ -1,0 +1,20 @@
+klodmit 2026-12-25T17:36:30.476822001Z
+users=12 acked=3726 sink=3654 dlt_unique=72 pending=0 overlap=0
+missing=0 duplicates=0 out_of_order=0
+
+Before SIGKILL    2026-12-25T17:36:43Z
+CLIENT       PART.    OFFSET     END    LAG
+consumer-1     0       1658       1678     20
+consumer-2     1       1322       1334     12
+consumer-3     2       1000       1008      8
+
+Last commit before docker compose kill -s SIGKILL consumer1
+2026-12-25T17:36:44.763215174Z commit pod=1 partition=0 next=1684 reason=periodic
+
+After rebalance
+2026-12-25T17:36:55.239525763Z assigned pod=2 partitions=[events-0, events-1]
+2026-12-25T17:36:55.283394304Z resume pod=2 partition=0 first_offset=1684
+CLIENT       PART.    OFFSET     END    LAG
+consumer-2     0       1764       2000    236
+consumer-2     1       1552       1594     42
+consumer-3     2       1192       1201      9
