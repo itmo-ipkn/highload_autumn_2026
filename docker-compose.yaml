@@ -36,6 +36,21 @@ x-producer: &producer
     POISON_RATE: ${POISON_RATE:-0.02}
 
 services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-events}
+      POSTGRES_USER: ${POSTGRES_USER:-processor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./sql/001_sink.sql:/docker-entrypoint-initdb.d/001_sink.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   producer-1:
     <<: *producer
     environment:
@@ -110,6 +125,7 @@ services:
           --partitions 3 --replication-factor 3
 
 volumes:
+  postgres-data:
   kafka-1-data:
   kafka-2-data:
   kafka-3-data:

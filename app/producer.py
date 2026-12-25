@@ -50,7 +50,6 @@ def main():
         "message.timeout.ms": 120000,
         "error_cb": lambda error: logging.error("Kafka: %s", error),
     })
-    # A new process owns fresh users, so a restart never reuses a sequence.
     prefix = f"{pod}-{uuid4()}"
     sequences = Counter()
     logging.info("users=%s-* rate=%s key_mode=%s", prefix, rate, mode)
