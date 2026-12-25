@@ -1,52 +1,97 @@
-# Принципы построения высоконагруженных систем
+# Мониторинг Items API в Grafana
 
-## Материалы лекций
+Сервис на FastAPI работает в двух экземплярах. Каждый хранит записи в памяти до перезапуска. Для чтения и обновления записи необходимо обращаться к тому экземпляру, где она создана.
 
-- [Лекция 1. Введение в высоконагруженные системы](lecture-01/L1.Introduction.pdf) (1 октября 2026)  
-  Нагрузка, latency, throughput, RPS/QPS, concurrency, percentile-распределения, tail latency, SLA/SLO/SLI.
+## Запуск
 
-- [Лекция 2. Очереди и пределы производительности](lecture-02/L2.Queues.pdf) (8 октября 2026)  
-  Закон Литтла, arrival/service rate, utilization, M/M/1, M/M/c, saturation, bursty traffic.
-
-- [Лекция 3. Масштабирование](lecture-03/L3.Scaling.pdf) (15 октября 2026)  
-  Закон Амдала, Universal Scalability Law, contention, vertical/horizontal scaling, bottleneck, capacity planning.
-
-- [Лекция 4. Фундаментальные ограничения распределённых систем для highload](lecture-04/L4.Scaling.pdf) (22 октября 2026, 29 октября 2026)  
-  CAP, PACELC, репликация, consistency, quorum, consensus на обзорном уровне.
-
-- [Лекция 5. Архитектура высоконагруженных систем](lecture-05/L5.Architecture.pdf) (30 октября 2026, 5 ноября)  
-  Load balancing, caching, batching, очереди, sharding, hot partitions, архитектурные trade-offs.
-
-- [Лекция 6. Хранилища, очереди и брокеры сообщений](lecture-06/L6.Storage.pdf) (12 ноября 2026)  
-  Redis, RabbitMQ, Kafka, B-tree, LSM-tree, I/O, read/write amplification.
-
-- [Лекция 7. Устойчивость и управление нагрузкой](lecture-07/L7.Sustainability.pdf) (19 ноября 2026)  
-  Backpressure, rate limiting, timeout, retry, circuit breaker, load shedding, bulkhead, graceful degradation.
-
-- [Лекция 8. Системы, ориентированные на пропускную способность](lecture-08/L8.Throughout.pdf) (26 ноября 2026)  
-  Batch processing, MapReduce, Spark, YTsaurus, partitioning, shuffle, data/task parallelism, CPU/GPU.
-
-- [Лекция 9. Тестирование высоконагруженных систем](lecture-09/L9.Testing.pdf) (03 декабря 2026)  
-  Open/closed workload, load/stress/spike/soak testing, benchmarking, coordinated omission, fault injection.
-
-- [Лекция 10. Тестирование высоконагруженных систем](lecture-10/L10.Latency.pdf) (10 декабря 2026)  
-  Event-driven, async I/O, epoll/io_uring, C10K/C10M, lock-free/wait-free, NUMA, cache locality, false sharing, GC, kernel bypass.
-
-
-## Материалы семинаров, осень 2026.
-
-- [Семинар 1. Мониторинг высоконагруженных систем](seminar-01/README.md)  (2 октября 2026)
-- [Семинар 5. REST API, gRPC, балансировка и кэширование](seminar-05/README.md) (6 ноября 2026)
-- [Семинар 6. Kafka и RabbitMQ](seminar-06/README.md) (13 ноября 2026)
-- [Семинар 7. Паттерны устойчивости](seminar-07/README.md) (20 ноября 2026)
-- [Семинар 8. Системы работы с большими данными](seminar-08/README.md) (27 ноября 2026)
-- [Семинар 9. Эксплуатация высоконагруженных систем](seminar-09/README.md) (11 декабря 2026)
-
-## Начало работы
+Для запуска необходимы Docker и Docker Compose. В корне проекта нужно создать `.env` из примера и запустить стек.
 
 ```bash
-git clone https://github.com/itmo-ipkn/highload_autumn_2026.git
-cd highload_autumn_2026/seminar-01
+cp .env.example .env
+docker compose up
 ```
 
-Первый семинар запускается локально с Docker Compose. Начните с `seminar-01/README.md`; команды запуска и экспериментов выполняются из `seminar-01/lab` на вашем компьютере.
+Данные появятся на [дашборде Items API](http://localhost:3000/d/items-api/items-api) через 2–3 минуты. Логин и пароль для первого входа задаются в `.env` переменными `GF_SECURITY_ADMIN_USER` и `GF_SECURITY_ADMIN_PASSWORD`.
+
+| Сервис | Адрес по умолчанию |
+|---|---|
+| Приложение, dc1, под 1 | http://localhost:8000 |
+| Приложение, dc2, под 2 | http://localhost:8001 |
+| Prometheus | http://localhost:9090/targets |
+| Grafana | http://localhost:3000 |
+
+Порты привязаны к `127.0.0.1`. Для доступа к Grafana и Prometheus на удалённом сервере необходимо открыть SSH-туннель с локальной машины.
+
+```bash
+ssh -L 3000:127.0.0.1:3000 -L 9090:127.0.0.1:9090 user@server
+```
+
+## Проверка API
+
+Для проверки необходимо создать запись и указать в переменной `id` номер из ответа POST. Для отсутствующей записи GET и PUT возвращают 404.
+
+```bash
+curl -s http://localhost:8000/items -H 'Content-Type: application/json' -d '{"name":"Laptop"}'
+id=1  # пример ID из ответа
+curl -s "http://localhost:8000/items/$id"
+curl -s -X PUT "http://localhost:8000/items/$id" -H 'Content-Type: application/json' -d '{"name":"Keyboard"}'
+```
+
+Служебные ручки исключены из статистики запросов.
+
+| Путь | Назначение |
+|---|---|
+| [GET /health](http://localhost:8000/health) | Проверка готовности сервиса |
+| [GET /handlers](http://localhost:8000/handlers) | Список методов и шаблонов путей |
+| [GET /metrics](http://localhost:8000/metrics) | Метрики в формате Prometheus |
+
+## Метрики
+
+[Middleware](app/metrics.py) собирает метрики запросов. Prometheus опрашивает оба экземпляра каждые 5 секунд.
+
+| Метрика | Тип | Значение |
+|---|---|---|
+| `http_requests_total` | Counter | Число запросов по кодам ответа |
+| `http_request_duration_seconds` | Histogram | Распределение времени обработки в секундах |
+
+Общие лейблы обеих метрик:
+
+- `pod_id` и `datacenter` — номер пода и датацентр из переменных `POD_ID` и `DATACENTER`.
+- `method` и `route` — HTTP-метод и шаблон пути, например `GET` и `/items/{id}`.
+
+У счётчика есть дополнительный лейбл `status_code`. Для расчёта RPS суммируются скорости роста счётчиков по выбранным подам. Ошибки в секунду рассчитываются отдельно для каждого кода 4xx и 5xx.
+
+Для задержки выбрана гистограмма. Усреднение P95 отдельных подов не даёт общего P95. Гистограмма позволяет суммировать бакеты с одинаковой верхней границей `le` по всем выбранным подам и вычислить P50, P95 и P99 по общему распределению.
+
+Пример расчёта P95 для `GET /items/{id}` за минуту:
+
+```promql
+histogram_quantile(
+  0.95,
+  sum by (le) (
+    rate(http_request_duration_seconds_bucket{job="items", method="GET", route="/items/{id}"}[1m])
+  )
+)
+```
+
+## Дашборд
+
+Grafana подключает Prometheus через [provisioning](grafana/provisioning/datasources/prometheus.yml) с UID `prometheus`. [Генератор](dashboard/generate.py) получает список ручек из `/handlers` и для каждой создаёт три графика — задержка, RPS и ошибки по кодам. Фильтры Datacenter и Pod поддерживают множественный выбор и All.
+
+Редактирование в Grafana отключено. Генератор обновляет дашборд `items-api` при изменении SHA-256 конфигурации. После изменения шаблона достаточно повторно запустить генератор.
+
+```bash
+docker compose run --rm --no-deps dashboard
+```
+
+После добавления ручки необходимо пересобрать приложение командой `docker compose up -d --build`.
+
+## Нагрузка и остановка
+
+[Сценарий k6](load/items.js) запускается после успешного завершения генератора (`Exited (0)`). За две минуты нагрузка растёт с 4 до 30 RPS и распределяется поровну между экземплярами. На каждом из них 4% запросов намеренно вызывают ошибки 404 и 422.
+
+| Действие | Команда |
+|---|---|
+| Остановить нагрузку | `docker compose stop load` |
+| Возобновить нагрузку | `docker compose start load` |
+| Остановить стек с сохранением данных Prometheus и Grafana | `docker compose down` |

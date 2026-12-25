@@ -1,0 +1,4 @@
+fastapi==0.168.4
+prometheus-client==0.27.0
+pydantic==2.14.4
+uvicorn==0.58.0
