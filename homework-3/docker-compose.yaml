@@ -1,0 +1,125 @@
+x-hadoop: &hadoop
+  build:
+    context: .
+    target: hadoop
+  image: homework-3-hadoop:1.0.0
+  platform: linux/amd64
+
+x-datanode: &datanode
+  <<: *hadoop
+  command: ["hdfs", "datanode"]
+  environment:
+    HADOOP_HEAPSIZE_MAX: 256m
+  depends_on:
+    namenode:
+      condition: service_healthy
+
+services:
+  namenode:
+    <<: *hadoop
+    hostname: namenode
+    command: ["bash", "-c", "[ -d /tmp/hadoop/name/current ] || hdfs namenode -format -nonInteractive; exec hdfs namenode"]
+    environment:
+      HADOOP_HEAPSIZE_MAX: 512m
+    ports:
+      - "9870:9870"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://localhost:9870/"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  datanode-1:
+    <<: *datanode
+    hostname: datanode-1
+
+  datanode-2:
+    <<: *datanode
+    hostname: datanode-2
+
+  datanode-3:
+    <<: *datanode
+    hostname: datanode-3
+
+  resourcemanager:
+    <<: *hadoop
+    hostname: resourcemanager
+    command: ["yarn", "resourcemanager"]
+    environment:
+      HADOOP_HEAPSIZE_MAX: 512m
+    ports:
+      - "8088:8088"
+
+  nodemanager:
+    <<: *hadoop
+    hostname: nodemanager
+    command: ["yarn", "nodemanager"]
+    environment:
+      HADOOP_HEAPSIZE_MAX: 512m
+
+  init-hdfs:
+    <<: *hadoop
+    command: ["init-hdfs.sh"]
+    environment:
+      EVENTS_COUNT: 3500000
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode-1:
+        condition: service_started
+      datanode-2:
+        condition: service_started
+      datanode-3:
+        condition: service_started
+
+  mapreduce:
+    <<: *hadoop
+    entrypoint: ["run-job.sh"]
+    command: ["combiner"]
+    profiles: ["tools"]
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    environment:
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/init:/docker-entrypoint-initdb.d:ro
+      - ./clickhouse/queries:/queries:ro
+    ulimits:
+      nofile: 262144
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8123/ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+
+  redis:
+    image: redis:8.2-alpine
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    volumes:
+      - redis-data:/data
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  ratelimit:
+    build:
+      context: .
+      target: ratelimit
+    image: homework-3-ratelimit:1.0.0
+    profiles: ["tools"]
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  clickhouse-data:
+  redis-data:
