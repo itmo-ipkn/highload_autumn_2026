@@ -16,7 +16,9 @@ topic для ядовитых событий и CLI `verify` для провер
 | 5 | Консьюмеры, ручные коммиты, ребаланс | готово ([internal/consumer](internal/consumer)) |
 | 6 | Poison-события и `events.dlt` | готово |
 | 7 | `verify` и базовый прогон | готово ([cmd/verify](cmd/verify), [internal/verify](internal/verify)) |
-| 8–10 | Эксперименты с отказами | — |
+| 8 | SIGKILL консьюмера | готово |
+| 9 | Остановка брокеров и восстановление | готово |
+| 10 | Сравнение ключей | оба прогона FINAL OK, осталось добавить скриншоты |
 
 Разделы ниже описывают **проектные решения**. Пока шаг не реализован,
 они остаются планом, а не проверенным поведением.
@@ -289,13 +291,20 @@ docker compose logs -f producer-1           # progress каждые 5 с, зат
 сам при ошибке отбрасывает все записи этой партиции, которые стоят в буфере
 после неудачной, чтобы не было «дыр».
 
-### Остановка (SIGTERM)
+### Завершение генерации и остановка по сигналу
+
+После штатного окончания нагрузки продюсер ждёт подтверждений без
+таймаута приложения. Если Kafka недоступна, процесс может ждать до
+восстановления кластера. SIGTERM или SIGINT переводит его в режим
+ограниченного ожидания, даже если генерация уже завершилась.
+При ошибке генерации или доставки ожидание тоже ограничено.
 
 1. `signal.NotifyContext` отменяет контекст **генерации**.
 2. Этот контекст не передаётся в `Produce`: franz-go отменяет по контексту
    записи даже из буфера. Записи отправляются с `context.Background()`.
-3. `Flush` вызывается с **отдельным** контекстом с таймаутом
-   `FLUSH_TIMEOUT_MS` (20 с).
+3. Если `Flush` уже шёл, отмена контекста прерывает только ожидание.
+   Продюсер вызывает `Flush` с отдельным контекстом на `FLUSH_TIMEOUT_MS`
+   (20 с). Повторно вызывать `Produce` для этих записей не требуется.
 4. Если flush не успел, это видно в логе (`flush incomplete`, сколько
    осталось в буфере), а оставшиеся записи считаются `uncertain`.
 5. `Close` отклоняет оставшиеся записи, но их promise вызываются асинхронно,
@@ -679,8 +688,10 @@ PollRecords(≤50) ─▶ по каждой партиции по порядку
 Состояние консьюмера по партициям:
 
 - `pending`: обработанные, но ещё не закоммиченные оффсеты (`offset + 1`).
-  После каждой пачки они коммитятся. Если коммит не удался, они остаются в
-  `pending` и будут повторены при следующей пачке или при отзыве партиции.
+  После каждой успешной обработки обновляем `pending` для её партиции.
+  Коммитим накопленные позиции в конце пачки и перед паузой после ошибки
+  sink или DLT. Если коммит не удался, позиции остаются в `pending` до
+  следующей попытки или отзыва партиции.
 - `fresh`: только что назначенные партиции. Для них в лог пишется первая
   прочитанная запись.
 
@@ -712,7 +723,7 @@ PollRecords(≤50) ─▶ по каждой партиции по порядку
 владелец начнёт с последнего закоммиченного оффсета. Всё, что было записано в
 sink после этого коммита, будет доставлено повторно и отброшено как дубль.
 
-**Коммиты.** Сейчас коммит идёт после каждой пачки. Когда консьюмер догнал
+**Коммиты.** В штатном режиме коммит идёт после каждой пачки. Когда консьюмер догнал
 продюсеров, пачки маленькие, иногда по 1 записи, и коммитов почти столько же,
 сколько записей. Для учебной нагрузки (≈ 20 событий/с на партицию) это
 приемлемо и уменьшает окно повторной доставки. При большей нагрузке коммиты
@@ -866,7 +877,7 @@ producer ──(acks=all, idempotent)──▶ events[p] ──▶ consumer
 | `RATE_PER_PRODUCER` | producer | событий в секунду на один продюсер |
 | `PRODUCER_ID` | producer (задан в compose) | 1..`PRODUCERS`, определяет владение пользователями |
 | `KEY_MODE` | producer | `user_id` или `none` |
-| `FLUSH_TIMEOUT_MS` | producer | сколько при остановке досылать буфер (20 000) |
+| `FLUSH_TIMEOUT_MS` | producer | время досылки после сигнала или ошибки (20 000 мс) |
 | `MAX_BUFFERED_RECORDS` | producer | предел буфера клиента, после которого генерация ждёт (1000) |
 | `EVENTS_TOPIC` | producer | топик событий (`events`) |
 | `POISON_RATE` | producer | доля ядовитых событий |
@@ -1288,4 +1299,541 @@ GITHUB_LOGIN=fadet scripts/exp2-stop-brokers.sh
 
 #### Результат
 
-Будет заполнено на шаге 9b.
+Прогон `exp2-20261129-004710`. Время UTC. Артефакты лежат в
+`runs/exp2-20261129-004710/` (в `.gitignore`); сводку печатает
+[scripts/exp2-show.sh](scripts/exp2-show.sh).
+
+**Отклонение от процедуры.** Скрипт упал на снимке «два брокера
+остановлены, +30 с». Без кворума `kafka-metadata-quorum describe` ничего не
+вывел за 20 с, `grep` вернул 1, а `set -o pipefail` завершил скрипт. Брокеры
+это не затронуло. Восстановление (`start kafka-2`, снимок, через 30 с
+`start kafka-3`, снимок, ожидание, сбор логов, `verify`) я выполнил вручную
+теми же командами. Из-за этого фаза без кворума длилась **3 мин 15 с**
+вместо 60 с. После прогона снимок в скрипте сделан устойчивым к ошибкам
+(subshell с `set +e +o pipefail`), повторный прогон не выполнялся.
+
+**Хронология** (по `timeline.txt`, снимкам, логам продюсеров и брокеров):
+
+| Время | Событие |
+|---|---|
+| 21:47:43 | старт продюсеров |
+| 21:48:03.292 | `docker compose stop kafka-2` (лидер кворума) |
+| 21:48:03.552 | `kafka-2`: `Beginning controlled shutdown` |
+| 21:48:03.620 | продюсеры: `moving producing partition due to kip-951 not_leader_for_partition … events[1] new_leader=3` |
+| 21:48:05.804 → .819 | кворум: node2 `Resigned` (epoch 4) → node1 `Candidate` → node1 **`Leader` epoch 5** |
+| 21:48:06.680 | снимок: `events` p0 → 1, p1 → 3, p2 → 3; ISR `1,3`; ELR пуст; координатор `kafka-3` |
+| 21:48:42.918 | `docker compose stop kafka-3` (координатор) |
+| 21:48:43.274 | `kafka-1`: первый `NotEnoughReplicasException: The size of the current ISR : 1 is insufficient to satisfy the min.isr requirement of 2` |
+| 21:48:46.340 | снимок: все партиции `events` и `events.dlt`: **leader 1, `Isr: 1`, `Elr: 3`**; координатор группы `kafka-1`; кворум ещё сообщает `LeaderId 1, epoch 5` |
+| 21:48:48.947 | node1: `Did not receive fetch request from the majority of the voters within 3000ms` → **`Resigned` epoch 5**. Активного контроллера больше нет; дальше `ProspectiveState(epoch=6)`, `failAll(NotControllerException)`, `BrokerLifecycleManager … Unable to send a heartbeat` |
+| 21:49:38 | у продюсеров буфер 1000, генерация остановилась (`rate=0.0/s`) |
+| 21:52:01.832 | `docker compose start kafka-2` |
+| 21:52:03.379 → .388 | node1 `Candidate` → **`Leader` epoch 7**: кворум из узлов 1 и 2 восстановлен |
+| 21:52:03.601 | последний `NotEnoughReplicasException` на `kafka-1` (всего 372: `events-0` 125, `events-1` 123, `events-2` 124) |
+| 21:52:04.264 | `kafka-1`: `ISR updated to 2,1` для `events-0/1/2` и `events.dlt-0` |
+| 21:52:12 | продюсеры разрядили буфер (`acked=2293 buffered=1` у producer-1) |
+| 21:52:48.585 | `docker compose start kafka-3` |
+| 21:52:50.513 | `ISR updated to 1,2,3` |
+| 21:53:27 | продюсеры завершились, lag 0 |
+
+**Продюсер 1 (`progress`):**
+
+```
+21:48:33 acked=999  failed=0 buffered=1    rate=20.0/s
+21:48:48 acked=1204 failed=0 buffered=96   rate=20.0/s
+21:49:33 acked=1204 failed=0 buffered=996  rate=20.0/s
+21:49:38 acked=1204 failed=0 buffered=1000 rate=0.8/s
+21:52:02 acked=1204 failed=0 buffered=1000 rate=0.0/s
+21:52:12 acked=2293 failed=0 buffered=1    rate=18.0/s
+producer_id=1 complete=true acked=3000 failed=0 uncertain=0   (2 и 3 — так же)
+```
+
+**Консьюмеры.** На остановку `kafka-2` и `kafka-3` они ответили
+`FENCED_LEADER_EPOCH` при fetch, обновили метаданные и перешли к новым
+лидерам. Ребаланса не было: `assigned`/`revoked` в логах нет, группа
+`Stable` с 3 участниками и после переезда координатора на `kafka-1`. Во время
+простоя обрабатывать было нечего: всё подтверждённое они дочитали к
+21:48:45 (`processed` у `consumer-1` не менялся с 21:48:45 до 21:52:00), а
+новые записи брокер отклонял. Попыток записи в DLT во время простоя не было
+(`dlt publish failed` — 0), коммитов тоже.
+
+**`verify`** (после восстановления, lag 0):
+
+```
+fadet 2026-11-29 00:53:28 MSK +03:00
+run: exp2-20261129-004710  expected: 3 producers x 10 users x 300 events = 9000
+boundary:
+  group events-processor: state=Stable lag=0 [p0=0 p1=0 p2=0] (before) / 0 [p0=0 p1=0 p2=0] (after)
+  events end offsets: p0=19188 p1=17947 p2=15237
+  events.dlt read without consumer group up to high watermarks p0=214 p1=226 p2=200
+  sink read in one REPEATABLE READ snapshot after the DLT read
+status: FINAL (lag 0, events topic unchanged during verification)
+completeness (sink + events.dlt, DLT deduplicated by event_id):
+  sink events: 8821
+  dlt events: 179 distinct (179 records, 0 extra copies, 0 without required headers)
+  accounted: 9000/9000  missing: 0
+  users without any event: 0
+  users with gaps: 0
+  seq conflicts (same user+seq, different event_id): 0
+  events both in sink and dlt: 0
+  unexpected events (outside the run's users/seq range): 0
+duplicates discarded by the sink:
+  attempts: 0 (distinct event_ids: 0, different content: 0)
+ordering (sink insert order per user; duplicates and dlt excluded):
+  violations: 0 in 0 users (stored out_of_order flags: 0)
+result: OK
+```
+
+#### Сравнение с гипотезой
+
+| № | Гипотеза | Наблюдение | Итог |
+|---|---|---|---|
+| 1 | новый контроллер за ~1–2 с | node2 сложил лидерство в конце своего controlled shutdown (21:48:05.804, через 2,5 с после команды stop), node1 стал лидером через 15 мс (epoch 5) | подтверждена |
+| 2 | лидерство переезжает до выхода процесса, ISR `{1,3}`, ELR пуст | p1 → 3 уже в 21:48:03.62 (подсказка KIP-951), ISR `1,3`, `Elr` пуст | подтверждена |
+| 3 | продюсеры: короткие ретраи, запись идёт, `failed=0` | `kip-951 not_leader_for_partition`, `acked` растёт без паузы (20/с) | подтверждена. Уточнение: благодаря KIP-951 (лидер в ответе) клиент даже не ждал метаданных |
+| 4 | консьюмеры к новым лидерам, без ребаланса | `FENCED_LEADER_EPOCH` → обновление метаданных, ребаланса нет | подтверждена |
+| 5 | лидеры на узел 1, `Isr: 1`, `Elr: 3` | ровно так для всех 6 партиций `events` и `events.dlt` | подтверждена |
+| 6 | координатор переезжает на `kafka-1`, `NOT_COORDINATOR`, возможен ребаланс | координатор `kafka-1`; `NOT_COORDINATOR` в логах клиента (info) нет; ребаланса **нет** | частично: переезд был, ребаланса не было |
+| 7 | кворума нет; CLI кворума падает; брокер 1 работает с последними метаданными | контроллер сложил полномочия через 2,8 с после выхода `kafka-3`; `kafka-metadata-quorum describe` ничего не вывел за 20 с. Брокер 1 продолжал принимать запросы и отвечать `NotEnoughReplicas`. **Неожиданно:** `kafka-topics.sh --describe` и описание оффсетов группы во время простоя тоже не вернули строк за 20 с, а `--describe --state` вернул `kafka-1 Stable 3`. Причину мы не выясняли | подтверждена, с неразобранной деталью про CLI |
+| 8 | `NOT_ENOUGH_REPLICAS`, буфер 1000, генерация стоит, `failed=0` | брокер отклонил 372 записи с `ISR : 1 … min.isr requirement of 2`, `REQUEST_TIMED_OUT` не было. Буфер 1000, `rate=0`, `failed=0` | подтверждена. **Расхождение:** в логах клиента на уровне `info` кода ошибки нет, только `metadata update triggered … produce request had retry batches` (126 раз). franz-go обрабатывает эту ошибку как ретраибельную без info-лога; код ошибки виден только в логе брокера |
+| 9 | консьюмеры дочитывают, коммиты проходят (min ISR 1), poison блокирует партицию | backlog к моменту простоя был нулевой, обрабатывать было нечего. Ни коммитов, ни попыток DLT | **не проверена** в этом прогоне |
+| 10 | отклоняет запись проверка min ISR на лидере; потеря кворума делает изменения невозможными | текст исключения — проверка `min.isr` на лидере. Без контроллера ISR не мог измениться: он расширился только в 21:52:04, через 0,9 с после восстановления кворума | подтверждена |
+| 11 | хватает кворума и ISR ≥ 2, второй брокер не нужен | запись пошла через 1,8 с после `start kafka-2` (`kafka-3` ещё лежал) | подтверждена |
+| 12 | `kafka-3`: ISR `1,2,3`, ELR очищается | ISR `1,2,3` через 1,9 с; ELR пуст уже после возврата `kafka-2` | подтверждена (ELR очистился раньше: когда ISR снова достиг min ISR) |
+| 13 | лидеры не возвращаются сразу | в 21:53:03, 21:55:47 и 21:56:40 все 6 партиций с лидером на узле 1. В 21:58:38 лидеры снова на предпочтительных репликах (`events` 1/2/3, `events.dlt` 2/3/1). Это согласуется с проверкой `leader.imbalance.check.interval.seconds=300` после активации контроллера в 21:52:03. Строку лога брокера о самом переключении мы не нашли | подтверждена |
+| 14 | `verify` OK, `failed=0 uncertain=0`, дублей ≈ 0 | `FINAL`, 9000/9000, дублей 0, лишних копий в DLT 0, нарушений 0; продюсеры `complete=true` | подтверждена |
+
+**Вывод.**
+
+- **Одна остановка брокера** незаметна для приложения. Controlled shutdown
+  переносит лидеров заранее, ISR остаётся равным min ISR, клиент мгновенно
+  переключается по подсказке KIP-951.
+- **Две остановки** в нашей топологии combined mode дают два разных эффекта.
+  Первый — отказ записи: лидер отвечает `NOT_ENOUGH_REPLICAS`, потому что
+  ISR = 1 < `min.insync.replicas=2`. Второй — заморозка метаданных: через
+  ~3 с контроллер теряет большинство и слагает полномочия. Пока кворума нет,
+  нельзя ни выбрать лидера, ни изменить ISR. Если бы упал и `kafka-1`, данные
+  стали бы недоступны и для чтения, и выбрать нового лидера (даже из ELR)
+  было бы некому.
+- **Приложение** не потеряло и не задублировало ни одного события.
+  Неподтверждённые записи 3 мин 15 с ждали в буфере продюсеров, генерация
+  притормозила обратным давлением, и всё было дописано после возврата
+  кворума.
+
+#### Повторный прогон: гипотеза
+
+Записана до запуска. Цели повторного прогона: исправленный скрипт с
+планируемыми 60 с без кворума и проверка п. 9, который в первом прогоне
+проверить не удалось.
+
+Отличия от первого прогона:
+
+- `RATE_PER_PRODUCER=40`. Как и в эксперименте 1, самая нагруженная
+  партиция получает больше, чем успевает её консьюмер, поэтому ко второй
+  остановке на ней будет backlog.
+- Роли перед запуском: лидер кворума — узел 1, координатор группы —
+  `kafka-3`. Порядок остановки: `kafka-1`, затем `kafka-3`. В работе
+  остаётся **`kafka-2`**.
+
+Ожидания:
+
+- **R1. Фазы A–C повторят первый прогон с другими номерами узлов.** После A
+  ISR `{2,3}`, новый контроллер из узлов 2 и 3. После B все лидеры на узле 2,
+  `Isr: 2`, `Elr: 3`, координатор на `kafka-2`; примерно через 3 с после
+  выхода `kafka-3` кворум потерян. Продюсеры: `NOT_ENOUGH_REPLICAS` в логе
+  `kafka-2`, `acked` замирает, буфер 1000, генерация стоит, `failed=0`.
+- **R2. Без кворума консьюмеры продолжают разбирать backlog.** Чтение у
+  лидера `kafka-2` работает: при ISR `{2}` high watermark равен концу лога.
+  Запись в sink работает. Коммиты оффсетов уходят координатору `kafka-2` в
+  `__consumer_offsets` с min ISR 1 и **проходят**: закоммиченный оффсет
+  нагруженной партиции растёт, пока кворума нет. Изменение ISR или выбор
+  лидера для этого не нужны.
+- **R3. Каждая партиция встаёт на первом poison после закоммиченного
+  оффсета.** Публикация в `events.dlt` (min ISR 2) получает
+  `NOT_ENOUGH_REPLICAS`, в логе консьюмера `dlt publish failed or uncertain`
+  с повторами. Закоммиченный оффсет замирает **ровно на оффсете этого
+  poison**, lag партиции перестаёт уменьшаться. Если до конца backlog poison
+  не встретится, партиция дочитывается до конца.
+- **R4. После восстановления кворума** (`start kafka-1`) публикация в DLT
+  проходит, застрявшие poison попадают в DLT по одному разу: отклонённые
+  попытки в лог не записывались, поэтому лишних копий нет. Ребаланса нет.
+  `verify`: `FINAL OK`, 9000/9000, дублей 0, нарушений порядка 0.
+
+Гипотеза R2/R3 опровергается, если без кворума коммиты консьюмеров падают,
+если партиция с poison продолжает коммитить дальше poison, или если после
+восстановления poison нет в DLT.
+
+#### Повторный прогон: результат
+
+Прогон `exp2-20261129-010421`, `RATE_PER_PRODUCER=40`. Скрипт отработал до
+конца. Роли: остановлены `kafka-1` (лидер кворума), затем `kafka-3`
+(координатор), в работе `kafka-2`.
+
+**Фазы** (`scripts/exp2-show.sh runs/exp2-20261129-010421`):
+
+```
+22:05:17 one broker down (kafka-1)          p0 leader=2 isr=2,3  p1 leader=2 isr=2,3  p2 leader=3 isr=2,3  coordinator kafka-3
+22:05:57 two brokers down (kafka-1, kafka-3) p0/p1/p2 leader=2 isr=2 elr=3                                   coordinator kafka-2
+22:08:19 one broker back (kafka-1)           p0/p1/p2 leader=2 isr=1,2                                       coordinator kafka-2
+22:09:10 all brokers back                    p0/p1/p2 leader=2 isr=1,2,3
+KRaft: 22:05:17.000 node2 Leader epoch 8; 22:05:59.634 node2 "Did not receive fetch request from the majority" → Resigned;
+       22:08:11.542 node2 Leader epoch 10 (после start kafka-1 в 22:08:08.9)
+NotEnoughReplicasException на kafka-2: 92 раза, 22:05:54.403–22:08:05.058:
+       events-0/1/2: 25/23/22, events.dlt-0: 30, events.dlt-1/2: 2/2
+```
+
+**`verify`: `FAILED`, код 1:**
+
+```
+fadet 2026-11-29 01:09:25 MSK +03:00
+run: exp2-20261129-010421  expected: 3 producers x 10 users x 300 events = 9000
+boundary:
+  group events-processor: state=Stable lag=0 [p0=0 p1=0 p2=0] (before) / 0 [p0=0 p1=0 p2=0] (after)
+  events end offsets: p0=22562 p1=20116 p2=16923
+  events.dlt read without consumer group up to high watermarks p0=291 p1=276 p2=233
+  sink read in one REPEATABLE READ snapshot after the DLT read
+status: FINAL (lag 0, events topic unchanged during verification)
+completeness (sink + events.dlt, DLT deduplicated by event_id):
+  sink events: 7069
+  dlt events: 160 distinct (160 records, 0 extra copies, 0 without required headers)
+  accounted: 7229/9000  missing: 1771
+  users without any event: 0
+  users with gaps: 30
+    exp2-20261129-010421-p1-u0001 missing seq 242-300
+    exp2-20261129-010421-p1-u0002 missing seq 242-300
+    exp2-20261129-010421-p1-u0003 missing seq 242-300
+    exp2-20261129-010421-p1-u0004 missing seq 242-300
+    exp2-20261129-010421-p1-u0005 missing seq 242-300
+    exp2-20261129-010421-p1-u0006 missing seq 242-300
+    ... 20 more
+  seq conflicts (same user+seq, different event_id): 0
+  events both in sink and dlt: 0
+  unexpected events (outside the run's users/seq range): 0
+duplicates discarded by the sink:
+  attempts: 0 (distinct event_ids: 0, different content: 0)
+ordering (sink insert order per user; duplicates and dlt excluded):
+  violations: 0 in 0 users (stored out_of_order flags: 0)
+result: FAILED
+```
+
+**Почему не хватает хвоста — недочёт постановки эксперимента.** При 40
+событиях/с нагрузка (3000 на продюсер) закончилась в 22:06:09, через 12 с
+после потери кворума. Генерация завершилась штатно (`reason="workload
+complete"`), но flush идёт с тем же таймаутом `FLUSH_TIMEOUT_MS=20s`, что и
+при SIGTERM. За 20 с кворум не вернулся:
+
+```
+22:06:09 generation stopped reason="workload complete" generated=3000 buffered=591
+22:06:29 ERROR flush incomplete err="context deadline exceeded" after=20s still_buffered=591
+22:06:29 producer summary complete=false acked=2409 failed=0 uncertain=591        (у всех трёх продюсеров одинаково)
+```
+
+Продюсеры завершились с кодом 1. `verify` честно показывает недостающие
+`seq 242-300`. Неопределённых записей было 3 × 591 = 1773, а не хватает
+**1771**: две из них брокер всё-таки записал (запрос был в полёте при
+остановке `kafka-3`). Это тот же эффект, что в проверке шага 3b. Молчаливой
+потери нет: каждое событие либо подтверждено, либо перечислено в логе как
+`delivery uncertain`, и `verify` нашёл все пропуски.
+
+**R2 и R3 (консьюмеры без кворума):**
+
+- Backlog был только на p0 (`lag=778`). Его разбор упёрся в poison
+  **раньше**, чем пропал кворум: poison на оффсете 21818 обработан в
+  22:05:55, кворум потерян в 22:05:59.6. p1 и p2 были дочитаны. После
+  потери кворума ни у одного консьюмера не было записей, которые можно было
+  бы закоммитить (счётчики `commits` у `consumer-2/3` не менялись с 22:06:00
+  до 22:08:10). **R2 снова не проверен.**
+- p0 встала на poison 21818: 7 попыток публикации в DLT по ~20 с,
+  `dlt publish failed or uncertain … err="context deadline exceeded"`. На
+  уровне приложения это таймаут нашей попытки (15 с), а сам
+  `NOT_ENOUGH_REPLICAS` по `events.dlt-0` (30 раз) виден только в логе
+  брокера. Коммит дальше не пошёл. **Расхождение с R3:** закоммиченный
+  оффсет застыл не на poison (21818), а на **начале пачки** (21783). Записи
+  21783–21817 той же пачки уже были в sink (34 строки, 22:05:54–55), но коммит
+  идёт только после всей пачки, а её держала публикация poison. Корректность
+  это не нарушает (at-least-once), но окно повторной доставки шире
+  ожидаемого: упади консьюмер в эти 2 минуты, 34 записи пришли бы повторно.
+- **R4 подтверждён:** после восстановления кворума (22:08:11.5) попытка
+  8 прошла — `sent to dlt … offset=21818` в 22:08:15. Лишних копий в DLT 0,
+  дублей в sink 0, нарушений порядка 0.
+
+**Итог повторного прогона.** Фазы A–C и поведение брокеров совпали с первым
+прогоном и с гипотезой. Нашлись два недочёта системы, а не Kafka:
+
+1. **Продюсер.** Если нагрузка закончилась во время недоступности кластера,
+   буфер досылается всего 20 с и затем выбрасывается как `uncertain`. Таймаут
+   нужен только при SIGTERM; при штатном окончании нагрузки ограничивать
+   ожидание незачем.
+2. **Консьюмер.** Пока одна запись пачки ждёт DLT (или sink), уже
+   обработанный префикс этой же пачки не коммитится.
+
+
+#### Исправление после повторного прогона (шаг 9.1)
+
+В прогоне `exp2-20261129-010421` таймаут начинался сразу после генерации.
+Теперь штатный flush может пережить простой дольше 20 с. При следующем
+прогоне нужно проверить, что после восстановления Kafka все три продюсера
+покажут `complete=true`, а `verify` учтёт 9000 из 9000 событий.
+
+#### Коммит перед повторной попыткой (шаг 9.2)
+
+Если последняя завершённая запись имеет offset 21817, а публикация
+записи 21818 в DLT завершилась ошибкой или таймаутом, перед паузой
+консьюмер пробует закоммитить 21818. При повторном чтении обработка
+начнётся с этой проблемной записи. Позиция 21819 станет допустимой
+только после подтверждения DLT. При ошибке PostgreSQL действует то же
+правило. Пока первая попытка ещё выполняется, окно повторной доставки
+сохраняется. В следующем прогоне проверим, проходит ли сам коммит
+при потере кворума.
+
+#### Третий прогон. Гипотеза до запуска
+
+Для воспроизведения из каталога задания (уже инициализированный кластер):
+
+```bash
+docker compose build consumer-1
+export PROCESSING_DELAY_MS=35 KAFKA_CLIENT_LOG_LEVEL=info
+docker compose up -d --no-build consumer-1 consumer-2 consumer-3
+GITHUB_LOGIN=fadet RATE_PER_PRODUCER=40 FIRST_AFTER=16 SECOND_AFTER=29 HOLD=40 RESTORE_GAP=10 scripts/exp2-stop-brokers.sh
+```
+
+- При 120 событиях/с и задержке 35 мс три консьюмера успеют обработать
+  максимум около 86 событий/с. Ожидаю backlog на нескольких партициях.
+  После первой остановки лидеры переедут, ISR сократится до двух, запись продолжится.
+- После второй остановки ISR сократится до одного, запись в оба топика
+  остановится. Отдельно проверю по логу контроллера момент потери большинства.
+  Если генерация закончится во время простоя, жду успешного flush даже
+  после ожидания дольше 20 с.
+- R2 проверю по росту счётчиков успешных коммитов между потерей и
+  восстановлением кворума и по оффсетам группы. Ожидаю, что при доступном
+  координаторе и min ISR 1 у `__consumer_offsets` коммиты пройдут.
+  При ошибке DLT ожидаю продвижение до оффсета poison, где чтение
+  остановится до подтверждения публикации.
+- После возврата брокеров ожидаю ISR 3, три complete=true, нулевой lag
+  и FINAL OK для 9000 событий без нарушений порядка.
+
+#### Третий прогон. Наблюдения после исправлений
+
+Прогон `exp2-20261225-200550`, время ниже в UTC. Перед стартом lag 0.
+Вопреки гипотезе при остановке kafka-1 переехал только лидер кворума (на узел 2). Все шесть лидеров партиций уже были на kafka-3, ISR
+сократился до 2,3. Группа осталась Stable, lag по партициям составил
+1, 736 и 642. Нагрузка распределилась неравномерно.
+
+После остановки kafka-3 лидеры и координатор оказались на kafka-2,
+ISR сократился до 2 (одна реплика), ELR содержал 3. Брокер отклонял
+записи с `NotEnoughReplicasException`. В 17:07:22.676 контроллер 2
+зафиксировал потерю большинства. Во время простоя CLI показал
+`Stable 3`, но не вернул оффсеты группы. Для R2 использовал логи приложения.
+
+| Время | consumer-2, партиция 1 |
+|---|---|
+| 17:07:24.061 | processed=1372, commits=36, pending_commit="p1=21523" |
+| 17:07:36.288 | Первая попытка публикации в DLT записи 21523 завершилась таймаутом |
+| 17:07:39.061 | processed=1372, commits=37, commit_failures=0, pending_commit="" |
+
+**R2 подтверждена для одного коммита.** Пока кворума не было, клиент
+получил подтверждение коммита обработанного префикса. Следующей к чтению
+осталась запись 21523. Это согласуется с доступностью координатора и
+достаточным ISR внутреннего топика оффсетов. На p2 публикация 18337
+тоже зависла, но к первому таймауту там уже не было ожидающего коммита.
+
+**Восстановление.** Генерация закончилась в 17:07:38 с буферами
+865, 866 и 865 записей. `HOLD=40` задаёт сумму двух пауз. Вместе с
+двумя снимками состояния (25 и 83 с, включая таймауты CLI) от остановки
+kafka-3 до команды запуска kafka-1 прошло около 150 с.
+
+В 17:09:57.964 узел 2 снова стал лидером кворума. На двух узлах ISR
+расширился до 1,2. В 17:09:59.591 и 17:10:01.401 консьюмеры подтвердили
+отправку p2/18337 и p1/21523 в DLT. Все три flush завершились до
+запуска kafka-3 в 17:10:16. Длительность по продюсерам составила
+144,174 с, 143,854 с и 143,913 с. Раньше каждый процесс завершился бы
+по таймауту через 20 с. После возврата kafka-3 все шесть партиций
+снова имели ISR 1,2,3. Группа оставалась Stable на снимках, но в
+17:10:38 предстояло обработать ещё 3449 записей по суммарному lag.
+
+**Итоговый вывод `verify` (код 0)**
+
+```text
+fadet 2026-12-25 20:12:04 MSK +03:00
+run: exp2-20261225-200550  expected: 3 producers x 10 users x 300 events = 9000
+boundary:
+  group events-processor: state=Stable lag=0 [p0=0 p1=0 p2=0] (before) / 0 [p0=0 p1=0 p2=0] (after)
+  events end offsets: p0=23462 p1=24316 p2=20823
+  events.dlt read without consumer group up to high watermarks p0=307 p1=372 p2=296
+  sink read in one REPEATABLE READ snapshot after the DLT read
+status: FINAL (lag 0, events topic unchanged during verification)
+completeness (sink + events.dlt, DLT deduplicated by event_id):
+  sink events: 8825
+  dlt events: 175 distinct (175 records, 0 extra copies, 0 without required headers)
+  accounted: 9000/9000  missing: 0
+  users without any event: 0
+  users with gaps: 0
+  seq conflicts (same user+seq, different event_id): 0
+  events both in sink and dlt: 0
+  unexpected events (outside the run's users/seq range): 0
+duplicates discarded by the sink:
+  attempts: 0 (distinct event_ids: 0, different content: 0)
+ordering (sink insert order per user; duplicates and dlt excluded):
+  violations: 0 in 0 users (stored out_of_order flags: 0)
+result: OK
+```
+
+Оба исправления сработали в этом прогоне. Все продюсеры подтвердили
+по 3000 записей, а коммит на p1 прошёл во время недоступности DLT.
+После восстановления учтены все 9000 событий. Это наблюдение относится
+к штатному завершению генерации. При SIGTERM время досылки ограничено.
+
+#### Скриншоты третьего прогона
+
+![Смена лидеров и ISR, итоги продюсеров и потеря кворума](img/exp2-1.png)
+
+![Итог verify после восстановления, учтены все 9000 событий](img/exp2-2.png)
+
+### Эксперимент 3. Порядок событий с ключом и без него
+
+#### Гипотеза до запуска
+
+В [продюсере](cmd/producer/main.go) выбран
+`UniformBytesPartitioner(64<<10, true, true, nil)`. В franz-go v1.22.3
+метод `PartitionByBackup` при наличии ключа использует KafkaHasher с
+Murmur2. При неизменных трёх партициях один пользователь попадает в одну
+партицию. У него один продюсер, а консьюмер обрабатывает записи партиции
+последовательно. Ожидаю 0 нарушений при `KEY_MODE=user_id`.
+
+При `KEY_MODE=none` ключ равен `nil`. Клиент сохраняет выбранную партицию
+на серию записей примерно в 64 КиБ по своей оценке размера. Затем он
+выбирает партицию с учётом длины очередей отправки и может снова выбрать
+ту же. Если первая партиция отстаёт, запись из следующей серии может
+попасть в PostgreSQL раньше записи того же пользователя из предыдущей.
+Ожидаю пользователей в нескольких партициях и возможные нарушения порядка.
+Ноль нарушений тоже возможен, если консьюмеры успевают разобрать серии.
+
+#### Как проверяем
+
+```bash
+docker compose build consumer-1
+GITHUB_LOGIN=fadet scripts/exp3-keys.sh
+```
+
+Два последовательных прогона по 3 × 10 × 300 = 9000 событий каждый.
+Скорость 40 событий/с на продюсер, задержка 20 мс, вероятность poison 2%.
+Идентификаторы прогонов отличаются суффиксами `-u` и `-n`. Набор poison
+может различаться. Скрипт проверяет число подтверждений и записей с nil-ключом,
+ждёт нулевой lag на всех партициях и запускает `verify` для каждого прогона.
+В обоих случаях ожидаю FINAL OK и 9000/9000 с учётом DLT.
+
+В `runs/exp3-<дата>-<время>/{user_id,none}/` сохраняются логи продюсеров,
+состояние группы, вывод проверки и `distribution.txt`. Последний показывает
+распределение по партициям только для sink и пример инверсии, если она есть.
+У более поздней вставки `user_ord` больше, а `seq` меньше прежнего максимума.
+
+#### Результаты эксперимента 3
+
+Прогоны `exp3-20261225-202004-u` и `exp3-20261225-202004-n`.
+
+| Метрика | user_id | none |
+|---|---:|---:|
+| Подтверждено продюсерами по партициям 0 / 1 / 2 | 1800 / 4200 / 3000 | 1650 / 2351 / 4999 |
+| Из них с отсутствующим ключом | 0 | 9000 |
+| PostgreSQL + DLT | 8830 + 170 | 8803 + 197 |
+| Пропуски / отброшенные дубли | 0 / 0 | 0 / 0 |
+| Партиций на пользователя по данным sink | 1 у всех 30 | 3 у всех 30 |
+| Нарушения порядка | 0 | 2549 у 30 пользователей |
+
+**Гипотеза подтвердилась.** Без ключа 2549 из 8803 вставок (29,0 %)
+оказались ниже предыдущего максимума seq своего пользователя.
+Повторный подсчёт в PostgreSQL оконной функцией MAX(seq) по предыдущим
+строкам в порядке user_ord совпал с verify в обоих прогонах.
+Доля зависит от распределения серий и нагрузки. Оба результата FINAL OK
+означают, что все события учтены. Нарушения порядка CLI выводит отдельно.
+
+#### Пример нарушения порядка
+
+Для пользователя `exp3-20261225-202004-n-p1-u0001` в PostgreSQL
+получилась такая последовательность вставок:
+
+| user_ord | seq | Партиция | Offset | Консьюмер | Нарушение |
+|---:|---:|---:|---:|---|---|
+| 14 | 14 | 0 | 25522 | consumer-1 | нет |
+| 15 | 25 | 2 | 24068 | consumer-3 | нет |
+| 16 | 15 | 0 | 25542 | consumer-1 | да |
+| 17 | 26 | 2 | 24088 | consumer-3 | нет |
+| 18 | 16 | 0 | 25562 | consumer-1 | да |
+
+В партиции 0 порядок 14 → 15 → 16 сохранился, в партиции 2 тоже
+сохранился порядок 25 → 26. Но consumer-3 успел вставить 25 раньше,
+чем consumer-1 вставил 15. Поэтому нарушение засчитывается при вставке
+15, когда максимум уже равен 25. Так же 16 пришло после 26.
+Для сравнения между партициями используем `user_ord`, поскольку у
+каждой партиции своя нумерация оффсетов.
+
+<details>
+<summary>Вывод verify для KEY_MODE=user_id</summary>
+
+```text
+fadet 2026-12-25 20:22:09 MSK +03:00
+run: exp3-20261225-202004-u  expected: 3 producers x 10 users x 300 events = 9000
+boundary:
+  group events-processor: state=Stable lag=0 [p0=0 p1=0 p2=0] (before) / 0 [p0=0 p1=0 p2=0] (after)
+  events end offsets: p0=25262 p1=28516 p2=23823
+  events.dlt read without consumer group up to high watermarks p0=347 p1=440 p2=358
+  sink read in one REPEATABLE READ snapshot after the DLT read
+status: FINAL (lag 0, events topic unchanged during verification)
+completeness (sink + events.dlt, DLT deduplicated by event_id):
+  sink events: 8830
+  dlt events: 170 distinct (170 records, 0 extra copies, 0 without required headers)
+  accounted: 9000/9000  missing: 0
+  users without any event: 0
+  users with gaps: 0
+  seq conflicts (same user+seq, different event_id): 0
+  events both in sink and dlt: 0
+  unexpected events (outside the run's users/seq range): 0
+duplicates discarded by the sink:
+  attempts: 0 (distinct event_ids: 0, different content: 0)
+ordering (sink insert order per user; duplicates and dlt excluded):
+  violations: 0 in 0 users (stored out_of_order flags: 0)
+result: OK
+```
+
+</details>
+
+<details>
+<summary>Вывод verify для KEY_MODE=none</summary>
+
+```text
+fadet 2026-12-25 20:24:15 MSK +03:00
+run: exp3-20261225-202004-n  expected: 3 producers x 10 users x 300 events = 9000
+boundary:
+  group events-processor: state=Stable lag=0 [p0=0 p1=0 p2=0] (before) / 0 [p0=0 p1=0 p2=0] (after)
+  events end offsets: p0=26912 p1=30867 p2=28822
+  events.dlt read without consumer group up to high watermarks p0=504 p1=440 p2=398
+  sink read in one REPEATABLE READ snapshot after the DLT read
+status: FINAL (lag 0, events topic unchanged during verification)
+completeness (sink + events.dlt, DLT deduplicated by event_id):
+  sink events: 8803
+  dlt events: 197 distinct (197 records, 0 extra copies, 0 without required headers)
+  accounted: 9000/9000  missing: 0
+  users without any event: 0
+  users with gaps: 0
+  seq conflicts (same user+seq, different event_id): 0
+  events both in sink and dlt: 0
+  unexpected events (outside the run's users/seq range): 0
+duplicates discarded by the sink:
+  attempts: 0 (distinct event_ids: 0, different content: 0)
+ordering (sink insert order per user; duplicates and dlt excluded):
+  violations: 2549 in 30 users (stored out_of_order flags: 2549)
+    exp3-20261225-202004-n-p1-u0004: 123
+    exp3-20261225-202004-n-p1-u0006: 123
+    exp3-20261225-202004-n-p1-u0008: 123
+    exp3-20261225-202004-n-p1-u0001: 121
+    exp3-20261225-202004-n-p1-u0007: 121
+    exp3-20261225-202004-n-p1-u0010: 121
+    exp3-20261225-202004-n-p1-u0009: 120
+    exp3-20261225-202004-n-p1-u0005: 119
+    exp3-20261225-202004-n-p1-u0002: 118
+    exp3-20261225-202004-n-p1-u0003: 117
+    ... 20 more
+result: OK
+```
+
+</details>
