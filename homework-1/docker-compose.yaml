@@ -1,0 +1,85 @@
+x-app: &app
+  build: .
+  image: homework-1:1.0.0
+  pull_policy: build
+  healthcheck:
+    test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+    interval: 5s
+    timeout: 3s
+    retries: 10
+
+services:
+  app-1:
+    <<: *app
+    environment:
+      POD_ID: pod-1
+      DATACENTER: dc-1
+      FAILURE_RATE: ${FAILURE_RATE}
+    ports:
+      - "8091:8080"
+
+  app-2:
+    <<: *app
+    environment:
+      POD_ID: pod-2
+      DATACENTER: dc-2
+      FAILURE_RATE: ${FAILURE_RATE}
+    ports:
+      - "8092:8080"
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9091:9090"
+
+  grafana:
+    image: grafana/grafana:12.2.0
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+    volumes:
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+    ports:
+      - "3001:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  dashboard:
+    build: .
+    image: homework-1:1.0.0
+    pull_policy: build
+    command: ["dashboard"]
+    environment:
+      APP_URL: http://app-1:8080
+      GRAFANA_URL: http://grafana:3000
+      GRAFANA_ADMIN_USER: ${GRAFANA_ADMIN_USER}
+      GRAFANA_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+    depends_on:
+      app-1:
+        condition: service_healthy
+      app-2:
+        condition: service_healthy
+      grafana:
+        condition: service_healthy
+
+  loadgen:
+    build: .
+    image: homework-1:1.0.0
+    pull_policy: build
+    command: ["loadgen"]
+    environment:
+      TARGETS: http://app-1:8080,http://app-2:8080
+      TARGET_RPS: ${TARGET_RPS}
+      RAMP_UP: ${RAMP_UP}
+    depends_on:
+      app-1:
+        condition: service_healthy
+      app-2:
+        condition: service_healthy
+      dashboard:
+        condition: service_completed_successfully
