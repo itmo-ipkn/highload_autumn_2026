@@ -58,6 +58,14 @@ x-consumer: &consumer
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
 
 services:
+  verify:
+    build: .
+    profiles: ["tools"]
+    command: ["python", "-u", "-m", "app.verify"]
+    environment:
+      <<: *consumer-env
+      GITHUB_LOGIN: ${GITHUB_LOGIN:-Rusgalll}
+
   consumer-1:
     <<: *consumer
     environment:
