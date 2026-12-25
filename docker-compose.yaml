@@ -56,6 +56,28 @@ services:
     volumes:
       - kafka-3-data:/var/lib/kafka/data
 
+  kafka-init:
+    image: apache/kafka:4.1.1
+    restart: "no"
+    depends_on:
+      kafka-1:
+        condition: service_healthy
+      kafka-2:
+        condition: service_healthy
+      kafka-3:
+        condition: service_healthy
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms64m -Xmx256m"
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka-1:9092,kafka-2:9092,kafka-3:9092 \
+          --create --if-not-exists --topic "${EVENTS_TOPIC:-events}" \
+          --partitions 3 --replication-factor 3 --config min.insync.replicas=2
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka-1:9092,kafka-2:9092,kafka-3:9092 \
+          --create --if-not-exists --topic "${DLT_TOPIC:-events.dlt}" \
+          --partitions 3 --replication-factor 3
+
 volumes:
   kafka-1-data:
   kafka-2-data:
