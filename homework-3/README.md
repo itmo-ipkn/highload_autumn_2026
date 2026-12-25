@@ -37,6 +37,8 @@ docker compose exec namenode hdfs fsck /data/events.csv -files -blocks -location
 
 Файл разбился на 8 блоков: семь по 32 МБ и последний на 13 МБ. У каждого блока три реплики, по одной на каждом DataNode.
 
+![fsck: блоки и реплики](screenshots/hadoop-1-fsck.png)
+
 ### Задача и combiner
 
 Задача написана для Hadoop Streaming (`cmd/mapreduce`). Mapper выдает `type, 1, amount`, reducer складывает количество и сумму. Битые строки пропускаются и попадают в счетчик `Events: Malformed records`. Reducer принимает и выдает записи одного формата, а сложение ассоциативно и коммутативно, поэтому он же используется как combiner. Суммы считаются в копейках, чтобы не накапливать ошибку округления.
@@ -55,6 +57,8 @@ docker compose run --rm mapreduce no-combiner
 | Reduce shuffle bytes | 1 012 | 53 214 178 |
 
 Mapper в обоих случаях выдает одинаковое число записей. Combiner сворачивает их на стороне mapper: от каждого из 8 mapper остается по одной записи на 5 типов событий, то есть 40. Без него все записи передаются по сети в reducer. Результат одинаковый.
+
+![Счетчики с combiner и без него](screenshots/hadoop-2-combiner.png)
 
 ### Остановка DataNode
 
@@ -80,6 +84,8 @@ docker compose start datanode-3
 
 Сразу после остановки `fsck` показывал прежний отчет. С двумя узлами файл прочитался полностью и совпал с исходным, задача завершилась с тем же результатом, ее выходной файл записался с двумя репликами. После запуска `datanode-3` репликация восстановилась за несколько секунд.
 
+![Остановка и возврат DataNode](screenshots/hadoop-3-datanode-stop.png)
+
 ## Часть 2. ClickHouse
 
 - `01_schema.sql` – таблица `events`. Партиции по месяцам: данные за три месяца попадают в три партиции, старые можно удалять целиком. `ORDER BY (event_type, event_time)`: сначала столбец с малым числом значений, по которому фильтруют запросы, затем время.
@@ -96,6 +102,12 @@ docker compose exec clickhouse clickhouse-client --user analyst_ro --password an
 
 Вывод первого запроса ограничен 20 строками, всего их 10 920. В третьем запросе события с нулевой суммой исключены, иначе медиана везде была бы равна 0.
 
+![События по часам и типам](screenshots/clickhouse-1-events-by-hour.png)
+
+![Топ пользователей](screenshots/clickhouse-2-top-users.png)
+
+![Квантили суммы по странам](screenshots/clickhouse-3-amount-quantiles.png)
+
 ## Часть 3. Redis
 
 Включен AOF (`appendonly yes`, `appendfsync everysec`), `maxmemory 64mb`, `maxmemory-policy volatile-ttl`.
@@ -111,3 +123,9 @@ docker compose exec redis redis-cli --scan --pattern 'ratelimit:*'
 ```
 
 Шесть клиентов в течение трех окон отправляют 24 540 запросов. Обычные клиенты укладываются в лимит, у остальных в каждом окне проходит ровно 100 запросов.
+
+![Нагрузка на Redis](screenshots/redis-1-stat.png)
+
+![Пропущенные и отклоненные запросы](screenshots/redis-2-ratelimit.png)
+
+![Настройки и счетчики Redis](screenshots/redis-3-info.png)
