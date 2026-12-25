@@ -1,6 +1,7 @@
 x-app: &app
   build: .
   image: homework-1:1.0.0
+  pull_policy: build
   healthcheck:
     test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
     interval: 5s
@@ -51,6 +52,7 @@ services:
   dashboard:
     build: .
     image: homework-1:1.0.0
+    pull_policy: build
     command: ["dashboard"]
     environment:
       APP_URL: http://app-1:8080
@@ -68,6 +70,7 @@ services:
   loadgen:
     build: .
     image: homework-1:1.0.0
+    pull_policy: build
     command: ["loadgen"]
     environment:
       TARGETS: http://app-1:8080,http://app-2:8080

@@ -9,8 +9,6 @@ cp .env.example .env
 docker compose up
 ```
 
-После изменения кода образ нужно пересобрать: `docker compose up --build`.
-
 Дашборд: http://localhost:3001/d/items-service, логин и пароль – `GRAFANA_ADMIN_USER` и `GRAFANA_ADMIN_PASSWORD` из `.env`.
 
 | Порт | Сервис |
@@ -60,7 +58,7 @@ histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[
 [{"method":"POST","path":"/items"},{"method":"GET","path":"/items/{id}"},{"method":"PUT","path":"/items/{id}"}]
 ```
 
-Генератор читает этот список и создает дашборд через REST API Grafana. Новая ручка, зарегистрированная через `metrics.Router`, появится на дашборде после `docker compose up --build`.
+Генератор читает этот список и создает дашборд через REST API Grafana. Новая ручка, зарегистрированная через `metrics.Router`, появится на дашборде после перезапуска стека.
 
 ## Нагрузка
 
