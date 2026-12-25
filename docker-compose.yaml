@@ -22,7 +22,38 @@ x-environment: &environment
   KAFKA_LOG_DIRS: /var/lib/kafka/data
   KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
 
+x-producer: &producer
+  build: .
+  stop_grace_period: 140s
+  depends_on:
+    kafka-init:
+      condition: service_completed_successfully
+  environment: &producer-env
+    KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka-1:9092,kafka-2:9092,kafka-3:9092}
+    EVENTS_TOPIC: ${EVENTS_TOPIC:-events}
+    EVENTS_PER_SECOND: ${EVENTS_PER_SECOND:-20}
+    KEY_MODE: ${KEY_MODE:-user_id}
+    POISON_RATE: ${POISON_RATE:-0.02}
+
 services:
+  producer-1:
+    <<: *producer
+    environment:
+      <<: *producer-env
+      PRODUCER_ID: "1"
+
+  producer-2:
+    <<: *producer
+    environment:
+      <<: *producer-env
+      PRODUCER_ID: "2"
+
+  producer-3:
+    <<: *producer
+    environment:
+      <<: *producer-env
+      PRODUCER_ID: "3"
+
   kafka-1:
     <<: *broker
     environment:
