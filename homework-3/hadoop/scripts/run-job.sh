@@ -25,5 +25,5 @@ if ! hadoop jar /opt/hadoop/share/hadoop/tools/lib/hadoop-streaming-*.jar \
 fi
 
 echo "== $name"
-grep -E 'completed successfully|Launched map|Map input records|Map output records|Combine (in|out)put records|Reduce (in|out)put records|Reduce shuffle bytes|Malformed' /tmp/job.log | sed -E 's/^.*INFO [^ ]+ //; s/^[[:space:]]+//'
+grep -E 'completed successfully|Launched map|Map input records|Map output records|Combine (in|out)put records|Reduce (in|out)put records|Reduce shuffle bytes|Malformed' /tmp/job.log | sed -E 's/^.*INFO +[^ ]+ - //; s/^[[:space:]]+//'
 hdfs dfs -cat "$output/part-*"
