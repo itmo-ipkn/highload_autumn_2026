@@ -35,7 +35,47 @@ x-producer: &producer
     KEY_MODE: ${KEY_MODE:-user_id}
     POISON_RATE: ${POISON_RATE:-0.02}
 
+x-consumer: &consumer
+  build: .
+  command: ["python", "-u", "-m", "app.consumer"]
+  restart: on-failure
+  stop_grace_period: 90s
+  depends_on:
+    kafka-init:
+      condition: service_completed_successfully
+    postgres:
+      condition: service_healthy
+  environment: &consumer-env
+    KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka-1:9092,kafka-2:9092,kafka-3:9092}
+    EVENTS_TOPIC: ${EVENTS_TOPIC:-events}
+    DLT_TOPIC: ${DLT_TOPIC:-events.dlt}
+    CONSUMER_GROUP: ${CONSUMER_GROUP:-events-processor}
+    PROCESSING_DELAY_MS: ${PROCESSING_DELAY_MS:-20}
+    POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
+    POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+    POSTGRES_DB: ${POSTGRES_DB:-events}
+    POSTGRES_USER: ${POSTGRES_USER:-processor}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+
 services:
+  consumer-1:
+    <<: *consumer
+    environment:
+      <<: *consumer-env
+      CONSUMER_ID: "1"
+
+  consumer-2:
+    <<: *consumer
+    environment:
+      <<: *consumer-env
+      CONSUMER_ID: "2"
+
+  consumer-3:
+    <<: *consumer
+    environment:
+      <<: *consumer-env
+      CONSUMER_ID: "3"
+
   postgres:
     image: postgres:17-alpine
     environment:
