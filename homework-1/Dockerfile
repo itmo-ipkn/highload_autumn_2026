@@ -3,9 +3,9 @@ WORKDIR /src
 COPY go.* ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 go build -o /bin/ ./cmd/...
+RUN CGO_ENABLED=0 go build -o /out/ ./cmd/...
 
 FROM alpine:3.20
-COPY --from=build /bin/app /usr/local/bin/
+COPY --from=build /out/ /usr/local/bin/
 USER nobody
 CMD ["app"]
