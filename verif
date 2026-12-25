@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+echo "==================== ЧАСТЬ 1: HDFS + MapReduce ===================="
+docker compose ps --format 'table {{.Name}}  {{.Status}}'
+sleep 0.6
+
+# >200 MiB CSV в HDFS, 13 блоков по 16 MiB, репликация 3
+docker compose exec hadoop-client hdfs dfs -ls -h /input/events.csv
+sleep 0.6
+
+docker compose exec hadoop-client hdfs fsck /input/events.csv -files -blocks -locations | grep -E 'FSCK started|events.csv 215|len=16777216|Status:|Total blocks|Minimally replicated|Under-replicated|Average block replication|Missing replicas' | cut -c1-165
+sleep 0.6
+
+# MapReduce С combiner: 4 166 123 -> 65 записей на вход Reducer
+docker compose exec hadoop-client /opt/hadoop-lab/scripts/run_mr.sh with-combiner true | grep -A8 'Job: EventStats'
+sleep 0.6
+
+# MapReduce БЕЗ combiner: 4 166 123 записей на вход Reducer
+docker compose exec hadoop-client /opt/hadoop-lab/scripts/run_mr.sh no-combiner false | grep -A8 'Job: EventStats'
+sleep 0.6
+
+# Итоговая таблица: count и sum(amount) по type, битые строки в MalformedRecords
+docker compose exec hadoop-client hdfs dfs -cat '/output/with-combiner/part-r-*'
+sleep 0.6
+
+grep -E 'Status:|Minimally replicated|Under-replicated blocks:|Average block replication:|Missing replicas:' evidence/hadoop/05-fsck-dn-down.txt evidence/hadoop/08-fsck-recovered.txt
+sleep 0.6
+
+echo "==================== ЧАСТЬ 2: ClickHouse ===================="
+# 10 000 000 строк, MergeTree, default с паролем, analyst_ro (sha256, readonly=1, quota)
+docker compose exec clickhouse clickhouse-client --password=strong_default_pwd_2026 --query "SELECT name, engine, total_rows, formatReadableSize(sum(total_bytes)) AS size FROM system.tables WHERE database='analytics' GROUP BY name, engine, total_rows"
+sleep 0.6
+
+# всего 11 040 групп (2 208 часов × 5 типов); SQL выводит первые 15 строк
+docker compose exec clickhouse clickhouse-client --password=strong_default_pwd_2026 --query "SELECT count() AS groups FROM (SELECT toStartOfHour(event_time), event_type FROM analytics.events GROUP BY 1,2)"
+docker compose exec clickhouse clickhouse-client --password=strong_default_pwd_2026 --queries-file /queries/01_events_by_type_hour.sql
+sleep 0.6
+
+docker compose exec clickhouse clickhouse-client --password=strong_default_pwd_2026 --queries-file /queries/02_top_users_purchase.sql
+sleep 0.6
+
+docker compose exec clickhouse clickhouse-client --password=strong_default_pwd_2026 --queries-file /queries/03_quantiles_by_country.sql
+sleep 0.6
+
+echo "==================== ЧАСТЬ 3: Redis ===================="
+# AOF everysec, maxmemory 128mb, allkeys-lru
+docker compose exec redis redis-cli CONFIG GET appendonly appendfsync maxmemory maxmemory-policy
+sleep 0.6
+
+# Нагрузка: 24 000 операций INCR + EXPIRE (20 пользователей, лимит 100 / 20 с)
+docker compose up -d --force-recreate redis-load
+sleep 1
+docker compose logs redis-load
+sleep 0.6
+
+# Проверка ключей rl:u:*, TTL, evicted_keys, used_memory
+docker compose exec redis redis-cli DBSIZE
+for u in 0 1 2 3 4 5 6 7; do echo "rl:u:$u GET=$(docker compose exec -T redis redis-cli GET rl:u:$u) TTL=$(docker compose exec -T redis redis-cli TTL rl:u:$u)"; done
+docker compose exec redis redis-cli INFO stats | grep -E 'total_commands_processed|evicted_keys|expired_keys'
+docker compose exec redis redis-cli INFO memory | grep -E 'used_memory_human|maxmemory_human|maxmemory_policy'
+
+# docker compose stop datanode2
+# sleep 17
+# docker compose exec hadoop-client hdfs dfsadmin -report | grep 'Live datanodes'
+# docker compose exec hadoop-client hdfs fsck /input/events.csv | grep -E 'Status:|Minimally replicated|Under-replicated blocks:|Average block replication:|Missing replicas:'
+# docker compose exec hadoop-client bash -lc 'hdfs dfs -cat /input/events.csv 2>/dev/null | head -2'
+# docker compose exec hadoop-client /opt/hadoop-lab/scripts/run_mr.sh dn-down true | grep -A8 'Job: EventStats'
+# docker compose start datanode2
+# sleep 22
+# docker compose exec hadoop-client hdfs fsck /input/events.csv | grep -E 'Status:|Under-replicated blocks:|Average block replication:'

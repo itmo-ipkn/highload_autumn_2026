@@ -1,0 +1,6 @@
+# Генерируемый на старте CSV (создаётся Java GenerateEvents в init.sh)
+hadoop/data/
+*.csv
+
+# Локальные артефакты
+.DS_Store

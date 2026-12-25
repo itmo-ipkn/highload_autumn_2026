@@ -10,11 +10,7 @@ import java.nio.file.Path;
 import java.util.Random;
 
 /**
- * Generates a >200 MiB CSV of events with the schema:
  *   event_id,user_id,type,produced_at,amount
- *
- * ~1% of the lines are deliberately malformed so that the MapReduce
- * custom counter can be demonstrated.
  */
 public final class GenerateEvents {
 

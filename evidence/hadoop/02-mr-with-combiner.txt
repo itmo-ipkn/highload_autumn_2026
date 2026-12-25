@@ -1,61 +1,63 @@
 >>> Running EventStats: output=/output/with-combiner, eventstats.combiner=true
-2026-12-24 18:09:48 INFO  MetricsConfig:122 - Loaded properties from hadoop-metrics2.properties
-2026-12-24 18:09:48 INFO  MetricsSystemImpl:378 - Scheduled Metric snapshot period at 10 second(s).
-2026-12-24 18:09:48 INFO  MetricsSystemImpl:191 - JobTracker metrics system started
-2026-12-24 18:09:48 INFO  FileInputFormat:302 - Total input files to process : 1
-2026-12-24 18:09:48 INFO  JobSubmitter:203 - number of splits:13
-2026-12-24 18:09:48 INFO  JobSubmitter:299 - Submitting tokens for job: job_local418061523_0001
-2026-12-24 18:09:48 INFO  JobSubmitter:300 - Executing with tokens: []
-2026-12-24 18:09:48 INFO  Job:1681 - The url to track the job: http://localhost:8080/
-2026-12-24 18:09:48 INFO  Job:1726 - Running job: job_local418061523_0001
-2026-12-24 18:09:48 INFO  LocalJobRunner:501 - OutputCommitter set in config null
-2026-12-24 18:09:48 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:48 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:48 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:48 INFO  LocalJobRunner:519 - OutputCommitter is org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter
-2026-12-24 18:09:48 INFO  LocalJobRunner:478 - Waiting for map tasks
-2026-12-24 18:09:48 INFO  LocalJobRunner:252 - Starting task: attempt_local418061523_0001_m_000001_0
-2026-12-24 18:09:48 INFO  LocalJobRunner:252 - Starting task: attempt_local418061523_0001_m_000000_0
-2026-12-24 18:09:48 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:48 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:48 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:48 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:48 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:48 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:48 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
-2026-12-24 18:09:48 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
-2026-12-24 18:09:48 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:0+16777216
-2026-12-24 18:09:48 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:16777216+16777216
-2026-12-24 18:09:48 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
-2026-12-24 18:09:48 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
-2026-12-24 18:09:48 INFO  MapTask:1024 - soft limit at 80530640
-2026-12-24 18:09:48 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
-2026-12-24 18:09:48 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
-2026-12-24 18:09:48 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
-2026-12-24 18:09:48 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
-2026-12-24 18:09:48 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
-2026-12-24 18:09:48 INFO  MapTask:1024 - soft limit at 80530640
-2026-12-24 18:09:48 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
-2026-12-24 18:09:48 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
-2026-12-24 18:09:48 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
-2026-12-24 18:09:49 INFO  LocalJobRunner:634 - 
-2026-12-24 18:09:49 INFO  MapTask:1487 - Starting flush of map output
-2026-12-24 18:09:49 INFO  MapTask:1509 - Spilling map output
-2026-12-24 18:09:49 INFO  MapTask:1510 - bufstart = 0; bufend = 7501815; bufvoid = 100663296
-2026-12-24 18:09:49 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865792(95463168); length = 1300029/6291456
-2026-12-24 18:09:49 INFO  LocalJobRunner:634 - 
-2026-12-24 18:09:49 INFO  MapTask:1487 - Starting flush of map output
-2026-12-24 18:09:49 INFO  MapTask:1509 - Spilling map output
-2026-12-24 18:09:49 INFO  MapTask:1510 - bufstart = 0; bufend = 7502106; bufvoid = 100663296
-2026-12-24 18:09:49 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865412(95461648); length = 1300409/6291456
-2026-12-24 18:09:49 INFO  MapTask:1710 - Finished spill 0
-2026-12-24 18:09:49 INFO  Task:1244 - Task:attempt_local418061523_0001_m_000001_0 is done. And is in the process of committing
-2026-12-24 18:09:49 INFO  LocalJobRunner:634 - map
-2026-12-24 18:09:49 INFO  Task:1380 - Task 'attempt_local418061523_0001_m_000001_0' done.
-2026-12-24 18:09:49 INFO  Task:1276 - Final Counters for attempt_local418061523_0001_m_000001_0: Counters: 26
+2026-12-25 14:00:22 INFO  MetricsConfig:122 - Loaded properties from hadoop-metrics2.properties
+2026-12-25 14:00:22 INFO  MetricsSystemImpl:378 - Scheduled Metric snapshot period at 10 second(s).
+2026-12-25 14:00:22 INFO  MetricsSystemImpl:191 - JobTracker metrics system started
+2026-12-25 14:00:22 INFO  FileInputFormat:302 - Total input files to process : 1
+2026-12-25 14:00:22 INFO  JobSubmitter:203 - number of splits:13
+2026-12-25 14:00:22 INFO  JobSubmitter:299 - Submitting tokens for job: job_local783908344_0001
+2026-12-25 14:00:22 INFO  JobSubmitter:300 - Executing with tokens: []
+2026-12-25 14:00:22 INFO  Job:1681 - The url to track the job: http://localhost:8080/
+2026-12-25 14:00:22 INFO  Job:1726 - Running job: job_local783908344_0001
+2026-12-25 14:00:22 INFO  LocalJobRunner:501 - OutputCommitter set in config null
+2026-12-25 14:00:22 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:22 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:22 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:22 INFO  LocalJobRunner:519 - OutputCommitter is org.apache.hadoop.mapreduce.lib.output.FileOutputCommitter
+2026-12-25 14:00:22 INFO  LocalJobRunner:478 - Waiting for map tasks
+2026-12-25 14:00:22 INFO  LocalJobRunner:252 - Starting task: attempt_local783908344_0001_m_000000_0
+2026-12-25 14:00:22 INFO  LocalJobRunner:252 - Starting task: attempt_local783908344_0001_m_000001_0
+2026-12-25 14:00:23 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:23 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:23 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:23 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:23 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:23 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:23 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
+2026-12-25 14:00:23 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
+2026-12-25 14:00:23 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:16777216+16777216
+2026-12-25 14:00:23 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:0+16777216
+2026-12-25 14:00:23 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
+2026-12-25 14:00:23 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
+2026-12-25 14:00:23 INFO  MapTask:1024 - soft limit at 80530640
+2026-12-25 14:00:23 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
+2026-12-25 14:00:23 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
+2026-12-25 14:00:23 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+2026-12-25 14:00:23 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
+2026-12-25 14:00:23 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
+2026-12-25 14:00:23 INFO  MapTask:1024 - soft limit at 80530640
+2026-12-25 14:00:23 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
+2026-12-25 14:00:23 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
+2026-12-25 14:00:23 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+2026-12-25 14:00:23 INFO  LocalJobRunner:634 - 
+2026-12-25 14:00:23 INFO  MapTask:1487 - Starting flush of map output
+2026-12-25 14:00:23 INFO  MapTask:1509 - Spilling map output
+2026-12-25 14:00:23 INFO  MapTask:1510 - bufstart = 0; bufend = 7503375; bufvoid = 100663296
+2026-12-25 14:00:23 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865384(95461536); length = 1300437/6291456
+2026-12-25 14:00:23 INFO  Job:1747 - Job job_local783908344_0001 running in uber mode : false
+2026-12-25 14:00:23 INFO  Job:1754 -  map 0% reduce 0%
+2026-12-25 14:00:23 INFO  LocalJobRunner:634 - 
+2026-12-25 14:00:23 INFO  MapTask:1487 - Starting flush of map output
+2026-12-25 14:00:23 INFO  MapTask:1509 - Spilling map output
+2026-12-25 14:00:23 INFO  MapTask:1510 - bufstart = 0; bufend = 7502361; bufvoid = 100663296
+2026-12-25 14:00:23 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865200(95460800); length = 1300621/6291456
+2026-12-25 14:00:24 INFO  MapTask:1710 - Finished spill 0
+2026-12-25 14:00:24 INFO  Task:1244 - Task:attempt_local783908344_0001_m_000001_0 is done. And is in the process of committing
+2026-12-25 14:00:24 INFO  LocalJobRunner:634 - map
+2026-12-25 14:00:24 INFO  Task:1380 - Task 'attempt_local783908344_0001_m_000001_0' done.
+2026-12-25 14:00:24 INFO  Task:1276 - Final Counters for attempt_local783908344_0001_m_000001_0: Counters: 26
 	File System Counters
-		FILE: Number of bytes read=15198
-		FILE: Number of bytes written=731505
+		FILE: Number of bytes read=15188
+		FILE: Number of bytes written=731618
 		FILE: Number of read operations=0
 		FILE: Number of large read operations=0
 		FILE: Number of write operations=0
@@ -66,787 +68,784 @@
 		HDFS: Number of write operations=2
 		HDFS: Number of bytes read erasure-coded=0
 	Map-Reduce Framework
-		Map input records=326664
-		Map output records=325008
-		Map output bytes=7501815
+		Map input records=326714
+		Map output records=325110
+		Map output bytes=7503375
 		Map output materialized bytes=165
 		Input split bytes=102
-		Combine input records=325008
+		Combine input records=325110
 		Combine output records=5
 		Spilled Records=5
 		Failed Shuffles=0
 		Merged Map outputs=0
 		GC time elapsed (ms)=77
-		Total committed heap usage (bytes)=791150592
+		Total committed heap usage (bytes)=844103680
 	EventStats
-		MalformedRecords=1656
-		ValidRecords=325008
+		MalformedRecords=1604
+		ValidRecords=325110
 	File Input Format Counters 
-		Bytes Read=20291584
-2026-12-24 18:09:49 INFO  LocalJobRunner:277 - Finishing task: attempt_local418061523_0001_m_000001_0
-2026-12-24 18:09:49 INFO  LocalJobRunner:252 - Starting task: attempt_local418061523_0001_m_000002_0
-2026-12-24 18:09:49 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:49 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:49 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:49 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
-2026-12-24 18:09:49 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:33554432+16777216
-2026-12-24 18:09:49 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
-2026-12-24 18:09:49 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
-2026-12-24 18:09:49 INFO  MapTask:1024 - soft limit at 80530640
-2026-12-24 18:09:49 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
-2026-12-24 18:09:49 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
-2026-12-24 18:09:49 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
-2026-12-24 18:09:49 INFO  Job:1747 - Job job_local418061523_0001 running in uber mode : false
-2026-12-24 18:09:49 INFO  Job:1754 -  map 100% reduce 0%
-2026-12-24 18:09:49 INFO  MapTask:1710 - Finished spill 0
-2026-12-24 18:09:49 INFO  Task:1244 - Task:attempt_local418061523_0001_m_000000_0 is done. And is in the process of committing
-2026-12-24 18:09:49 INFO  LocalJobRunner:634 - map
-2026-12-24 18:09:49 INFO  Task:1380 - Task 'attempt_local418061523_0001_m_000000_0' done.
-2026-12-24 18:09:49 INFO  Task:1276 - Final Counters for attempt_local418061523_0001_m_000000_0: Counters: 26
+		Bytes Read=20271104
+2026-12-25 14:00:24 INFO  LocalJobRunner:277 - Finishing task: attempt_local783908344_0001_m_000001_0
+2026-12-25 14:00:24 INFO  MapTask:1710 - Finished spill 0
+2026-12-25 14:00:24 INFO  LocalJobRunner:252 - Starting task: attempt_local783908344_0001_m_000002_0
+2026-12-25 14:00:24 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:24 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:24 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:24 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
+2026-12-25 14:00:24 INFO  Task:1244 - Task:attempt_local783908344_0001_m_000000_0 is done. And is in the process of committing
+2026-12-25 14:00:24 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:33554432+16777216
+2026-12-25 14:00:24 INFO  LocalJobRunner:634 - map
+2026-12-25 14:00:24 INFO  Task:1380 - Task 'attempt_local783908344_0001_m_000000_0' done.
+2026-12-25 14:00:24 INFO  Task:1276 - Final Counters for attempt_local783908344_0001_m_000000_0: Counters: 26
 	File System Counters
-		FILE: Number of bytes read=16551
-		FILE: Number of bytes written=731822
+		FILE: Number of bytes read=16541
+		FILE: Number of bytes written=731812
 		FILE: Number of read operations=0
 		FILE: Number of large read operations=0
 		FILE: Number of write operations=0
-		HDFS: Number of bytes read=33808384
+		HDFS: Number of bytes read=33562624
 		HDFS: Number of bytes written=0
-		HDFS: Number of read operations=8
+		HDFS: Number of read operations=7
 		HDFS: Number of large read operations=0
 		HDFS: Number of write operations=2
 		HDFS: Number of bytes read erasure-coded=0
 	Map-Reduce Framework
-		Map input records=326716
-		Map output records=325103
-		Map output bytes=7502106
+		Map input records=326751
+		Map output records=325156
+		Map output bytes=7502361
 		Map output materialized bytes=165
 		Input split bytes=102
-		Combine input records=325103
+		Combine input records=325156
 		Combine output records=5
 		Spilled Records=5
 		Failed Shuffles=0
 		Merged Map outputs=0
-		GC time elapsed (ms)=79
-		Total committed heap usage (bytes)=794296320
+		GC time elapsed (ms)=77
+		Total committed heap usage (bytes)=844103680
 	EventStats
-		MalformedRecords=1613
-		ValidRecords=325103
+		MalformedRecords=1595
+		ValidRecords=325156
 	File Input Format Counters 
-		Bytes Read=19165184
-2026-12-24 18:09:49 INFO  LocalJobRunner:277 - Finishing task: attempt_local418061523_0001_m_000000_0
-2026-12-24 18:09:49 INFO  LocalJobRunner:252 - Starting task: attempt_local418061523_0001_m_000003_0
-2026-12-24 18:09:49 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:49 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:49 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:49 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
-2026-12-24 18:09:49 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:50331648+16777216
-2026-12-24 18:09:49 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
-2026-12-24 18:09:49 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
-2026-12-24 18:09:49 INFO  MapTask:1024 - soft limit at 80530640
-2026-12-24 18:09:49 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
-2026-12-24 18:09:49 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
-2026-12-24 18:09:49 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
-2026-12-24 18:09:50 INFO  LocalJobRunner:634 - 
-2026-12-24 18:09:50 INFO  MapTask:1487 - Starting flush of map output
-2026-12-24 18:09:50 INFO  MapTask:1509 - Spilling map output
-2026-12-24 18:09:50 INFO  MapTask:1510 - bufstart = 0; bufend = 7503281; bufvoid = 100663296
-2026-12-24 18:09:50 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865440(95461760); length = 1300381/6291456
-2026-12-24 18:09:50 INFO  MapTask:1710 - Finished spill 0
-2026-12-24 18:09:50 INFO  Task:1244 - Task:attempt_local418061523_0001_m_000002_0 is done. And is in the process of committing
-2026-12-24 18:09:50 INFO  LocalJobRunner:634 - map
-2026-12-24 18:09:50 INFO  Task:1380 - Task 'attempt_local418061523_0001_m_000002_0' done.
-2026-12-24 18:09:50 INFO  Task:1276 - Final Counters for attempt_local418061523_0001_m_000002_0: Counters: 26
+		Bytes Read=19660800
+2026-12-25 14:00:24 INFO  LocalJobRunner:277 - Finishing task: attempt_local783908344_0001_m_000000_0
+2026-12-25 14:00:24 INFO  LocalJobRunner:252 - Starting task: attempt_local783908344_0001_m_000003_0
+2026-12-25 14:00:24 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:24 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:24 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:24 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
+2026-12-25 14:00:24 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:50331648+16777216
+2026-12-25 14:00:24 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
+2026-12-25 14:00:24 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
+2026-12-25 14:00:24 INFO  MapTask:1024 - soft limit at 80530640
+2026-12-25 14:00:24 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
+2026-12-25 14:00:24 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
+2026-12-25 14:00:24 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+2026-12-25 14:00:24 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
+2026-12-25 14:00:24 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
+2026-12-25 14:00:24 INFO  MapTask:1024 - soft limit at 80530640
+2026-12-25 14:00:24 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
+2026-12-25 14:00:24 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
+2026-12-25 14:00:24 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+2026-12-25 14:00:24 INFO  LocalJobRunner:634 - 
+2026-12-25 14:00:24 INFO  MapTask:1487 - Starting flush of map output
+2026-12-25 14:00:24 INFO  MapTask:1509 - Spilling map output
+2026-12-25 14:00:24 INFO  MapTask:1510 - bufstart = 0; bufend = 7503916; bufvoid = 100663296
+2026-12-25 14:00:24 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23864952(95459808); length = 1300869/6291456
+2026-12-25 14:00:24 INFO  MapTask:1710 - Finished spill 0
+2026-12-25 14:00:24 INFO  Task:1244 - Task:attempt_local783908344_0001_m_000003_0 is done. And is in the process of committing
+2026-12-25 14:00:24 INFO  LocalJobRunner:634 - map
+2026-12-25 14:00:24 INFO  Task:1380 - Task 'attempt_local783908344_0001_m_000003_0' done.
+2026-12-25 14:00:24 INFO  Task:1276 - Final Counters for attempt_local783908344_0001_m_000003_0: Counters: 26
 	File System Counters
-		FILE: Number of bytes read=17904
-		FILE: Number of bytes written=732139
+		FILE: Number of bytes read=17894
+		FILE: Number of bytes written=732129
 		FILE: Number of read operations=0
 		FILE: Number of large read operations=0
 		FILE: Number of write operations=0
-		HDFS: Number of bytes read=62697472
+		HDFS: Number of bytes read=65536000
 		HDFS: Number of bytes written=0
 		HDFS: Number of read operations=10
 		HDFS: Number of large read operations=0
 		HDFS: Number of write operations=2
 		HDFS: Number of bytes read erasure-coded=0
 	Map-Reduce Framework
-		Map input records=326696
-		Map output records=325096
-		Map output bytes=7503281
+		Map input records=326768
+		Map output records=325218
+		Map output bytes=7503916
 		Map output materialized bytes=165
 		Input split bytes=102
-		Combine input records=325096
+		Combine input records=325218
 		Combine output records=5
 		Spilled Records=5
 		Failed Shuffles=0
 		Merged Map outputs=0
-		GC time elapsed (ms)=152
-		Total committed heap usage (bytes)=923271168
+		GC time elapsed (ms)=123
+		Total committed heap usage (bytes)=995098624
 	EventStats
-		MalformedRecords=1600
-		ValidRecords=325096
+		MalformedRecords=1550
+		ValidRecords=325218
 	File Input Format Counters 
-		Bytes Read=18169856
-2026-12-24 18:09:50 INFO  LocalJobRunner:277 - Finishing task: attempt_local418061523_0001_m_000002_0
-2026-12-24 18:09:50 INFO  LocalJobRunner:252 - Starting task: attempt_local418061523_0001_m_000004_0
-2026-12-24 18:09:50 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:50 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:50 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:50 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
-2026-12-24 18:09:50 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:67108864+16777216
-2026-12-24 18:09:50 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
-2026-12-24 18:09:50 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
-2026-12-24 18:09:50 INFO  MapTask:1024 - soft limit at 80530640
-2026-12-24 18:09:50 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
-2026-12-24 18:09:50 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
-2026-12-24 18:09:50 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
-2026-12-24 18:09:50 INFO  LocalJobRunner:634 - 
-2026-12-24 18:09:50 INFO  MapTask:1487 - Starting flush of map output
-2026-12-24 18:09:50 INFO  MapTask:1509 - Spilling map output
-2026-12-24 18:09:50 INFO  MapTask:1510 - bufstart = 0; bufend = 7499003; bufvoid = 100663296
-2026-12-24 18:09:50 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865680(95462720); length = 1300141/6291456
-2026-12-24 18:09:50 INFO  MapTask:1710 - Finished spill 0
-2026-12-24 18:09:50 INFO  Task:1244 - Task:attempt_local418061523_0001_m_000003_0 is done. And is in the process of committing
-2026-12-24 18:09:50 INFO  LocalJobRunner:634 - map
-2026-12-24 18:09:50 INFO  Task:1380 - Task 'attempt_local418061523_0001_m_000003_0' done.
-2026-12-24 18:09:50 INFO  Task:1276 - Final Counters for attempt_local418061523_0001_m_000003_0: Counters: 26
+		Bytes Read=18747392
+2026-12-25 14:00:24 INFO  LocalJobRunner:277 - Finishing task: attempt_local783908344_0001_m_000003_0
+2026-12-25 14:00:24 INFO  LocalJobRunner:252 - Starting task: attempt_local783908344_0001_m_000004_0
+2026-12-25 14:00:24 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:24 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:24 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:24 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
+2026-12-25 14:00:24 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:67108864+16777216
+2026-12-25 14:00:24 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
+2026-12-25 14:00:24 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
+2026-12-25 14:00:24 INFO  MapTask:1024 - soft limit at 80530640
+2026-12-25 14:00:24 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
+2026-12-25 14:00:24 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
+2026-12-25 14:00:24 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+2026-12-25 14:00:24 INFO  LocalJobRunner:634 - 
+2026-12-25 14:00:24 INFO  MapTask:1487 - Starting flush of map output
+2026-12-25 14:00:24 INFO  MapTask:1509 - Spilling map output
+2026-12-25 14:00:24 INFO  MapTask:1510 - bufstart = 0; bufend = 7505349; bufvoid = 100663296
+2026-12-25 14:00:24 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865472(95461888); length = 1300349/6291456
+2026-12-25 14:00:24 INFO  Job:1754 -  map 23% reduce 0%
+2026-12-25 14:00:24 INFO  MapTask:1710 - Finished spill 0
+2026-12-25 14:00:24 INFO  Task:1244 - Task:attempt_local783908344_0001_m_000002_0 is done. And is in the process of committing
+2026-12-25 14:00:24 INFO  LocalJobRunner:634 - map
+2026-12-25 14:00:24 INFO  Task:1380 - Task 'attempt_local783908344_0001_m_000002_0' done.
+2026-12-25 14:00:24 INFO  Task:1276 - Final Counters for attempt_local783908344_0001_m_000002_0: Counters: 26
 	File System Counters
-		FILE: Number of bytes read=19257
-		FILE: Number of bytes written=732456
+		FILE: Number of bytes read=19247
+		FILE: Number of bytes written=732446
 		FILE: Number of read operations=0
 		FILE: Number of large read operations=0
 		FILE: Number of write operations=0
-		HDFS: Number of bytes read=78983168
+		HDFS: Number of bytes read=70746112
 		HDFS: Number of bytes written=0
 		HDFS: Number of read operations=12
 		HDFS: Number of large read operations=0
 		HDFS: Number of write operations=2
 		HDFS: Number of bytes read erasure-coded=0
 	Map-Reduce Framework
-		Map input records=326761
-		Map output records=325036
-		Map output bytes=7499003
+		Map input records=326629
+		Map output records=325088
+		Map output bytes=7505349
 		Map output materialized bytes=165
 		Input split bytes=102
-		Combine input records=325036
+		Combine input records=325088
 		Combine output records=5
 		Spilled Records=5
 		Failed Shuffles=0
 		Merged Map outputs=0
-		GC time elapsed (ms)=209
-		Total committed heap usage (bytes)=978845696
+		GC time elapsed (ms)=200
+		Total committed heap usage (bytes)=1059586048
 	EventStats
-		MalformedRecords=1725
-		ValidRecords=325036
+		MalformedRecords=1541
+		ValidRecords=325088
 	File Input Format Counters 
-		Bytes Read=22085632
-2026-12-24 18:09:50 INFO  LocalJobRunner:277 - Finishing task: attempt_local418061523_0001_m_000003_0
-2026-12-24 18:09:50 INFO  LocalJobRunner:252 - Starting task: attempt_local418061523_0001_m_000005_0
-2026-12-24 18:09:50 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:50 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:50 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:50 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
-2026-12-24 18:09:50 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:83886080+16777216
-2026-12-24 18:09:50 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
-2026-12-24 18:09:50 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
-2026-12-24 18:09:50 INFO  MapTask:1024 - soft limit at 80530640
-2026-12-24 18:09:50 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
-2026-12-24 18:09:50 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
-2026-12-24 18:09:50 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
-2026-12-24 18:09:50 INFO  LocalJobRunner:634 - 
-2026-12-24 18:09:50 INFO  MapTask:1487 - Starting flush of map output
-2026-12-24 18:09:50 INFO  MapTask:1509 - Spilling map output
-2026-12-24 18:09:50 INFO  MapTask:1510 - bufstart = 0; bufend = 7500195; bufvoid = 100663296
-2026-12-24 18:09:50 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865084(95460336); length = 1300737/6291456
-2026-12-24 18:09:50 INFO  Job:1754 -  map 31% reduce 0%
-2026-12-24 18:09:50 INFO  MapTask:1710 - Finished spill 0
-2026-12-24 18:09:50 INFO  Task:1244 - Task:attempt_local418061523_0001_m_000004_0 is done. And is in the process of committing
-2026-12-24 18:09:50 INFO  LocalJobRunner:634 - map
-2026-12-24 18:09:50 INFO  Task:1380 - Task 'attempt_local418061523_0001_m_000004_0' done.
-2026-12-24 18:09:50 INFO  Task:1276 - Final Counters for attempt_local418061523_0001_m_000004_0: Counters: 26
+		Bytes Read=19656704
+2026-12-25 14:00:24 INFO  LocalJobRunner:277 - Finishing task: attempt_local783908344_0001_m_000002_0
+2026-12-25 14:00:24 INFO  LocalJobRunner:252 - Starting task: attempt_local783908344_0001_m_000005_0
+2026-12-25 14:00:24 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:24 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:24 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:24 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
+2026-12-25 14:00:25 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:83886080+16777216
+2026-12-25 14:00:25 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
+2026-12-25 14:00:25 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
+2026-12-25 14:00:25 INFO  MapTask:1024 - soft limit at 80530640
+2026-12-25 14:00:25 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
+2026-12-25 14:00:25 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
+2026-12-25 14:00:25 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+2026-12-25 14:00:25 INFO  LocalJobRunner:634 - 
+2026-12-25 14:00:25 INFO  MapTask:1487 - Starting flush of map output
+2026-12-25 14:00:25 INFO  MapTask:1509 - Spilling map output
+2026-12-25 14:00:25 INFO  MapTask:1510 - bufstart = 0; bufend = 7501278; bufvoid = 100663296
+2026-12-25 14:00:25 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865480(95461920); length = 1300341/6291456
+2026-12-25 14:00:25 INFO  LocalJobRunner:634 - 
+2026-12-25 14:00:25 INFO  MapTask:1487 - Starting flush of map output
+2026-12-25 14:00:25 INFO  MapTask:1509 - Spilling map output
+2026-12-25 14:00:25 INFO  MapTask:1510 - bufstart = 0; bufend = 7500558; bufvoid = 100663296
+2026-12-25 14:00:25 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865624(95462496); length = 1300197/6291456
+2026-12-25 14:00:25 INFO  MapTask:1710 - Finished spill 0
+2026-12-25 14:00:25 INFO  Task:1244 - Task:attempt_local783908344_0001_m_000005_0 is done. And is in the process of committing
+2026-12-25 14:00:25 INFO  LocalJobRunner:634 - map
+2026-12-25 14:00:25 INFO  Task:1380 - Task 'attempt_local783908344_0001_m_000005_0' done.
+2026-12-25 14:00:25 INFO  Task:1276 - Final Counters for attempt_local783908344_0001_m_000005_0: Counters: 26
 	File System Counters
-		FILE: Number of bytes read=20098
-		FILE: Number of bytes written=732773
+		FILE: Number of bytes read=20088
+		FILE: Number of bytes written=732763
 		FILE: Number of read operations=0
 		FILE: Number of large read operations=0
 		FILE: Number of write operations=0
-		HDFS: Number of bytes read=91291648
+		HDFS: Number of bytes read=100687872
 		HDFS: Number of bytes written=0
 		HDFS: Number of read operations=14
 		HDFS: Number of large read operations=0
 		HDFS: Number of write operations=2
 		HDFS: Number of bytes read erasure-coded=0
 	Map-Reduce Framework
-		Map input records=326813
-		Map output records=325185
-		Map output bytes=7500195
+		Map input records=326722
+		Map output records=325086
+		Map output bytes=7501278
 		Map output materialized bytes=165
 		Input split bytes=102
-		Combine input records=325185
+		Combine input records=325086
 		Combine output records=5
 		Spilled Records=5
 		Failed Shuffles=0
 		Merged Map outputs=0
-		GC time elapsed (ms)=82
-		Total committed heap usage (bytes)=967835648
+		GC time elapsed (ms)=69
+		Total committed heap usage (bytes)=1060110336
 	EventStats
-		MalformedRecords=1628
-		ValidRecords=325185
+		MalformedRecords=1636
+		ValidRecords=325086
 	File Input Format Counters 
-		Bytes Read=18108416
-2026-12-24 18:09:50 INFO  LocalJobRunner:277 - Finishing task: attempt_local418061523_0001_m_000004_0
-2026-12-24 18:09:50 INFO  LocalJobRunner:252 - Starting task: attempt_local418061523_0001_m_000006_0
-2026-12-24 18:09:50 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:50 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:50 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:50 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
-2026-12-24 18:09:50 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:100663296+16777216
-2026-12-24 18:09:50 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
-2026-12-24 18:09:50 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
-2026-12-24 18:09:50 INFO  MapTask:1024 - soft limit at 80530640
-2026-12-24 18:09:50 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
-2026-12-24 18:09:50 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
-2026-12-24 18:09:50 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
-2026-12-24 18:09:50 INFO  LocalJobRunner:634 - 
-2026-12-24 18:09:50 INFO  MapTask:1487 - Starting flush of map output
-2026-12-24 18:09:50 INFO  MapTask:1509 - Spilling map output
-2026-12-24 18:09:50 INFO  MapTask:1510 - bufstart = 0; bufend = 7501995; bufvoid = 100663296
-2026-12-24 18:09:50 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865352(95461408); length = 1300469/6291456
-2026-12-24 18:09:50 INFO  MapTask:1710 - Finished spill 0
-2026-12-24 18:09:50 INFO  Task:1244 - Task:attempt_local418061523_0001_m_000005_0 is done. And is in the process of committing
-2026-12-24 18:09:50 INFO  LocalJobRunner:634 - map
-2026-12-24 18:09:50 INFO  Task:1380 - Task 'attempt_local418061523_0001_m_000005_0' done.
-2026-12-24 18:09:50 INFO  Task:1276 - Final Counters for attempt_local418061523_0001_m_000005_0: Counters: 26
+		Bytes Read=19156992
+2026-12-25 14:00:25 INFO  LocalJobRunner:277 - Finishing task: attempt_local783908344_0001_m_000005_0
+2026-12-25 14:00:25 INFO  LocalJobRunner:252 - Starting task: attempt_local783908344_0001_m_000006_0
+2026-12-25 14:00:25 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:25 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:25 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:25 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
+2026-12-25 14:00:25 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:100663296+16777216
+2026-12-25 14:00:25 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
+2026-12-25 14:00:25 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
+2026-12-25 14:00:25 INFO  MapTask:1024 - soft limit at 80530640
+2026-12-25 14:00:25 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
+2026-12-25 14:00:25 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
+2026-12-25 14:00:25 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+2026-12-25 14:00:25 INFO  MapTask:1710 - Finished spill 0
+2026-12-25 14:00:25 INFO  Task:1244 - Task:attempt_local783908344_0001_m_000004_0 is done. And is in the process of committing
+2026-12-25 14:00:25 INFO  LocalJobRunner:634 - map
+2026-12-25 14:00:25 INFO  Task:1380 - Task 'attempt_local783908344_0001_m_000004_0' done.
+2026-12-25 14:00:25 INFO  Task:1276 - Final Counters for attempt_local783908344_0001_m_000004_0: Counters: 26
 	File System Counters
-		FILE: Number of bytes read=20939
-		FILE: Number of bytes written=733090
+		FILE: Number of bytes read=20929
+		FILE: Number of bytes written=733080
 		FILE: Number of read operations=0
 		FILE: Number of large read operations=0
 		FILE: Number of write operations=0
-		HDFS: Number of bytes read=111329280
+		HDFS: Number of bytes read=104751104
 		HDFS: Number of bytes written=0
 		HDFS: Number of read operations=16
 		HDFS: Number of large read operations=0
 		HDFS: Number of write operations=2
 		HDFS: Number of bytes read erasure-coded=0
 	Map-Reduce Framework
-		Map input records=326724
-		Map output records=325118
-		Map output bytes=7501995
+		Map input records=326730
+		Map output records=325050
+		Map output bytes=7500558
 		Map output materialized bytes=165
 		Input split bytes=102
-		Combine input records=325118
+		Combine input records=325050
 		Combine output records=5
 		Spilled Records=5
 		Failed Shuffles=0
 		Merged Map outputs=0
-		GC time elapsed (ms)=92
-		Total committed heap usage (bytes)=1025507328
+		GC time elapsed (ms)=148
+		Total committed heap usage (bytes)=1060634624
 	EventStats
-		MalformedRecords=1606
-		ValidRecords=325118
+		MalformedRecords=1680
+		ValidRecords=325050
 	File Input Format Counters 
-		Bytes Read=18763776
-2026-12-24 18:09:50 INFO  LocalJobRunner:277 - Finishing task: attempt_local418061523_0001_m_000005_0
-2026-12-24 18:09:50 INFO  LocalJobRunner:252 - Starting task: attempt_local418061523_0001_m_000007_0
-2026-12-24 18:09:50 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:50 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:50 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:50 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
-2026-12-24 18:09:50 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:117440512+16777216
-2026-12-24 18:09:50 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
-2026-12-24 18:09:50 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
-2026-12-24 18:09:50 INFO  MapTask:1024 - soft limit at 80530640
-2026-12-24 18:09:50 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
-2026-12-24 18:09:50 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
-2026-12-24 18:09:50 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
-2026-12-24 18:09:51 INFO  LocalJobRunner:634 - 
-2026-12-24 18:09:51 INFO  MapTask:1487 - Starting flush of map output
-2026-12-24 18:09:51 INFO  MapTask:1509 - Spilling map output
-2026-12-24 18:09:51 INFO  MapTask:1510 - bufstart = 0; bufend = 7501862; bufvoid = 100663296
-2026-12-24 18:09:51 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865436(95461744); length = 1300385/6291456
-2026-12-24 18:09:51 INFO  MapTask:1710 - Finished spill 0
-2026-12-24 18:09:51 INFO  Task:1244 - Task:attempt_local418061523_0001_m_000006_0 is done. And is in the process of committing
-2026-12-24 18:09:51 INFO  LocalJobRunner:634 - map
-2026-12-24 18:09:51 INFO  Task:1380 - Task 'attempt_local418061523_0001_m_000006_0' done.
-2026-12-24 18:09:51 INFO  Task:1276 - Final Counters for attempt_local418061523_0001_m_000006_0: Counters: 26
+		Bytes Read=20025344
+2026-12-25 14:00:25 INFO  LocalJobRunner:277 - Finishing task: attempt_local783908344_0001_m_000004_0
+2026-12-25 14:00:25 INFO  LocalJobRunner:252 - Starting task: attempt_local783908344_0001_m_000007_0
+2026-12-25 14:00:25 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:25 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:25 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:25 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
+2026-12-25 14:00:25 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:117440512+16777216
+2026-12-25 14:00:25 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
+2026-12-25 14:00:25 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
+2026-12-25 14:00:25 INFO  MapTask:1024 - soft limit at 80530640
+2026-12-25 14:00:25 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
+2026-12-25 14:00:25 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
+2026-12-25 14:00:25 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+2026-12-25 14:00:25 INFO  LocalJobRunner:634 - 
+2026-12-25 14:00:25 INFO  MapTask:1487 - Starting flush of map output
+2026-12-25 14:00:25 INFO  MapTask:1509 - Spilling map output
+2026-12-25 14:00:25 INFO  MapTask:1510 - bufstart = 0; bufend = 7500590; bufvoid = 100663296
+2026-12-25 14:00:25 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865904(95463616); length = 1299917/6291456
+2026-12-25 14:00:25 INFO  MapTask:1710 - Finished spill 0
+2026-12-25 14:00:25 INFO  Task:1244 - Task:attempt_local783908344_0001_m_000006_0 is done. And is in the process of committing
+2026-12-25 14:00:25 INFO  LocalJobRunner:634 - map
+2026-12-25 14:00:25 INFO  Task:1380 - Task 'attempt_local783908344_0001_m_000006_0' done.
+2026-12-25 14:00:25 INFO  Task:1276 - Final Counters for attempt_local783908344_0001_m_000006_0: Counters: 26
 	File System Counters
-		FILE: Number of bytes read=21780
-		FILE: Number of bytes written=733407
+		FILE: Number of bytes read=21770
+		FILE: Number of bytes written=733397
 		FILE: Number of read operations=0
 		FILE: Number of large read operations=0
 		FILE: Number of write operations=0
-		HDFS: Number of bytes read=124612608
+		HDFS: Number of bytes read=128864256
 		HDFS: Number of bytes written=0
 		HDFS: Number of read operations=18
 		HDFS: Number of large read operations=0
 		HDFS: Number of write operations=2
 		HDFS: Number of bytes read erasure-coded=0
 	Map-Reduce Framework
-		Map input records=326716
-		Map output records=325097
-		Map output bytes=7501862
+		Map input records=326693
+		Map output records=324980
+		Map output bytes=7500590
 		Map output materialized bytes=165
 		Input split bytes=102
-		Combine input records=325097
+		Combine input records=324980
 		Combine output records=5
 		Spilled Records=5
 		Failed Shuffles=0
 		Merged Map outputs=0
-		GC time elapsed (ms)=129
-		Total committed heap usage (bytes)=1062731776
+		GC time elapsed (ms)=73
+		Total committed heap usage (bytes)=1061158912
 	EventStats
-		MalformedRecords=1619
-		ValidRecords=325097
+		MalformedRecords=1713
+		ValidRecords=324980
 	File Input Format Counters 
-		Bytes Read=18882560
-2026-12-24 18:09:51 INFO  LocalJobRunner:277 - Finishing task: attempt_local418061523_0001_m_000006_0
-2026-12-24 18:09:51 INFO  LocalJobRunner:252 - Starting task: attempt_local418061523_0001_m_000008_0
-2026-12-24 18:09:51 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:51 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:51 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:51 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
-2026-12-24 18:09:51 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:134217728+16777216
-2026-12-24 18:09:51 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
-2026-12-24 18:09:51 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
-2026-12-24 18:09:51 INFO  MapTask:1024 - soft limit at 80530640
-2026-12-24 18:09:51 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
-2026-12-24 18:09:51 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
-2026-12-24 18:09:51 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
-2026-12-24 18:09:51 INFO  LocalJobRunner:634 - 
-2026-12-24 18:09:51 INFO  MapTask:1487 - Starting flush of map output
-2026-12-24 18:09:51 INFO  MapTask:1509 - Spilling map output
-2026-12-24 18:09:51 INFO  MapTask:1510 - bufstart = 0; bufend = 7501108; bufvoid = 100663296
-2026-12-24 18:09:51 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865580(95462320); length = 1300241/6291456
-2026-12-24 18:09:51 INFO  MapTask:1710 - Finished spill 0
-2026-12-24 18:09:51 INFO  Task:1244 - Task:attempt_local418061523_0001_m_000007_0 is done. And is in the process of committing
-2026-12-24 18:09:51 INFO  LocalJobRunner:634 - map
-2026-12-24 18:09:51 INFO  Task:1380 - Task 'attempt_local418061523_0001_m_000007_0' done.
-2026-12-24 18:09:51 INFO  Task:1276 - Final Counters for attempt_local418061523_0001_m_000007_0: Counters: 26
+		Bytes Read=17870848
+2026-12-25 14:00:25 INFO  LocalJobRunner:277 - Finishing task: attempt_local783908344_0001_m_000006_0
+2026-12-25 14:00:25 INFO  LocalJobRunner:252 - Starting task: attempt_local783908344_0001_m_000008_0
+2026-12-25 14:00:25 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:25 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:25 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:25 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
+2026-12-25 14:00:25 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:134217728+16777216
+2026-12-25 14:00:25 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
+2026-12-25 14:00:25 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
+2026-12-25 14:00:25 INFO  MapTask:1024 - soft limit at 80530640
+2026-12-25 14:00:25 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
+2026-12-25 14:00:25 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
+2026-12-25 14:00:25 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+2026-12-25 14:00:25 INFO  Job:1754 -  map 100% reduce 0%
+2026-12-25 14:00:25 INFO  LocalJobRunner:634 - 
+2026-12-25 14:00:25 INFO  MapTask:1487 - Starting flush of map output
+2026-12-25 14:00:25 INFO  MapTask:1509 - Spilling map output
+2026-12-25 14:00:25 INFO  MapTask:1510 - bufstart = 0; bufend = 7502363; bufvoid = 100663296
+2026-12-25 14:00:25 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865520(95462080); length = 1300301/6291456
+2026-12-25 14:00:26 INFO  MapTask:1710 - Finished spill 0
+2026-12-25 14:00:26 INFO  Task:1244 - Task:attempt_local783908344_0001_m_000007_0 is done. And is in the process of committing
+2026-12-25 14:00:26 INFO  LocalJobRunner:634 - map
+2026-12-25 14:00:26 INFO  Task:1380 - Task 'attempt_local783908344_0001_m_000007_0' done.
+2026-12-25 14:00:26 INFO  Task:1276 - Final Counters for attempt_local783908344_0001_m_000007_0: Counters: 26
 	File System Counters
-		FILE: Number of bytes read=22621
-		FILE: Number of bytes written=733724
+		FILE: Number of bytes read=22611
+		FILE: Number of bytes written=733714
 		FILE: Number of read operations=0
 		FILE: Number of large read operations=0
 		FILE: Number of write operations=0
-		HDFS: Number of bytes read=148480000
+		HDFS: Number of bytes read=141508608
 		HDFS: Number of bytes written=0
 		HDFS: Number of read operations=20
 		HDFS: Number of large read operations=0
 		HDFS: Number of write operations=2
 		HDFS: Number of bytes read erasure-coded=0
 	Map-Reduce Framework
-		Map input records=326735
-		Map output records=325061
-		Map output bytes=7501108
+		Map input records=326724
+		Map output records=325076
+		Map output bytes=7502363
 		Map output materialized bytes=165
 		Input split bytes=102
-		Combine input records=325061
+		Combine input records=325076
 		Combine output records=5
 		Spilled Records=5
 		Failed Shuffles=0
 		Merged Map outputs=0
-		GC time elapsed (ms)=121
-		Total committed heap usage (bytes)=1063256064
+		GC time elapsed (ms)=120
+		Total committed heap usage (bytes)=1062207488
 	EventStats
-		MalformedRecords=1674
-		ValidRecords=325061
+		MalformedRecords=1648
+		ValidRecords=325076
 	File Input Format Counters 
-		Bytes Read=19259392
-2026-12-24 18:09:51 INFO  LocalJobRunner:277 - Finishing task: attempt_local418061523_0001_m_000007_0
-2026-12-24 18:09:51 INFO  LocalJobRunner:252 - Starting task: attempt_local418061523_0001_m_000009_0
-2026-12-24 18:09:51 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:51 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:51 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:51 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
-2026-12-24 18:09:51 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:150994944+16777216
-2026-12-24 18:09:51 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
-2026-12-24 18:09:51 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
-2026-12-24 18:09:51 INFO  MapTask:1024 - soft limit at 80530640
-2026-12-24 18:09:51 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
-2026-12-24 18:09:51 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
-2026-12-24 18:09:51 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
-2026-12-24 18:09:51 INFO  LocalJobRunner:634 - 
-2026-12-24 18:09:51 INFO  MapTask:1487 - Starting flush of map output
-2026-12-24 18:09:51 INFO  MapTask:1509 - Spilling map output
-2026-12-24 18:09:51 INFO  MapTask:1510 - bufstart = 0; bufend = 7501729; bufvoid = 100663296
-2026-12-24 18:09:51 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865364(95461456); length = 1300457/6291456
-2026-12-24 18:09:51 INFO  Job:1754 -  map 62% reduce 0%
-2026-12-24 18:09:51 INFO  MapTask:1710 - Finished spill 0
-2026-12-24 18:09:51 INFO  Task:1244 - Task:attempt_local418061523_0001_m_000008_0 is done. And is in the process of committing
-2026-12-24 18:09:51 INFO  LocalJobRunner:634 - map
-2026-12-24 18:09:51 INFO  Task:1380 - Task 'attempt_local418061523_0001_m_000008_0' done.
-2026-12-24 18:09:51 INFO  Task:1276 - Final Counters for attempt_local418061523_0001_m_000008_0: Counters: 26
+		Bytes Read=19394560
+2026-12-25 14:00:26 INFO  LocalJobRunner:277 - Finishing task: attempt_local783908344_0001_m_000007_0
+2026-12-25 14:00:26 INFO  LocalJobRunner:252 - Starting task: attempt_local783908344_0001_m_000009_0
+2026-12-25 14:00:26 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:26 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:26 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:26 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
+2026-12-25 14:00:26 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:150994944+16777216
+2026-12-25 14:00:26 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
+2026-12-25 14:00:26 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
+2026-12-25 14:00:26 INFO  MapTask:1024 - soft limit at 80530640
+2026-12-25 14:00:26 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
+2026-12-25 14:00:26 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
+2026-12-25 14:00:26 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+2026-12-25 14:00:26 INFO  LocalJobRunner:634 - 
+2026-12-25 14:00:26 INFO  MapTask:1487 - Starting flush of map output
+2026-12-25 14:00:26 INFO  MapTask:1509 - Spilling map output
+2026-12-25 14:00:26 INFO  MapTask:1510 - bufstart = 0; bufend = 7501018; bufvoid = 100663296
+2026-12-25 14:00:26 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865508(95462032); length = 1300313/6291456
+2026-12-25 14:00:26 INFO  MapTask:1710 - Finished spill 0
+2026-12-25 14:00:26 INFO  Task:1244 - Task:attempt_local783908344_0001_m_000008_0 is done. And is in the process of committing
+2026-12-25 14:00:26 INFO  LocalJobRunner:634 - map
+2026-12-25 14:00:26 INFO  Task:1380 - Task 'attempt_local783908344_0001_m_000008_0' done.
+2026-12-25 14:00:26 INFO  Task:1276 - Final Counters for attempt_local783908344_0001_m_000008_0: Counters: 26
 	File System Counters
-		FILE: Number of bytes read=23462
-		FILE: Number of bytes written=734041
+		FILE: Number of bytes read=23452
+		FILE: Number of bytes written=734031
 		FILE: Number of read operations=0
 		FILE: Number of large read operations=0
 		FILE: Number of write operations=0
-		HDFS: Number of bytes read=158572544
+		HDFS: Number of bytes read=162500608
 		HDFS: Number of bytes written=0
 		HDFS: Number of read operations=22
 		HDFS: Number of large read operations=0
 		HDFS: Number of write operations=2
 		HDFS: Number of bytes read erasure-coded=0
 	Map-Reduce Framework
-		Map input records=326742
-		Map output records=325115
-		Map output bytes=7501729
+		Map input records=326730
+		Map output records=325079
+		Map output bytes=7501018
 		Map output materialized bytes=165
 		Input split bytes=102
-		Combine input records=325115
+		Combine input records=325079
 		Combine output records=5
 		Spilled Records=5
 		Failed Shuffles=0
 		Merged Map outputs=0
-		GC time elapsed (ms)=131
-		Total committed heap usage (bytes)=1064304640
+		GC time elapsed (ms)=106
+		Total committed heap usage (bytes)=1063256064
 	EventStats
-		MalformedRecords=1627
-		ValidRecords=325115
+		MalformedRecords=1651
+		ValidRecords=325079
 	File Input Format Counters 
-		Bytes Read=18423808
-2026-12-24 18:09:51 INFO  LocalJobRunner:277 - Finishing task: attempt_local418061523_0001_m_000008_0
-2026-12-24 18:09:51 INFO  LocalJobRunner:252 - Starting task: attempt_local418061523_0001_m_000010_0
-2026-12-24 18:09:51 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:51 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:51 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:51 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
-2026-12-24 18:09:51 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:167772160+16777216
-2026-12-24 18:09:51 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
-2026-12-24 18:09:51 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
-2026-12-24 18:09:51 INFO  MapTask:1024 - soft limit at 80530640
-2026-12-24 18:09:51 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
-2026-12-24 18:09:51 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
-2026-12-24 18:09:51 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
-2026-12-24 18:09:51 INFO  LocalJobRunner:634 - 
-2026-12-24 18:09:51 INFO  MapTask:1487 - Starting flush of map output
-2026-12-24 18:09:51 INFO  MapTask:1509 - Spilling map output
-2026-12-24 18:09:51 INFO  MapTask:1510 - bufstart = 0; bufend = 7501497; bufvoid = 100663296
-2026-12-24 18:09:51 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865504(95462016); length = 1300317/6291456
-2026-12-24 18:09:51 INFO  MapTask:1710 - Finished spill 0
-2026-12-24 18:09:51 INFO  Task:1244 - Task:attempt_local418061523_0001_m_000009_0 is done. And is in the process of committing
-2026-12-24 18:09:51 INFO  LocalJobRunner:634 - map
-2026-12-24 18:09:51 INFO  Task:1380 - Task 'attempt_local418061523_0001_m_000009_0' done.
-2026-12-24 18:09:51 INFO  Task:1276 - Final Counters for attempt_local418061523_0001_m_000009_0: Counters: 26
+		Bytes Read=19369984
+2026-12-25 14:00:26 INFO  LocalJobRunner:277 - Finishing task: attempt_local783908344_0001_m_000008_0
+2026-12-25 14:00:26 INFO  LocalJobRunner:252 - Starting task: attempt_local783908344_0001_m_000010_0
+2026-12-25 14:00:26 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:26 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:26 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:26 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
+2026-12-25 14:00:26 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:167772160+16777216
+2026-12-25 14:00:26 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
+2026-12-25 14:00:26 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
+2026-12-25 14:00:26 INFO  MapTask:1024 - soft limit at 80530640
+2026-12-25 14:00:26 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
+2026-12-25 14:00:26 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
+2026-12-25 14:00:26 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+2026-12-25 14:00:26 INFO  LocalJobRunner:634 - 
+2026-12-25 14:00:26 INFO  MapTask:1487 - Starting flush of map output
+2026-12-25 14:00:26 INFO  MapTask:1509 - Spilling map output
+2026-12-25 14:00:26 INFO  MapTask:1510 - bufstart = 0; bufend = 7503902; bufvoid = 100663296
+2026-12-25 14:00:26 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865276(95461104); length = 1300545/6291456
+2026-12-25 14:00:26 INFO  MapTask:1710 - Finished spill 0
+2026-12-25 14:00:26 INFO  Task:1244 - Task:attempt_local783908344_0001_m_000009_0 is done. And is in the process of committing
+2026-12-25 14:00:26 INFO  LocalJobRunner:634 - map
+2026-12-25 14:00:26 INFO  Task:1380 - Task 'attempt_local783908344_0001_m_000009_0' done.
+2026-12-25 14:00:26 INFO  Task:1276 - Final Counters for attempt_local783908344_0001_m_000009_0: Counters: 26
 	File System Counters
-		FILE: Number of bytes read=23791
-		FILE: Number of bytes written=734358
+		FILE: Number of bytes read=23781
+		FILE: Number of bytes written=734348
 		FILE: Number of read operations=0
 		FILE: Number of large read operations=0
 		FILE: Number of write operations=0
-		HDFS: Number of bytes read=176959488
+		HDFS: Number of bytes read=179220480
 		HDFS: Number of bytes written=0
 		HDFS: Number of read operations=24
 		HDFS: Number of large read operations=0
 		HDFS: Number of write operations=2
 		HDFS: Number of bytes read erasure-coded=0
 	Map-Reduce Framework
-		Map input records=326711
-		Map output records=325080
-		Map output bytes=7501497
+		Map input records=326707
+		Map output records=325137
+		Map output bytes=7503902
 		Map output materialized bytes=165
 		Input split bytes=102
-		Combine input records=325080
+		Combine input records=325137
 		Combine output records=5
 		Spilled Records=5
 		Failed Shuffles=0
 		Merged Map outputs=0
-		GC time elapsed (ms)=99
+		GC time elapsed (ms)=119
 		Total committed heap usage (bytes)=1064828928
 	EventStats
-		MalformedRecords=1631
-		ValidRecords=325080
+		MalformedRecords=1570
+		ValidRecords=325137
 	File Input Format Counters 
-		Bytes Read=18538496
-2026-12-24 18:09:51 INFO  LocalJobRunner:277 - Finishing task: attempt_local418061523_0001_m_000009_0
-2026-12-24 18:09:51 INFO  LocalJobRunner:252 - Starting task: attempt_local418061523_0001_m_000011_0
-2026-12-24 18:09:51 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:51 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:51 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:51 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
-2026-12-24 18:09:51 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:184549376+16777216
-2026-12-24 18:09:51 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
-2026-12-24 18:09:51 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
-2026-12-24 18:09:51 INFO  MapTask:1024 - soft limit at 80530640
-2026-12-24 18:09:51 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
-2026-12-24 18:09:51 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
-2026-12-24 18:09:51 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 
-2026-12-24 18:09:52 INFO  MapTask:1487 - Starting flush of map output
-2026-12-24 18:09:52 INFO  MapTask:1509 - Spilling map output
-2026-12-24 18:09:52 INFO  MapTask:1510 - bufstart = 0; bufend = 7501046; bufvoid = 100663296
-2026-12-24 18:09:52 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865688(95462752); length = 1300133/6291456
-2026-12-24 18:09:52 INFO  MapTask:1710 - Finished spill 0
-2026-12-24 18:09:52 INFO  Task:1244 - Task:attempt_local418061523_0001_m_000010_0 is done. And is in the process of committing
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - map
-2026-12-24 18:09:52 INFO  Task:1380 - Task 'attempt_local418061523_0001_m_000010_0' done.
-2026-12-24 18:09:52 INFO  Task:1276 - Final Counters for attempt_local418061523_0001_m_000010_0: Counters: 26
+		Bytes Read=19566592
+2026-12-25 14:00:26 INFO  LocalJobRunner:277 - Finishing task: attempt_local783908344_0001_m_000009_0
+2026-12-25 14:00:26 INFO  LocalJobRunner:252 - Starting task: attempt_local783908344_0001_m_000011_0
+2026-12-25 14:00:26 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:26 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:26 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:26 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
+2026-12-25 14:00:26 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:184549376+16777216
+2026-12-25 14:00:26 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
+2026-12-25 14:00:26 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
+2026-12-25 14:00:26 INFO  MapTask:1024 - soft limit at 80530640
+2026-12-25 14:00:26 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
+2026-12-25 14:00:26 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
+2026-12-25 14:00:26 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+2026-12-25 14:00:26 INFO  LocalJobRunner:634 - 
+2026-12-25 14:00:26 INFO  MapTask:1487 - Starting flush of map output
+2026-12-25 14:00:26 INFO  MapTask:1509 - Spilling map output
+2026-12-25 14:00:26 INFO  MapTask:1510 - bufstart = 0; bufend = 7501842; bufvoid = 100663296
+2026-12-25 14:00:26 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865228(95460912); length = 1300593/6291456
+2026-12-25 14:00:26 INFO  MapTask:1710 - Finished spill 0
+2026-12-25 14:00:26 INFO  Task:1244 - Task:attempt_local783908344_0001_m_000010_0 is done. And is in the process of committing
+2026-12-25 14:00:26 INFO  LocalJobRunner:634 - map
+2026-12-25 14:00:26 INFO  Task:1380 - Task 'attempt_local783908344_0001_m_000010_0' done.
+2026-12-25 14:00:26 INFO  Task:1276 - Final Counters for attempt_local783908344_0001_m_000010_0: Counters: 26
 	File System Counters
-		FILE: Number of bytes read=24120
-		FILE: Number of bytes written=734675
+		FILE: Number of bytes read=24110
+		FILE: Number of bytes written=734665
 		FILE: Number of read operations=0
 		FILE: Number of large read operations=0
 		FILE: Number of write operations=0
-		HDFS: Number of bytes read=197795840
+		HDFS: Number of bytes read=195047424
 		HDFS: Number of bytes written=0
 		HDFS: Number of read operations=26
 		HDFS: Number of large read operations=0
 		HDFS: Number of write operations=2
 		HDFS: Number of bytes read erasure-coded=0
 	Map-Reduce Framework
-		Map input records=326721
-		Map output records=325034
-		Map output bytes=7501046
+		Map input records=326740
+		Map output records=325149
+		Map output bytes=7501842
 		Map output materialized bytes=165
 		Input split bytes=102
-		Combine input records=325034
+		Combine input records=325149
 		Combine output records=5
 		Spilled Records=5
 		Failed Shuffles=0
 		Merged Map outputs=0
-		GC time elapsed (ms)=106
-		Total committed heap usage (bytes)=1065353216
+		GC time elapsed (ms)=133
+		Total committed heap usage (bytes)=1064828928
 	EventStats
-		MalformedRecords=1687
-		ValidRecords=325034
+		MalformedRecords=1591
+		ValidRecords=325149
 	File Input Format Counters 
-		Bytes Read=20303872
-2026-12-24 18:09:52 INFO  LocalJobRunner:277 - Finishing task: attempt_local418061523_0001_m_000010_0
-2026-12-24 18:09:52 INFO  LocalJobRunner:252 - Starting task: attempt_local418061523_0001_m_000012_0
-2026-12-24 18:09:52 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:52 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:52 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:52 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
-2026-12-24 18:09:52 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:201326592+13673448
-2026-12-24 18:09:52 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
-2026-12-24 18:09:52 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
-2026-12-24 18:09:52 INFO  MapTask:1024 - soft limit at 80530640
-2026-12-24 18:09:52 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
-2026-12-24 18:09:52 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
-2026-12-24 18:09:52 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 
-2026-12-24 18:09:52 INFO  MapTask:1487 - Starting flush of map output
-2026-12-24 18:09:52 INFO  MapTask:1509 - Spilling map output
-2026-12-24 18:09:52 INFO  MapTask:1510 - bufstart = 0; bufend = 7502074; bufvoid = 100663296
-2026-12-24 18:09:52 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865420(95461680); length = 1300401/6291456
-2026-12-24 18:09:52 INFO  MapTask:1710 - Finished spill 0
-2026-12-24 18:09:52 INFO  Task:1244 - Task:attempt_local418061523_0001_m_000011_0 is done. And is in the process of committing
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - map
-2026-12-24 18:09:52 INFO  Task:1380 - Task 'attempt_local418061523_0001_m_000011_0' done.
-2026-12-24 18:09:52 INFO  Task:1276 - Final Counters for attempt_local418061523_0001_m_000011_0: Counters: 26
+		Bytes Read=19177472
+2026-12-25 14:00:26 INFO  LocalJobRunner:277 - Finishing task: attempt_local783908344_0001_m_000010_0
+2026-12-25 14:00:26 INFO  LocalJobRunner:252 - Starting task: attempt_local783908344_0001_m_000012_0
+2026-12-25 14:00:26 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:26 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:26 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:26 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
+2026-12-25 14:00:26 INFO  MapTask:769 - Processing split: hdfs://namenode:9000/input/events.csv:201326592+13673453
+2026-12-25 14:00:26 INFO  MapTask:1230 - (EQUATOR) 0 kvi 25165820(100663280)
+2026-12-25 14:00:26 INFO  MapTask:1023 - mapreduce.task.io.sort.mb: 96
+2026-12-25 14:00:26 INFO  MapTask:1024 - soft limit at 80530640
+2026-12-25 14:00:26 INFO  MapTask:1025 - bufstart = 0; bufvoid = 100663296
+2026-12-25 14:00:26 INFO  MapTask:1026 - kvstart = 25165820; length = 6291456
+2026-12-25 14:00:26 INFO  MapTask:410 - Map output collector class = org.apache.hadoop.mapred.MapTask$MapOutputBuffer
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 
+2026-12-25 14:00:27 INFO  MapTask:1487 - Starting flush of map output
+2026-12-25 14:00:27 INFO  MapTask:1509 - Spilling map output
+2026-12-25 14:00:27 INFO  MapTask:1510 - bufstart = 0; bufend = 7500249; bufvoid = 100663296
+2026-12-25 14:00:27 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 23865432(95461728); length = 1300389/6291456
+2026-12-25 14:00:27 INFO  MapTask:1710 - Finished spill 0
+2026-12-25 14:00:27 INFO  Task:1244 - Task:attempt_local783908344_0001_m_000011_0 is done. And is in the process of committing
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - map
+2026-12-25 14:00:27 INFO  Task:1380 - Task 'attempt_local783908344_0001_m_000011_0' done.
+2026-12-25 14:00:27 INFO  Task:1276 - Final Counters for attempt_local783908344_0001_m_000011_0: Counters: 26
 	File System Counters
-		FILE: Number of bytes read=24449
-		FILE: Number of bytes written=734992
+		FILE: Number of bytes read=24439
+		FILE: Number of bytes written=734982
 		FILE: Number of read operations=0
 		FILE: Number of large read operations=0
 		FILE: Number of write operations=0
-		HDFS: Number of bytes read=208678912
+		HDFS: Number of bytes read=211177472
 		HDFS: Number of bytes written=0
 		HDFS: Number of read operations=28
 		HDFS: Number of large read operations=0
 		HDFS: Number of write operations=2
 		HDFS: Number of bytes read erasure-coded=0
 	Map-Reduce Framework
-		Map input records=326730
-		Map output records=325101
-		Map output bytes=7502074
+		Map input records=326757
+		Map output records=325098
+		Map output bytes=7500249
 		Map output materialized bytes=165
 		Input split bytes=102
-		Combine input records=325101
+		Combine input records=325098
 		Combine output records=5
 		Spilled Records=5
 		Failed Shuffles=0
 		Merged Map outputs=0
-		GC time elapsed (ms)=128
+		GC time elapsed (ms)=134
 		Total committed heap usage (bytes)=1065877504
 	EventStats
-		MalformedRecords=1629
-		ValidRecords=325101
+		MalformedRecords=1659
+		ValidRecords=325098
 	File Input Format Counters 
-		Bytes Read=18378752
-2026-12-24 18:09:52 INFO  LocalJobRunner:277 - Finishing task: attempt_local418061523_0001_m_000011_0
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 
-2026-12-24 18:09:52 INFO  MapTask:1487 - Starting flush of map output
-2026-12-24 18:09:52 INFO  MapTask:1509 - Spilling map output
-2026-12-24 18:09:52 INFO  MapTask:1510 - bufstart = 0; bufend = 6114050; bufvoid = 100663296
-2026-12-24 18:09:52 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 24106156(96424624); length = 1059665/6291456
-2026-12-24 18:09:52 INFO  MapTask:1710 - Finished spill 0
-2026-12-24 18:09:52 INFO  Task:1244 - Task:attempt_local418061523_0001_m_000012_0 is done. And is in the process of committing
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - map
-2026-12-24 18:09:52 INFO  Task:1380 - Task 'attempt_local418061523_0001_m_000012_0' done.
-2026-12-24 18:09:52 INFO  Task:1276 - Final Counters for attempt_local418061523_0001_m_000012_0: Counters: 26
+		Bytes Read=18685952
+2026-12-25 14:00:27 INFO  LocalJobRunner:277 - Finishing task: attempt_local783908344_0001_m_000011_0
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 
+2026-12-25 14:00:27 INFO  MapTask:1487 - Starting flush of map output
+2026-12-25 14:00:27 INFO  MapTask:1509 - Spilling map output
+2026-12-25 14:00:27 INFO  MapTask:1510 - bufstart = 0; bufend = 6113265; bufvoid = 100663296
+2026-12-25 14:00:27 INFO  MapTask:1512 - kvstart = 25165820(100663280); kvend = 24106240(96424960); length = 1059581/6291456
+2026-12-25 14:00:27 INFO  MapTask:1710 - Finished spill 0
+2026-12-25 14:00:27 INFO  Task:1244 - Task:attempt_local783908344_0001_m_000012_0 is done. And is in the process of committing
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - map
+2026-12-25 14:00:27 INFO  Task:1380 - Task 'attempt_local783908344_0001_m_000012_0' done.
+2026-12-25 14:00:27 INFO  Task:1276 - Final Counters for attempt_local783908344_0001_m_000012_0: Counters: 26
 	File System Counters
-		FILE: Number of bytes read=24449
-		FILE: Number of bytes written=735309
+		FILE: Number of bytes read=24439
+		FILE: Number of bytes written=735299
 		FILE: Number of read operations=0
 		FILE: Number of large read operations=0
 		FILE: Number of write operations=0
-		HDFS: Number of bytes read=215049192
+		HDFS: Number of bytes read=215049197
 		HDFS: Number of bytes written=0
 		HDFS: Number of read operations=29
 		HDFS: Number of large read operations=0
 		HDFS: Number of write operations=2
 		HDFS: Number of bytes read erasure-coded=0
 	Map-Reduce Framework
-		Map input records=266252
-		Map output records=264917
-		Map output bytes=6114050
+		Map input records=266268
+		Map output records=264896
+		Map output bytes=6113265
 		Map output materialized bytes=165
 		Input split bytes=102
-		Combine input records=264917
+		Combine input records=264896
 		Combine output records=5
 		Spilled Records=5
 		Failed Shuffles=0
 		Merged Map outputs=0
-		GC time elapsed (ms)=53
-		Total committed heap usage (bytes)=1066401792
+		GC time elapsed (ms)=63
+		Total committed heap usage (bytes)=1065877504
 	EventStats
-		MalformedRecords=1335
-		ValidRecords=264917
+		MalformedRecords=1372
+		ValidRecords=264896
 	File Input Format Counters 
-		Bytes Read=14676968
-2026-12-24 18:09:52 INFO  LocalJobRunner:277 - Finishing task: attempt_local418061523_0001_m_000012_0
-2026-12-24 18:09:52 INFO  LocalJobRunner:486 - map task executor complete.
-2026-12-24 18:09:52 INFO  LocalJobRunner:478 - Waiting for reduce tasks
-2026-12-24 18:09:52 INFO  LocalJobRunner:330 - Starting task: attempt_local418061523_0001_r_000000_0
-2026-12-24 18:09:52 INFO  LocalJobRunner:330 - Starting task: attempt_local418061523_0001_r_000001_0
-2026-12-24 18:09:52 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:52 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:52 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:52 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:52 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:52 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:52 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
-2026-12-24 18:09:52 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
-2026-12-24 18:09:52 INFO  ReduceTask:363 - Using ShuffleConsumerPlugin: org.apache.hadoop.mapreduce.task.reduce.Shuffle@58d17e2c
-2026-12-24 18:09:52 INFO  ReduceTask:363 - Using ShuffleConsumerPlugin: org.apache.hadoop.mapreduce.task.reduce.Shuffle@55cc556a
-2026-12-24 18:09:52 WARN  MetricsSystemImpl:151 - JobTracker metrics system already initialized!
-2026-12-24 18:09:52 WARN  MetricsSystemImpl:151 - JobTracker metrics system already initialized!
-2026-12-24 18:09:52 INFO  MergeManagerImpl:208 - MergerManager: memoryLimit=746481216, maxSingleShuffleLimit=186620304, mergeThreshold=492677632, ioSortFactor=10, memToMemMergeOutputsThreshold=10
-2026-12-24 18:09:52 INFO  MergeManagerImpl:208 - MergerManager: memoryLimit=746481216, maxSingleShuffleLimit=186620304, mergeThreshold=492677632, ioSortFactor=10, memToMemMergeOutputsThreshold=10
-2026-12-24 18:09:52 INFO  EventFetcher:61 - attempt_local418061523_0001_r_000000_0 Thread started: EventFetcher for fetching Map Completion Events
-2026-12-24 18:09:52 INFO  EventFetcher:61 - attempt_local418061523_0001_r_000001_0 Thread started: EventFetcher for fetching Map Completion Events
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local418061523_0001_m_000009_0 decomp: 27 len: 31 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local418061523_0001_m_000009_0 decomp: 25 len: 29 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local418061523_0001_m_000009_0
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local418061523_0001_m_000009_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 1, commitMemory -> 0, usedMemory ->27
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 1, commitMemory -> 0, usedMemory ->25
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local418061523_0001_m_000003_0 decomp: 27 len: 31 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local418061523_0001_m_000003_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 2, commitMemory -> 27, usedMemory ->54
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local418061523_0001_m_000003_0 decomp: 25 len: 29 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local418061523_0001_m_000002_0 decomp: 27 len: 31 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local418061523_0001_m_000002_0
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local418061523_0001_m_000003_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 3, commitMemory -> 54, usedMemory ->81
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 2, commitMemory -> 25, usedMemory ->50
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local418061523_0001_m_000001_0 decomp: 27 len: 31 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local418061523_0001_m_000001_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 4, commitMemory -> 81, usedMemory ->108
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local418061523_0001_m_000002_0 decomp: 25 len: 29 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local418061523_0001_m_000008_0 decomp: 27 len: 31 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local418061523_0001_m_000002_0
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local418061523_0001_m_000008_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 5, commitMemory -> 108, usedMemory ->135
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 3, commitMemory -> 50, usedMemory ->75
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local418061523_0001_m_000007_0 decomp: 27 len: 31 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local418061523_0001_m_000007_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 6, commitMemory -> 135, usedMemory ->162
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local418061523_0001_m_000001_0 decomp: 25 len: 29 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local418061523_0001_m_000001_0
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local418061523_0001_m_000006_0 decomp: 27 len: 31 to MEMORY
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 4, commitMemory -> 75, usedMemory ->100
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local418061523_0001_m_000006_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 7, commitMemory -> 162, usedMemory ->189
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local418061523_0001_m_000008_0 decomp: 25 len: 29 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local418061523_0001_m_000008_0
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local418061523_0001_m_000000_0 decomp: 27 len: 31 to MEMORY
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 5, commitMemory -> 100, usedMemory ->125
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local418061523_0001_m_000000_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 8, commitMemory -> 189, usedMemory ->216
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local418061523_0001_m_000007_0 decomp: 25 len: 29 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local418061523_0001_m_000007_0
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local418061523_0001_m_000005_0 decomp: 27 len: 31 to MEMORY
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 6, commitMemory -> 125, usedMemory ->150
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local418061523_0001_m_000005_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 9, commitMemory -> 216, usedMemory ->243
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local418061523_0001_m_000006_0 decomp: 25 len: 29 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local418061523_0001_m_000006_0
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local418061523_0001_m_000012_0 decomp: 27 len: 31 to MEMORY
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 7, commitMemory -> 150, usedMemory ->175
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local418061523_0001_m_000012_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 10, commitMemory -> 243, usedMemory ->270
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local418061523_0001_m_000000_0 decomp: 25 len: 29 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local418061523_0001_m_000000_0
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local418061523_0001_m_000011_0 decomp: 27 len: 31 to MEMORY
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 8, commitMemory -> 175, usedMemory ->200
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local418061523_0001_m_000011_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 11, commitMemory -> 270, usedMemory ->297
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local418061523_0001_m_000005_0 decomp: 25 len: 29 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local418061523_0001_m_000010_0 decomp: 27 len: 31 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local418061523_0001_m_000005_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 9, commitMemory -> 200, usedMemory ->225
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local418061523_0001_m_000010_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 12, commitMemory -> 297, usedMemory ->324
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local418061523_0001_m_000012_0 decomp: 25 len: 29 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local418061523_0001_m_000004_0 decomp: 27 len: 31 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local418061523_0001_m_000012_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 10, commitMemory -> 225, usedMemory ->250
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local418061523_0001_m_000004_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 13, commitMemory -> 324, usedMemory ->351
-2026-12-24 18:09:52 INFO  EventFetcher:76 - EventFetcher is interrupted.. Returning
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local418061523_0001_m_000011_0 decomp: 25 len: 29 to MEMORY
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 13 / 13 copied.
-2026-12-24 18:09:52 INFO  MergeManagerImpl:699 - finalMerge called with 13 in-memory map-outputs and 0 on-disk map-outputs
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local418061523_0001_m_000011_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 11, commitMemory -> 250, usedMemory ->275
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local418061523_0001_m_000010_0 decomp: 25 len: 29 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local418061523_0001_m_000010_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 12, commitMemory -> 275, usedMemory ->300
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local418061523_0001_m_000004_0 decomp: 25 len: 29 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local418061523_0001_m_000004_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 13, commitMemory -> 300, usedMemory ->325
-2026-12-24 18:09:52 INFO  EventFetcher:76 - EventFetcher is interrupted.. Returning
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 13 / 13 copied.
-2026-12-24 18:09:52 INFO  MergeManagerImpl:699 - finalMerge called with 13 in-memory map-outputs and 0 on-disk map-outputs
-2026-12-24 18:09:52 INFO  Merger:607 - Merging 13 sorted segments
-2026-12-24 18:09:52 INFO  Merger:706 - Down to the last merge-pass, with 13 segments left of total size: 234 bytes
-2026-12-24 18:09:52 INFO  Merger:607 - Merging 13 sorted segments
-2026-12-24 18:09:52 INFO  Merger:706 - Down to the last merge-pass, with 13 segments left of total size: 234 bytes
-2026-12-24 18:09:52 INFO  MergeManagerImpl:768 - Merged 13 segments, 351 bytes to disk to satisfy reduce memory limit
-2026-12-24 18:09:52 INFO  MergeManagerImpl:768 - Merged 13 segments, 325 bytes to disk to satisfy reduce memory limit
-2026-12-24 18:09:52 INFO  MergeManagerImpl:798 - Merging 1 files, 331 bytes from disk
-2026-12-24 18:09:52 INFO  MergeManagerImpl:798 - Merging 1 files, 305 bytes from disk
-2026-12-24 18:09:52 INFO  MergeManagerImpl:813 - Merging 0 segments, 0 bytes from memory into reduce
-2026-12-24 18:09:52 INFO  MergeManagerImpl:813 - Merging 0 segments, 0 bytes from memory into reduce
-2026-12-24 18:09:52 INFO  Merger:607 - Merging 1 sorted segments
-2026-12-24 18:09:52 INFO  Merger:607 - Merging 1 sorted segments
-2026-12-24 18:09:52 INFO  Merger:706 - Down to the last merge-pass, with 1 segments left of total size: 294 bytes
-2026-12-24 18:09:52 INFO  Merger:706 - Down to the last merge-pass, with 1 segments left of total size: 318 bytes
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 13 / 13 copied.
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 13 / 13 copied.
-2026-12-24 18:09:52 INFO  Job:1754 -  map 100% reduce 0%
-2026-12-24 18:09:52 INFO  deprecation:1462 - mapred.skip.on is deprecated. Instead, use mapreduce.job.skiprecords
-2026-12-24 18:09:52 INFO  Task:1244 - Task:attempt_local418061523_0001_r_000001_0 is done. And is in the process of committing
-2026-12-24 18:09:52 INFO  Task:1244 - Task:attempt_local418061523_0001_r_000000_0 is done. And is in the process of committing
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 13 / 13 copied.
-2026-12-24 18:09:52 INFO  Task:1421 - Task attempt_local418061523_0001_r_000000_0 is allowed to commit now
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 13 / 13 copied.
-2026-12-24 18:09:52 INFO  Task:1421 - Task attempt_local418061523_0001_r_000001_0 is allowed to commit now
-2026-12-24 18:09:52 INFO  FileOutputCommitter:609 - Saved output of task 'attempt_local418061523_0001_r_000000_0' to hdfs://namenode:9000/output/with-combiner
-2026-12-24 18:09:52 INFO  FileOutputCommitter:609 - Saved output of task 'attempt_local418061523_0001_r_000001_0' to hdfs://namenode:9000/output/with-combiner
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - reduce > reduce
-2026-12-24 18:09:52 INFO  Task:1380 - Task 'attempt_local418061523_0001_r_000000_0' done.
-2026-12-24 18:09:52 INFO  Task:1276 - Final Counters for attempt_local418061523_0001_r_000000_0: Counters: 30
+		Bytes Read=15152109
+2026-12-25 14:00:27 INFO  LocalJobRunner:277 - Finishing task: attempt_local783908344_0001_m_000012_0
+2026-12-25 14:00:27 INFO  LocalJobRunner:486 - map task executor complete.
+2026-12-25 14:00:27 INFO  LocalJobRunner:478 - Waiting for reduce tasks
+2026-12-25 14:00:27 INFO  LocalJobRunner:330 - Starting task: attempt_local783908344_0001_r_000001_0
+2026-12-25 14:00:27 INFO  LocalJobRunner:330 - Starting task: attempt_local783908344_0001_r_000000_0
+2026-12-25 14:00:27 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:27 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:27 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:27 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:27 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:27 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:27 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
+2026-12-25 14:00:27 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
+2026-12-25 14:00:27 INFO  ReduceTask:363 - Using ShuffleConsumerPlugin: org.apache.hadoop.mapreduce.task.reduce.Shuffle@c01b62d
+2026-12-25 14:00:27 INFO  ReduceTask:363 - Using ShuffleConsumerPlugin: org.apache.hadoop.mapreduce.task.reduce.Shuffle@3e1a16
+2026-12-25 14:00:27 WARN  MetricsSystemImpl:151 - JobTracker metrics system already initialized!
+2026-12-25 14:00:27 WARN  MetricsSystemImpl:151 - JobTracker metrics system already initialized!
+2026-12-25 14:00:27 INFO  MergeManagerImpl:208 - MergerManager: memoryLimit=746114240, maxSingleShuffleLimit=186528560, mergeThreshold=492435424, ioSortFactor=10, memToMemMergeOutputsThreshold=10
+2026-12-25 14:00:27 INFO  MergeManagerImpl:208 - MergerManager: memoryLimit=746114240, maxSingleShuffleLimit=186528560, mergeThreshold=492435424, ioSortFactor=10, memToMemMergeOutputsThreshold=10
+2026-12-25 14:00:27 INFO  EventFetcher:61 - attempt_local783908344_0001_r_000001_0 Thread started: EventFetcher for fetching Map Completion Events
+2026-12-25 14:00:27 INFO  EventFetcher:61 - attempt_local783908344_0001_r_000000_0 Thread started: EventFetcher for fetching Map Completion Events
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local783908344_0001_m_000010_0 decomp: 25 len: 29 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local783908344_0001_m_000010_0 decomp: 27 len: 31 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local783908344_0001_m_000010_0
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local783908344_0001_m_000010_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 1, commitMemory -> 0, usedMemory ->27
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 1, commitMemory -> 0, usedMemory ->25
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local783908344_0001_m_000003_0 decomp: 27 len: 31 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local783908344_0001_m_000003_0 decomp: 25 len: 29 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local783908344_0001_m_000003_0
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local783908344_0001_m_000003_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 2, commitMemory -> 27, usedMemory ->54
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 2, commitMemory -> 25, usedMemory ->50
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local783908344_0001_m_000004_0 decomp: 27 len: 31 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local783908344_0001_m_000004_0 decomp: 25 len: 29 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local783908344_0001_m_000004_0
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local783908344_0001_m_000004_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 3, commitMemory -> 54, usedMemory ->81
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 3, commitMemory -> 50, usedMemory ->75
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local783908344_0001_m_000002_0 decomp: 27 len: 31 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local783908344_0001_m_000002_0 decomp: 25 len: 29 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local783908344_0001_m_000002_0
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local783908344_0001_m_000002_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 4, commitMemory -> 81, usedMemory ->108
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 4, commitMemory -> 75, usedMemory ->100
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local783908344_0001_m_000008_0 decomp: 27 len: 31 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local783908344_0001_m_000008_0 decomp: 25 len: 29 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local783908344_0001_m_000008_0
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local783908344_0001_m_000008_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 5, commitMemory -> 108, usedMemory ->135
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 5, commitMemory -> 100, usedMemory ->125
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local783908344_0001_m_000009_0 decomp: 25 len: 29 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local783908344_0001_m_000009_0 decomp: 27 len: 31 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local783908344_0001_m_000009_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 6, commitMemory -> 125, usedMemory ->150
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local783908344_0001_m_000009_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 6, commitMemory -> 135, usedMemory ->162
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local783908344_0001_m_000000_0 decomp: 25 len: 29 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local783908344_0001_m_000000_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 7, commitMemory -> 150, usedMemory ->175
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local783908344_0001_m_000000_0 decomp: 27 len: 31 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local783908344_0001_m_000000_0
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local783908344_0001_m_000001_0 decomp: 25 len: 29 to MEMORY
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 7, commitMemory -> 162, usedMemory ->189
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local783908344_0001_m_000001_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 8, commitMemory -> 175, usedMemory ->200
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local783908344_0001_m_000001_0 decomp: 27 len: 31 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local783908344_0001_m_000007_0 decomp: 25 len: 29 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local783908344_0001_m_000007_0
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local783908344_0001_m_000001_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 9, commitMemory -> 200, usedMemory ->225
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 8, commitMemory -> 189, usedMemory ->216
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local783908344_0001_m_000005_0 decomp: 25 len: 29 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local783908344_0001_m_000005_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 10, commitMemory -> 225, usedMemory ->250
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local783908344_0001_m_000007_0 decomp: 27 len: 31 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local783908344_0001_m_000011_0 decomp: 25 len: 29 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local783908344_0001_m_000007_0
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local783908344_0001_m_000011_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 11, commitMemory -> 250, usedMemory ->275
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 9, commitMemory -> 216, usedMemory ->243
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local783908344_0001_m_000006_0 decomp: 25 len: 29 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local783908344_0001_m_000006_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 12, commitMemory -> 275, usedMemory ->300
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local783908344_0001_m_000005_0 decomp: 27 len: 31 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local783908344_0001_m_000005_0
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#2 about to shuffle output of map attempt_local783908344_0001_m_000012_0 decomp: 25 len: 29 to MEMORY
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 10, commitMemory -> 243, usedMemory ->270
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 25 bytes from map-output for attempt_local783908344_0001_m_000012_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 25, inMemoryMapOutputs.size() -> 13, commitMemory -> 300, usedMemory ->325
+2026-12-25 14:00:27 INFO  EventFetcher:76 - EventFetcher is interrupted.. Returning
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 13 / 13 copied.
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local783908344_0001_m_000011_0 decomp: 27 len: 31 to MEMORY
+2026-12-25 14:00:27 INFO  MergeManagerImpl:699 - finalMerge called with 13 in-memory map-outputs and 0 on-disk map-outputs
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local783908344_0001_m_000011_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 11, commitMemory -> 270, usedMemory ->297
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local783908344_0001_m_000006_0 decomp: 27 len: 31 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local783908344_0001_m_000006_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 12, commitMemory -> 297, usedMemory ->324
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#1 about to shuffle output of map attempt_local783908344_0001_m_000012_0 decomp: 27 len: 31 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 27 bytes from map-output for attempt_local783908344_0001_m_000012_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 27, inMemoryMapOutputs.size() -> 13, commitMemory -> 324, usedMemory ->351
+2026-12-25 14:00:27 INFO  EventFetcher:76 - EventFetcher is interrupted.. Returning
+2026-12-25 14:00:27 INFO  Merger:607 - Merging 13 sorted segments
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 13 / 13 copied.
+2026-12-25 14:00:27 INFO  Merger:706 - Down to the last merge-pass, with 13 segments left of total size: 234 bytes
+2026-12-25 14:00:27 INFO  MergeManagerImpl:699 - finalMerge called with 13 in-memory map-outputs and 0 on-disk map-outputs
+2026-12-25 14:00:27 INFO  MergeManagerImpl:768 - Merged 13 segments, 325 bytes to disk to satisfy reduce memory limit
+2026-12-25 14:00:27 INFO  MergeManagerImpl:798 - Merging 1 files, 305 bytes from disk
+2026-12-25 14:00:27 INFO  Merger:607 - Merging 13 sorted segments
+2026-12-25 14:00:27 INFO  Merger:706 - Down to the last merge-pass, with 13 segments left of total size: 234 bytes
+2026-12-25 14:00:27 INFO  MergeManagerImpl:813 - Merging 0 segments, 0 bytes from memory into reduce
+2026-12-25 14:00:27 INFO  Merger:607 - Merging 1 sorted segments
+2026-12-25 14:00:27 INFO  Merger:706 - Down to the last merge-pass, with 1 segments left of total size: 294 bytes
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 13 / 13 copied.
+2026-12-25 14:00:27 INFO  MergeManagerImpl:768 - Merged 13 segments, 351 bytes to disk to satisfy reduce memory limit
+2026-12-25 14:00:27 INFO  MergeManagerImpl:798 - Merging 1 files, 331 bytes from disk
+2026-12-25 14:00:27 INFO  MergeManagerImpl:813 - Merging 0 segments, 0 bytes from memory into reduce
+2026-12-25 14:00:27 INFO  Merger:607 - Merging 1 sorted segments
+2026-12-25 14:00:27 INFO  Merger:706 - Down to the last merge-pass, with 1 segments left of total size: 318 bytes
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 13 / 13 copied.
+2026-12-25 14:00:27 INFO  deprecation:1462 - mapred.skip.on is deprecated. Instead, use mapreduce.job.skiprecords
+2026-12-25 14:00:27 INFO  Task:1244 - Task:attempt_local783908344_0001_r_000000_0 is done. And is in the process of committing
+2026-12-25 14:00:27 INFO  Task:1244 - Task:attempt_local783908344_0001_r_000001_0 is done. And is in the process of committing
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 13 / 13 copied.
+2026-12-25 14:00:27 INFO  Task:1421 - Task attempt_local783908344_0001_r_000000_0 is allowed to commit now
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 13 / 13 copied.
+2026-12-25 14:00:27 INFO  Task:1421 - Task attempt_local783908344_0001_r_000001_0 is allowed to commit now
+2026-12-25 14:00:27 INFO  FileOutputCommitter:609 - Saved output of task 'attempt_local783908344_0001_r_000000_0' to hdfs://namenode:9000/output/with-combiner
+2026-12-25 14:00:27 INFO  FileOutputCommitter:609 - Saved output of task 'attempt_local783908344_0001_r_000001_0' to hdfs://namenode:9000/output/with-combiner
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - reduce > reduce
+2026-12-25 14:00:27 INFO  Task:1380 - Task 'attempt_local783908344_0001_r_000000_0' done.
+2026-12-25 14:00:27 INFO  Task:1276 - Final Counters for attempt_local783908344_0001_r_000000_0: Counters: 30
 	File System Counters
-		FILE: Number of bytes read=32950
-		FILE: Number of bytes written=735945
+		FILE: Number of bytes read=32940
+		FILE: Number of bytes written=735935
 		FILE: Number of read operations=0
 		FILE: Number of large read operations=0
 		FILE: Number of write operations=0
-		HDFS: Number of bytes read=215049192
+		HDFS: Number of bytes read=215049197
 		HDFS: Number of bytes written=72
 		HDFS: Number of read operations=39
 		HDFS: Number of large read operations=0
@@ -864,7 +863,7 @@
 		Failed Shuffles=0
 		Merged Map outputs=13
 		GC time elapsed (ms)=0
-		Total committed heap usage (bytes)=1066401792
+		Total committed heap usage (bytes)=1065877504
 	Shuffle Errors
 		BAD_ID=0
 		CONNECTION=0
@@ -874,18 +873,18 @@
 		WRONG_REDUCE=0
 	File Output Format Counters 
 		Bytes Written=39
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - reduce > reduce
-2026-12-24 18:09:52 INFO  LocalJobRunner:353 - Finishing task: attempt_local418061523_0001_r_000000_0
-2026-12-24 18:09:52 INFO  Task:1380 - Task 'attempt_local418061523_0001_r_000001_0' done.
-2026-12-24 18:09:52 INFO  LocalJobRunner:330 - Starting task: attempt_local418061523_0001_r_000002_0
-2026-12-24 18:09:52 INFO  Task:1276 - Final Counters for attempt_local418061523_0001_r_000001_0: Counters: 30
+2026-12-25 14:00:27 INFO  LocalJobRunner:353 - Finishing task: attempt_local783908344_0001_r_000000_0
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - reduce > reduce
+2026-12-25 14:00:27 INFO  LocalJobRunner:330 - Starting task: attempt_local783908344_0001_r_000002_0
+2026-12-25 14:00:27 INFO  Task:1380 - Task 'attempt_local783908344_0001_r_000001_0' done.
+2026-12-25 14:00:27 INFO  Task:1276 - Final Counters for attempt_local783908344_0001_r_000001_0: Counters: 30
 	File System Counters
-		FILE: Number of bytes read=32950
-		FILE: Number of bytes written=735945
+		FILE: Number of bytes read=32940
+		FILE: Number of bytes written=735935
 		FILE: Number of read operations=0
 		FILE: Number of large read operations=0
 		FILE: Number of write operations=0
-		HDFS: Number of bytes read=215049192
+		HDFS: Number of bytes read=215049197
 		HDFS: Number of bytes written=72
 		HDFS: Number of read operations=39
 		HDFS: Number of large read operations=0
@@ -903,7 +902,7 @@
 		Failed Shuffles=0
 		Merged Map outputs=13
 		GC time elapsed (ms)=0
-		Total committed heap usage (bytes)=1066401792
+		Total committed heap usage (bytes)=1065877504
 	Shuffle Errors
 		BAD_ID=0
 		CONNECTION=0
@@ -913,143 +912,189 @@
 		WRONG_REDUCE=0
 	File Output Format Counters 
 		Bytes Written=72
-2026-12-24 18:09:52 INFO  LocalJobRunner:353 - Finishing task: attempt_local418061523_0001_r_000001_0
-2026-12-24 18:09:52 INFO  LocalJobRunner:330 - Starting task: attempt_local418061523_0001_r_000003_0
-2026-12-24 18:09:52 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:52 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:52 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:52 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
-2026-12-24 18:09:52 INFO  ReduceTask:363 - Using ShuffleConsumerPlugin: org.apache.hadoop.mapreduce.task.reduce.Shuffle@8740529
-2026-12-24 18:09:52 WARN  MetricsSystemImpl:151 - JobTracker metrics system already initialized!
-2026-12-24 18:09:52 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:52 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:52 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:52 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
-2026-12-24 18:09:52 INFO  MergeManagerImpl:208 - MergerManager: memoryLimit=746481216, maxSingleShuffleLimit=186620304, mergeThreshold=492677632, ioSortFactor=10, memToMemMergeOutputsThreshold=10
-2026-12-24 18:09:52 INFO  ReduceTask:363 - Using ShuffleConsumerPlugin: org.apache.hadoop.mapreduce.task.reduce.Shuffle@677d3edc
-2026-12-24 18:09:52 WARN  MetricsSystemImpl:151 - JobTracker metrics system already initialized!
-2026-12-24 18:09:52 INFO  EventFetcher:61 - attempt_local418061523_0001_r_000002_0 Thread started: EventFetcher for fetching Map Completion Events
-2026-12-24 18:09:52 INFO  MergeManagerImpl:208 - MergerManager: memoryLimit=746481216, maxSingleShuffleLimit=186620304, mergeThreshold=492677632, ioSortFactor=10, memToMemMergeOutputsThreshold=10
-2026-12-24 18:09:52 INFO  EventFetcher:61 - attempt_local418061523_0001_r_000003_0 Thread started: EventFetcher for fetching Map Completion Events
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local418061523_0001_m_000009_0 decomp: 29 len: 33 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local418061523_0001_m_000009_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 1, commitMemory -> 0, usedMemory ->29
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local418061523_0001_m_000009_0 decomp: 56 len: 60 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local418061523_0001_m_000003_0 decomp: 29 len: 33 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local418061523_0001_m_000003_0
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local418061523_0001_m_000009_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 2, commitMemory -> 29, usedMemory ->58
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 1, commitMemory -> 0, usedMemory ->56
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local418061523_0001_m_000003_0 decomp: 56 len: 60 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local418061523_0001_m_000002_0 decomp: 29 len: 33 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local418061523_0001_m_000003_0
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local418061523_0001_m_000002_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 2, commitMemory -> 56, usedMemory ->112
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 3, commitMemory -> 58, usedMemory ->87
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local418061523_0001_m_000002_0 decomp: 56 len: 60 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local418061523_0001_m_000001_0 decomp: 29 len: 33 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local418061523_0001_m_000002_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 3, commitMemory -> 112, usedMemory ->168
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local418061523_0001_m_000001_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 4, commitMemory -> 87, usedMemory ->116
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local418061523_0001_m_000001_0 decomp: 56 len: 60 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local418061523_0001_m_000001_0
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local418061523_0001_m_000008_0 decomp: 29 len: 33 to MEMORY
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 4, commitMemory -> 168, usedMemory ->224
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local418061523_0001_m_000008_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 5, commitMemory -> 116, usedMemory ->145
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local418061523_0001_m_000008_0 decomp: 56 len: 60 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local418061523_0001_m_000008_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 5, commitMemory -> 224, usedMemory ->280
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local418061523_0001_m_000007_0 decomp: 29 len: 33 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local418061523_0001_m_000007_0
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local418061523_0001_m_000007_0 decomp: 56 len: 60 to MEMORY
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 6, commitMemory -> 145, usedMemory ->174
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local418061523_0001_m_000007_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 6, commitMemory -> 280, usedMemory ->336
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local418061523_0001_m_000006_0 decomp: 29 len: 33 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local418061523_0001_m_000006_0 decomp: 56 len: 60 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local418061523_0001_m_000006_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 7, commitMemory -> 174, usedMemory ->203
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local418061523_0001_m_000006_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 7, commitMemory -> 336, usedMemory ->392
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local418061523_0001_m_000000_0 decomp: 29 len: 33 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local418061523_0001_m_000000_0 decomp: 56 len: 60 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local418061523_0001_m_000000_0
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local418061523_0001_m_000000_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 8, commitMemory -> 203, usedMemory ->232
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 8, commitMemory -> 392, usedMemory ->448
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local418061523_0001_m_000005_0 decomp: 56 len: 60 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local418061523_0001_m_000005_0 decomp: 29 len: 33 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local418061523_0001_m_000005_0
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local418061523_0001_m_000005_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 9, commitMemory -> 448, usedMemory ->504
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 9, commitMemory -> 232, usedMemory ->261
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local418061523_0001_m_000012_0 decomp: 29 len: 33 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local418061523_0001_m_000012_0 decomp: 56 len: 60 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local418061523_0001_m_000012_0
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local418061523_0001_m_000012_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 10, commitMemory -> 504, usedMemory ->560
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 10, commitMemory -> 261, usedMemory ->290
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local418061523_0001_m_000011_0 decomp: 56 len: 60 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local418061523_0001_m_000011_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 11, commitMemory -> 560, usedMemory ->616
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local418061523_0001_m_000011_0 decomp: 29 len: 33 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local418061523_0001_m_000011_0
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local418061523_0001_m_000010_0 decomp: 56 len: 60 to MEMORY
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 11, commitMemory -> 290, usedMemory ->319
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local418061523_0001_m_000010_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 12, commitMemory -> 616, usedMemory ->672
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local418061523_0001_m_000010_0 decomp: 29 len: 33 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local418061523_0001_m_000004_0 decomp: 56 len: 60 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local418061523_0001_m_000004_0
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local418061523_0001_m_000010_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 13, commitMemory -> 672, usedMemory ->728
-2026-12-24 18:09:52 INFO  EventFetcher:76 - EventFetcher is interrupted.. Returning
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 12, commitMemory -> 319, usedMemory ->348
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 13 / 13 copied.
-2026-12-24 18:09:52 INFO  MergeManagerImpl:699 - finalMerge called with 13 in-memory map-outputs and 0 on-disk map-outputs
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local418061523_0001_m_000004_0 decomp: 29 len: 33 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local418061523_0001_m_000004_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 13, commitMemory -> 348, usedMemory ->377
-2026-12-24 18:09:52 INFO  Merger:607 - Merging 13 sorted segments
-2026-12-24 18:09:52 INFO  EventFetcher:76 - EventFetcher is interrupted.. Returning
-2026-12-24 18:09:52 INFO  Merger:706 - Down to the last merge-pass, with 13 segments left of total size: 546 bytes
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 13 / 13 copied.
-2026-12-24 18:09:52 INFO  MergeManagerImpl:699 - finalMerge called with 13 in-memory map-outputs and 0 on-disk map-outputs
-2026-12-24 18:09:52 INFO  MergeManagerImpl:768 - Merged 13 segments, 728 bytes to disk to satisfy reduce memory limit
-2026-12-24 18:09:52 INFO  Merger:607 - Merging 13 sorted segments
-2026-12-24 18:09:52 INFO  MergeManagerImpl:798 - Merging 1 files, 708 bytes from disk
-2026-12-24 18:09:52 INFO  Merger:706 - Down to the last merge-pass, with 13 segments left of total size: 234 bytes
-2026-12-24 18:09:52 INFO  MergeManagerImpl:813 - Merging 0 segments, 0 bytes from memory into reduce
-2026-12-24 18:09:52 INFO  Merger:607 - Merging 1 sorted segments
-2026-12-24 18:09:52 INFO  Merger:706 - Down to the last merge-pass, with 1 segments left of total size: 690 bytes
-2026-12-24 18:09:52 INFO  MergeManagerImpl:768 - Merged 13 segments, 377 bytes to disk to satisfy reduce memory limit
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 13 / 13 copied.
-2026-12-24 18:09:52 INFO  MergeManagerImpl:798 - Merging 1 files, 357 bytes from disk
-2026-12-24 18:09:52 INFO  MergeManagerImpl:813 - Merging 0 segments, 0 bytes from memory into reduce
-2026-12-24 18:09:52 INFO  Merger:607 - Merging 1 sorted segments
-2026-12-24 18:09:52 INFO  Merger:706 - Down to the last merge-pass, with 1 segments left of total size: 342 bytes
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 13 / 13 copied.
-2026-12-24 18:09:52 INFO  Task:1244 - Task:attempt_local418061523_0001_r_000003_0 is done. And is in the process of committing
-2026-12-24 18:09:52 INFO  Task:1244 - Task:attempt_local418061523_0001_r_000002_0 is done. And is in the process of committing
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 13 / 13 copied.
-2026-12-24 18:09:52 INFO  Task:1421 - Task attempt_local418061523_0001_r_000003_0 is allowed to commit now
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 13 / 13 copied.
-2026-12-24 18:09:52 INFO  Task:1421 - Task attempt_local418061523_0001_r_000002_0 is allowed to commit now
-2026-12-24 18:09:52 INFO  FileOutputCommitter:609 - Saved output of task 'attempt_local418061523_0001_r_000003_0' to hdfs://namenode:9000/output/with-combiner
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - reduce > reduce
-2026-12-24 18:09:52 INFO  FileOutputCommitter:609 - Saved output of task 'attempt_local418061523_0001_r_000002_0' to hdfs://namenode:9000/output/with-combiner
-2026-12-24 18:09:52 INFO  Task:1380 - Task 'attempt_local418061523_0001_r_000003_0' done.
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - reduce > reduce
-2026-12-24 18:09:52 INFO  Task:1276 - Final Counters for attempt_local418061523_0001_r_000003_0: Counters: 30
+2026-12-25 14:00:27 INFO  LocalJobRunner:353 - Finishing task: attempt_local783908344_0001_r_000001_0
+2026-12-25 14:00:27 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:27 INFO  LocalJobRunner:330 - Starting task: attempt_local783908344_0001_r_000003_0
+2026-12-25 14:00:27 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:27 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:27 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
+2026-12-25 14:00:27 INFO  ReduceTask:363 - Using ShuffleConsumerPlugin: org.apache.hadoop.mapreduce.task.reduce.Shuffle@20b10906
+2026-12-25 14:00:27 WARN  MetricsSystemImpl:151 - JobTracker metrics system already initialized!
+2026-12-25 14:00:27 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:27 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:27 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:27 INFO  MergeManagerImpl:208 - MergerManager: memoryLimit=746114240, maxSingleShuffleLimit=186528560, mergeThreshold=492435424, ioSortFactor=10, memToMemMergeOutputsThreshold=10
+2026-12-25 14:00:27 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
+2026-12-25 14:00:27 INFO  EventFetcher:61 - attempt_local783908344_0001_r_000002_0 Thread started: EventFetcher for fetching Map Completion Events
+2026-12-25 14:00:27 INFO  ReduceTask:363 - Using ShuffleConsumerPlugin: org.apache.hadoop.mapreduce.task.reduce.Shuffle@64f311f4
+2026-12-25 14:00:27 WARN  MetricsSystemImpl:151 - JobTracker metrics system already initialized!
+2026-12-25 14:00:27 INFO  MergeManagerImpl:208 - MergerManager: memoryLimit=746114240, maxSingleShuffleLimit=186528560, mergeThreshold=492435424, ioSortFactor=10, memToMemMergeOutputsThreshold=10
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local783908344_0001_m_000010_0 decomp: 29 len: 33 to MEMORY
+2026-12-25 14:00:27 INFO  EventFetcher:61 - attempt_local783908344_0001_r_000003_0 Thread started: EventFetcher for fetching Map Completion Events
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local783908344_0001_m_000010_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 1, commitMemory -> 0, usedMemory ->29
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local783908344_0001_m_000010_0 decomp: 56 len: 60 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local783908344_0001_m_000003_0 decomp: 29 len: 33 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local783908344_0001_m_000010_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 1, commitMemory -> 0, usedMemory ->56
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local783908344_0001_m_000003_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 2, commitMemory -> 29, usedMemory ->58
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local783908344_0001_m_000003_0 decomp: 56 len: 60 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local783908344_0001_m_000003_0
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local783908344_0001_m_000004_0 decomp: 29 len: 33 to MEMORY
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 2, commitMemory -> 56, usedMemory ->112
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local783908344_0001_m_000004_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 3, commitMemory -> 58, usedMemory ->87
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local783908344_0001_m_000004_0 decomp: 56 len: 60 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local783908344_0001_m_000004_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 3, commitMemory -> 112, usedMemory ->168
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local783908344_0001_m_000002_0 decomp: 29 len: 33 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local783908344_0001_m_000002_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 4, commitMemory -> 87, usedMemory ->116
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local783908344_0001_m_000002_0 decomp: 56 len: 60 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local783908344_0001_m_000002_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 4, commitMemory -> 168, usedMemory ->224
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local783908344_0001_m_000008_0 decomp: 29 len: 33 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local783908344_0001_m_000008_0
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local783908344_0001_m_000008_0 decomp: 56 len: 60 to MEMORY
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 5, commitMemory -> 116, usedMemory ->145
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local783908344_0001_m_000008_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 5, commitMemory -> 224, usedMemory ->280
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local783908344_0001_m_000009_0 decomp: 29 len: 33 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local783908344_0001_m_000009_0 decomp: 56 len: 60 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local783908344_0001_m_000009_0
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local783908344_0001_m_000009_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 6, commitMemory -> 145, usedMemory ->174
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 6, commitMemory -> 280, usedMemory ->336
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local783908344_0001_m_000000_0 decomp: 56 len: 60 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local783908344_0001_m_000000_0 decomp: 29 len: 33 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local783908344_0001_m_000000_0
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local783908344_0001_m_000000_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 7, commitMemory -> 336, usedMemory ->392
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 7, commitMemory -> 174, usedMemory ->203
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local783908344_0001_m_000001_0 decomp: 56 len: 60 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local783908344_0001_m_000001_0 decomp: 29 len: 33 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local783908344_0001_m_000001_0
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local783908344_0001_m_000001_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 8, commitMemory -> 392, usedMemory ->448
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 8, commitMemory -> 203, usedMemory ->232
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local783908344_0001_m_000007_0 decomp: 56 len: 60 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local783908344_0001_m_000007_0 decomp: 29 len: 33 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local783908344_0001_m_000007_0
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local783908344_0001_m_000007_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 9, commitMemory -> 448, usedMemory ->504
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 9, commitMemory -> 232, usedMemory ->261
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local783908344_0001_m_000005_0 decomp: 56 len: 60 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local783908344_0001_m_000005_0 decomp: 29 len: 33 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local783908344_0001_m_000005_0
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local783908344_0001_m_000005_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 10, commitMemory -> 504, usedMemory ->560
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 10, commitMemory -> 261, usedMemory ->290
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local783908344_0001_m_000011_0 decomp: 56 len: 60 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local783908344_0001_m_000011_0 decomp: 29 len: 33 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local783908344_0001_m_000011_0
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local783908344_0001_m_000011_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 11, commitMemory -> 560, usedMemory ->616
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 11, commitMemory -> 290, usedMemory ->319
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local783908344_0001_m_000006_0 decomp: 29 len: 33 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local783908344_0001_m_000006_0 decomp: 56 len: 60 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local783908344_0001_m_000006_0
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local783908344_0001_m_000006_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 12, commitMemory -> 319, usedMemory ->348
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 12, commitMemory -> 616, usedMemory ->672
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#3 about to shuffle output of map attempt_local783908344_0001_m_000012_0 decomp: 29 len: 33 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#4 about to shuffle output of map attempt_local783908344_0001_m_000012_0 decomp: 56 len: 60 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 29 bytes from map-output for attempt_local783908344_0001_m_000012_0
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 56 bytes from map-output for attempt_local783908344_0001_m_000012_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 29, inMemoryMapOutputs.size() -> 13, commitMemory -> 348, usedMemory ->377
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 56, inMemoryMapOutputs.size() -> 13, commitMemory -> 672, usedMemory ->728
+2026-12-25 14:00:27 INFO  EventFetcher:76 - EventFetcher is interrupted.. Returning
+2026-12-25 14:00:27 INFO  EventFetcher:76 - EventFetcher is interrupted.. Returning
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 13 / 13 copied.
+2026-12-25 14:00:27 INFO  MergeManagerImpl:699 - finalMerge called with 13 in-memory map-outputs and 0 on-disk map-outputs
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 13 / 13 copied.
+2026-12-25 14:00:27 INFO  MergeManagerImpl:699 - finalMerge called with 13 in-memory map-outputs and 0 on-disk map-outputs
+2026-12-25 14:00:27 INFO  Merger:607 - Merging 13 sorted segments
+2026-12-25 14:00:27 INFO  Merger:706 - Down to the last merge-pass, with 13 segments left of total size: 234 bytes
+2026-12-25 14:00:27 INFO  MergeManagerImpl:768 - Merged 13 segments, 377 bytes to disk to satisfy reduce memory limit
+2026-12-25 14:00:27 INFO  Merger:607 - Merging 13 sorted segments
+2026-12-25 14:00:27 INFO  MergeManagerImpl:798 - Merging 1 files, 357 bytes from disk
+2026-12-25 14:00:27 INFO  MergeManagerImpl:813 - Merging 0 segments, 0 bytes from memory into reduce
+2026-12-25 14:00:27 INFO  Merger:607 - Merging 1 sorted segments
+2026-12-25 14:00:27 INFO  Merger:706 - Down to the last merge-pass, with 13 segments left of total size: 546 bytes
+2026-12-25 14:00:27 INFO  Merger:706 - Down to the last merge-pass, with 1 segments left of total size: 342 bytes
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 13 / 13 copied.
+2026-12-25 14:00:27 INFO  MergeManagerImpl:768 - Merged 13 segments, 728 bytes to disk to satisfy reduce memory limit
+2026-12-25 14:00:27 INFO  MergeManagerImpl:798 - Merging 1 files, 708 bytes from disk
+2026-12-25 14:00:27 INFO  MergeManagerImpl:813 - Merging 0 segments, 0 bytes from memory into reduce
+2026-12-25 14:00:27 INFO  Merger:607 - Merging 1 sorted segments
+2026-12-25 14:00:27 INFO  Merger:706 - Down to the last merge-pass, with 1 segments left of total size: 690 bytes
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 13 / 13 copied.
+2026-12-25 14:00:27 INFO  Task:1244 - Task:attempt_local783908344_0001_r_000002_0 is done. And is in the process of committing
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 13 / 13 copied.
+2026-12-25 14:00:27 INFO  Task:1421 - Task attempt_local783908344_0001_r_000002_0 is allowed to commit now
+2026-12-25 14:00:27 INFO  Task:1244 - Task:attempt_local783908344_0001_r_000003_0 is done. And is in the process of committing
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 13 / 13 copied.
+2026-12-25 14:00:27 INFO  Task:1421 - Task attempt_local783908344_0001_r_000003_0 is allowed to commit now
+2026-12-25 14:00:27 INFO  FileOutputCommitter:609 - Saved output of task 'attempt_local783908344_0001_r_000002_0' to hdfs://namenode:9000/output/with-combiner
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - reduce > reduce
+2026-12-25 14:00:27 INFO  Task:1380 - Task 'attempt_local783908344_0001_r_000002_0' done.
+2026-12-25 14:00:27 INFO  Task:1276 - Final Counters for attempt_local783908344_0001_r_000002_0: Counters: 30
 	File System Counters
-		FILE: Number of bytes read=40268
-		FILE: Number of bytes written=737010
+		FILE: Number of bytes read=40258
+		FILE: Number of bytes written=737000
 		FILE: Number of read operations=0
 		FILE: Number of large read operations=0
 		FILE: Number of write operations=0
-		HDFS: Number of bytes read=215049192
+		HDFS: Number of bytes read=215049197
+		HDFS: Number of bytes written=191
+		HDFS: Number of read operations=47
+		HDFS: Number of large read operations=0
+		HDFS: Number of write operations=9
+		HDFS: Number of bytes read erasure-coded=0
+	Map-Reduce Framework
+		Combine input records=0
+		Combine output records=0
+		Reduce input groups=1
+		Reduce shuffle bytes=429
+		Reduce input records=13
+		Reduce output records=1
+		Spilled Records=13
+		Shuffled Maps =13
+		Failed Shuffles=0
+		Merged Map outputs=13
+		GC time elapsed (ms)=0
+		Total committed heap usage (bytes)=1065877504
+	Shuffle Errors
+		BAD_ID=0
+		CONNECTION=0
+		IO_ERROR=0
+		WRONG_LENGTH=0
+		WRONG_MAP=0
+		WRONG_REDUCE=0
+	File Output Format Counters 
+		Bytes Written=119
+2026-12-25 14:00:27 INFO  LocalJobRunner:353 - Finishing task: attempt_local783908344_0001_r_000002_0
+2026-12-25 14:00:27 INFO  LocalJobRunner:330 - Starting task: attempt_local783908344_0001_r_000004_0
+2026-12-25 14:00:27 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:27 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:27 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:27 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
+2026-12-25 14:00:27 INFO  ReduceTask:363 - Using ShuffleConsumerPlugin: org.apache.hadoop.mapreduce.task.reduce.Shuffle@2f5f9676
+2026-12-25 14:00:27 WARN  MetricsSystemImpl:151 - JobTracker metrics system already initialized!
+2026-12-25 14:00:27 INFO  MergeManagerImpl:208 - MergerManager: memoryLimit=746114240, maxSingleShuffleLimit=186528560, mergeThreshold=492435424, ioSortFactor=10, memToMemMergeOutputsThreshold=10
+2026-12-25 14:00:27 INFO  EventFetcher:61 - attempt_local783908344_0001_r_000004_0 Thread started: EventFetcher for fetching Map Completion Events
+2026-12-25 14:00:27 INFO  FileOutputCommitter:609 - Saved output of task 'attempt_local783908344_0001_r_000003_0' to hdfs://namenode:9000/output/with-combiner
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - reduce > reduce
+2026-12-25 14:00:27 INFO  Task:1380 - Task 'attempt_local783908344_0001_r_000003_0' done.
+2026-12-25 14:00:27 INFO  Task:1276 - Final Counters for attempt_local783908344_0001_r_000003_0: Counters: 30
+	File System Counters
+		FILE: Number of bytes read=40258
+		FILE: Number of bytes written=737000
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+		HDFS: Number of bytes read=215049197
 		HDFS: Number of bytes written=191
 		HDFS: Number of read operations=49
 		HDFS: Number of large read operations=0
@@ -1067,7 +1112,7 @@
 		Failed Shuffles=0
 		Merged Map outputs=13
 		GC time elapsed (ms)=0
-		Total committed heap usage (bytes)=1066401792
+		Total committed heap usage (bytes)=1065877504
 	Shuffle Errors
 		BAD_ID=0
 		CONNECTION=0
@@ -1077,35 +1122,151 @@
 		WRONG_REDUCE=0
 	File Output Format Counters 
 		Bytes Written=119
-2026-12-24 18:09:52 INFO  Task:1380 - Task 'attempt_local418061523_0001_r_000002_0' done.
-2026-12-24 18:09:52 INFO  LocalJobRunner:353 - Finishing task: attempt_local418061523_0001_r_000003_0
-2026-12-24 18:09:52 INFO  LocalJobRunner:330 - Starting task: attempt_local418061523_0001_r_000004_0
-2026-12-24 18:09:52 INFO  Task:1276 - Final Counters for attempt_local418061523_0001_r_000002_0: Counters: 30
+2026-12-25 14:00:27 INFO  LocalJobRunner:353 - Finishing task: attempt_local783908344_0001_r_000003_0
+2026-12-25 14:00:27 INFO  LocalJobRunner:330 - Starting task: attempt_local783908344_0001_r_000005_0
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local783908344_0001_m_000010_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000010_0
+2026-12-25 14:00:27 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 1, commitMemory -> 0, usedMemory ->2
+2026-12-25 14:00:27 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
+2026-12-25 14:00:27 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
+2026-12-25 14:00:27 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
+2026-12-25 14:00:27 INFO  ReduceTask:363 - Using ShuffleConsumerPlugin: org.apache.hadoop.mapreduce.task.reduce.Shuffle@1d3394e8
+2026-12-25 14:00:27 WARN  MetricsSystemImpl:151 - JobTracker metrics system already initialized!
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local783908344_0001_m_000003_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000003_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 2, commitMemory -> 2, usedMemory ->4
+2026-12-25 14:00:27 INFO  MergeManagerImpl:208 - MergerManager: memoryLimit=746114240, maxSingleShuffleLimit=186528560, mergeThreshold=492435424, ioSortFactor=10, memToMemMergeOutputsThreshold=10
+2026-12-25 14:00:27 INFO  EventFetcher:61 - attempt_local783908344_0001_r_000005_0 Thread started: EventFetcher for fetching Map Completion Events
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local783908344_0001_m_000004_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000004_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 3, commitMemory -> 4, usedMemory ->6
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local783908344_0001_m_000010_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000010_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 1, commitMemory -> 0, usedMemory ->2
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local783908344_0001_m_000002_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000002_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 4, commitMemory -> 6, usedMemory ->8
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local783908344_0001_m_000003_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000003_0
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local783908344_0001_m_000008_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 2, commitMemory -> 2, usedMemory ->4
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000008_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 5, commitMemory -> 8, usedMemory ->10
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local783908344_0001_m_000004_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000004_0
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local783908344_0001_m_000009_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 3, commitMemory -> 4, usedMemory ->6
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000009_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 6, commitMemory -> 10, usedMemory ->12
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local783908344_0001_m_000002_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000002_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 4, commitMemory -> 6, usedMemory ->8
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local783908344_0001_m_000000_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local783908344_0001_m_000008_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000008_0
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000000_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 5, commitMemory -> 8, usedMemory ->10
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 7, commitMemory -> 12, usedMemory ->14
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local783908344_0001_m_000009_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000009_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 6, commitMemory -> 10, usedMemory ->12
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local783908344_0001_m_000001_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local783908344_0001_m_000000_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000000_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 7, commitMemory -> 12, usedMemory ->14
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000001_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 8, commitMemory -> 14, usedMemory ->16
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local783908344_0001_m_000001_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000001_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 8, commitMemory -> 14, usedMemory ->16
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local783908344_0001_m_000007_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000007_0
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local783908344_0001_m_000007_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 9, commitMemory -> 16, usedMemory ->18
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000007_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 9, commitMemory -> 16, usedMemory ->18
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local783908344_0001_m_000005_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000005_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 10, commitMemory -> 18, usedMemory ->20
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local783908344_0001_m_000005_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local783908344_0001_m_000011_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000005_0
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000011_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 11, commitMemory -> 20, usedMemory ->22
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 10, commitMemory -> 18, usedMemory ->20
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local783908344_0001_m_000006_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local783908344_0001_m_000011_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000006_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 12, commitMemory -> 22, usedMemory ->24
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000011_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 11, commitMemory -> 20, usedMemory ->22
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local783908344_0001_m_000012_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000012_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 13, commitMemory -> 24, usedMemory ->26
+2026-12-25 14:00:27 INFO  EventFetcher:76 - EventFetcher is interrupted.. Returning
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local783908344_0001_m_000006_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 13 / 13 copied.
+2026-12-25 14:00:27 INFO  MergeManagerImpl:699 - finalMerge called with 13 in-memory map-outputs and 0 on-disk map-outputs
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000006_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 12, commitMemory -> 22, usedMemory ->24
+2026-12-25 14:00:27 INFO  Merger:607 - Merging 13 sorted segments
+2026-12-25 14:00:27 INFO  Merger:706 - Down to the last merge-pass, with 0 segments left of total size: 0 bytes
+2026-12-25 14:00:27 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local783908344_0001_m_000012_0 decomp: 2 len: 6 to MEMORY
+2026-12-25 14:00:27 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local783908344_0001_m_000012_0
+2026-12-25 14:00:27 INFO  MergeManagerImpl:768 - Merged 13 segments, 26 bytes to disk to satisfy reduce memory limit
+2026-12-25 14:00:27 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 13, commitMemory -> 24, usedMemory ->26
+2026-12-25 14:00:27 INFO  MergeManagerImpl:798 - Merging 1 files, 6 bytes from disk
+2026-12-25 14:00:27 INFO  MergeManagerImpl:813 - Merging 0 segments, 0 bytes from memory into reduce
+2026-12-25 14:00:27 INFO  EventFetcher:76 - EventFetcher is interrupted.. Returning
+2026-12-25 14:00:27 INFO  Merger:607 - Merging 1 sorted segments
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 13 / 13 copied.
+2026-12-25 14:00:27 INFO  MergeManagerImpl:699 - finalMerge called with 13 in-memory map-outputs and 0 on-disk map-outputs
+2026-12-25 14:00:27 INFO  Merger:706 - Down to the last merge-pass, with 0 segments left of total size: 0 bytes
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 13 / 13 copied.
+2026-12-25 14:00:27 INFO  Merger:607 - Merging 13 sorted segments
+2026-12-25 14:00:27 INFO  Merger:706 - Down to the last merge-pass, with 0 segments left of total size: 0 bytes
+2026-12-25 14:00:27 INFO  MergeManagerImpl:768 - Merged 13 segments, 26 bytes to disk to satisfy reduce memory limit
+2026-12-25 14:00:27 INFO  MergeManagerImpl:798 - Merging 1 files, 6 bytes from disk
+2026-12-25 14:00:27 INFO  MergeManagerImpl:813 - Merging 0 segments, 0 bytes from memory into reduce
+2026-12-25 14:00:27 INFO  Merger:607 - Merging 1 sorted segments
+2026-12-25 14:00:27 INFO  Merger:706 - Down to the last merge-pass, with 0 segments left of total size: 0 bytes
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 13 / 13 copied.
+2026-12-25 14:00:27 INFO  Task:1244 - Task:attempt_local783908344_0001_r_000005_0 is done. And is in the process of committing
+2026-12-25 14:00:27 INFO  Task:1244 - Task:attempt_local783908344_0001_r_000004_0 is done. And is in the process of committing
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 13 / 13 copied.
+2026-12-25 14:00:27 INFO  Task:1421 - Task attempt_local783908344_0001_r_000005_0 is allowed to commit now
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - 13 / 13 copied.
+2026-12-25 14:00:27 INFO  Task:1421 - Task attempt_local783908344_0001_r_000004_0 is allowed to commit now
+2026-12-25 14:00:27 INFO  FileOutputCommitter:609 - Saved output of task 'attempt_local783908344_0001_r_000005_0' to hdfs://namenode:9000/output/with-combiner
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - reduce > reduce
+2026-12-25 14:00:27 INFO  Task:1380 - Task 'attempt_local783908344_0001_r_000005_0' done.
+2026-12-25 14:00:27 INFO  Task:1276 - Final Counters for attempt_local783908344_0001_r_000005_0: Counters: 30
 	File System Counters
-		FILE: Number of bytes read=40268
-		FILE: Number of bytes written=737010
+		FILE: Number of bytes read=44456
+		FILE: Number of bytes written=737012
 		FILE: Number of read operations=0
 		FILE: Number of large read operations=0
 		FILE: Number of write operations=0
-		HDFS: Number of bytes read=215049192
+		HDFS: Number of bytes read=215049197
 		HDFS: Number of bytes written=191
-		HDFS: Number of read operations=49
+		HDFS: Number of read operations=59
 		HDFS: Number of large read operations=0
-		HDFS: Number of write operations=10
+		HDFS: Number of write operations=13
 		HDFS: Number of bytes read erasure-coded=0
 	Map-Reduce Framework
 		Combine input records=0
 		Combine output records=0
-		Reduce input groups=1
-		Reduce shuffle bytes=429
-		Reduce input records=13
-		Reduce output records=1
-		Spilled Records=13
+		Reduce input groups=0
+		Reduce shuffle bytes=78
+		Reduce input records=0
+		Reduce output records=0
+		Spilled Records=0
 		Shuffled Maps =13
 		Failed Shuffles=0
 		Merged Map outputs=13
 		GC time elapsed (ms)=0
-		Total committed heap usage (bytes)=1066401792
+		Total committed heap usage (bytes)=1065877504
 	Shuffle Errors
 		BAD_ID=0
 		CONNECTION=0
@@ -1114,145 +1275,19 @@
 		WRONG_MAP=0
 		WRONG_REDUCE=0
 	File Output Format Counters 
-		Bytes Written=87
-2026-12-24 18:09:52 INFO  LocalJobRunner:353 - Finishing task: attempt_local418061523_0001_r_000002_0
-2026-12-24 18:09:52 INFO  LocalJobRunner:330 - Starting task: attempt_local418061523_0001_r_000005_0
-2026-12-24 18:09:52 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:52 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:52 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:52 INFO  PathOutputCommitterFactory:174 - No output committer factory defined, defaulting to FileOutputCommitterFactory
-2026-12-24 18:09:52 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
-2026-12-24 18:09:52 INFO  FileOutputCommitter:142 - File Output Committer Algorithm version is 2
-2026-12-24 18:09:52 INFO  ReduceTask:363 - Using ShuffleConsumerPlugin: org.apache.hadoop.mapreduce.task.reduce.Shuffle@4cd08f33
-2026-12-24 18:09:52 INFO  FileOutputCommitter:157 - FileOutputCommitter skip cleanup _temporary folders under output directory:false, ignore cleanup failures: false
-2026-12-24 18:09:52 WARN  MetricsSystemImpl:151 - JobTracker metrics system already initialized!
-2026-12-24 18:09:52 INFO  Task:626 -  Using ResourceCalculatorProcessTree : [ ]
-2026-12-24 18:09:52 INFO  ReduceTask:363 - Using ShuffleConsumerPlugin: org.apache.hadoop.mapreduce.task.reduce.Shuffle@6e4f3236
-2026-12-24 18:09:52 WARN  MetricsSystemImpl:151 - JobTracker metrics system already initialized!
-2026-12-24 18:09:52 INFO  MergeManagerImpl:208 - MergerManager: memoryLimit=746481216, maxSingleShuffleLimit=186620304, mergeThreshold=492677632, ioSortFactor=10, memToMemMergeOutputsThreshold=10
-2026-12-24 18:09:52 INFO  EventFetcher:61 - attempt_local418061523_0001_r_000004_0 Thread started: EventFetcher for fetching Map Completion Events
-2026-12-24 18:09:52 INFO  MergeManagerImpl:208 - MergerManager: memoryLimit=746481216, maxSingleShuffleLimit=186620304, mergeThreshold=492677632, ioSortFactor=10, memToMemMergeOutputsThreshold=10
-2026-12-24 18:09:52 INFO  EventFetcher:61 - attempt_local418061523_0001_r_000005_0 Thread started: EventFetcher for fetching Map Completion Events
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local418061523_0001_m_000009_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000009_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 1, commitMemory -> 0, usedMemory ->2
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local418061523_0001_m_000009_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000009_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 1, commitMemory -> 0, usedMemory ->2
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local418061523_0001_m_000003_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local418061523_0001_m_000003_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000003_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 2, commitMemory -> 2, usedMemory ->4
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000003_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 2, commitMemory -> 2, usedMemory ->4
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local418061523_0001_m_000002_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local418061523_0001_m_000002_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000002_0
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000002_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 3, commitMemory -> 4, usedMemory ->6
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 3, commitMemory -> 4, usedMemory ->6
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local418061523_0001_m_000001_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local418061523_0001_m_000001_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000001_0
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000001_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 4, commitMemory -> 6, usedMemory ->8
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 4, commitMemory -> 6, usedMemory ->8
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local418061523_0001_m_000008_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local418061523_0001_m_000008_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000008_0
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000008_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 5, commitMemory -> 8, usedMemory ->10
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 5, commitMemory -> 8, usedMemory ->10
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local418061523_0001_m_000007_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local418061523_0001_m_000007_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000007_0
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000007_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 6, commitMemory -> 10, usedMemory ->12
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 6, commitMemory -> 10, usedMemory ->12
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local418061523_0001_m_000006_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local418061523_0001_m_000006_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000006_0
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000006_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 7, commitMemory -> 12, usedMemory ->14
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 7, commitMemory -> 12, usedMemory ->14
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local418061523_0001_m_000000_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local418061523_0001_m_000000_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000000_0
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000000_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 8, commitMemory -> 14, usedMemory ->16
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 8, commitMemory -> 14, usedMemory ->16
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local418061523_0001_m_000005_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local418061523_0001_m_000005_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000005_0
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000005_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 9, commitMemory -> 16, usedMemory ->18
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 9, commitMemory -> 16, usedMemory ->18
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local418061523_0001_m_000012_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local418061523_0001_m_000012_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000012_0
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000012_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 10, commitMemory -> 18, usedMemory ->20
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 10, commitMemory -> 18, usedMemory ->20
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local418061523_0001_m_000011_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local418061523_0001_m_000011_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000011_0
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000011_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 11, commitMemory -> 20, usedMemory ->22
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 11, commitMemory -> 20, usedMemory ->22
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local418061523_0001_m_000010_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local418061523_0001_m_000010_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000010_0
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000010_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 12, commitMemory -> 22, usedMemory ->24
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 12, commitMemory -> 22, usedMemory ->24
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#6 about to shuffle output of map attempt_local418061523_0001_m_000004_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000004_0
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 13, commitMemory -> 24, usedMemory ->26
-2026-12-24 18:09:52 INFO  LocalFetcher:147 - localfetcher#5 about to shuffle output of map attempt_local418061523_0001_m_000004_0 decomp: 2 len: 6 to MEMORY
-2026-12-24 18:09:52 INFO  EventFetcher:76 - EventFetcher is interrupted.. Returning
-2026-12-24 18:09:52 INFO  InMemoryMapOutput:94 - Read 2 bytes from map-output for attempt_local418061523_0001_m_000004_0
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 13 / 13 copied.
-2026-12-24 18:09:52 INFO  MergeManagerImpl:323 - closeInMemoryFile -> map-output of size: 2, inMemoryMapOutputs.size() -> 13, commitMemory -> 24, usedMemory ->26
-2026-12-24 18:09:52 INFO  MergeManagerImpl:699 - finalMerge called with 13 in-memory map-outputs and 0 on-disk map-outputs
-2026-12-24 18:09:52 INFO  EventFetcher:76 - EventFetcher is interrupted.. Returning
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 13 / 13 copied.
-2026-12-24 18:09:52 INFO  MergeManagerImpl:699 - finalMerge called with 13 in-memory map-outputs and 0 on-disk map-outputs
-2026-12-24 18:09:52 INFO  Merger:607 - Merging 13 sorted segments
-2026-12-24 18:09:52 INFO  Merger:607 - Merging 13 sorted segments
-2026-12-24 18:09:52 INFO  Merger:706 - Down to the last merge-pass, with 0 segments left of total size: 0 bytes
-2026-12-24 18:09:52 INFO  Merger:706 - Down to the last merge-pass, with 0 segments left of total size: 0 bytes
-2026-12-24 18:09:52 INFO  MergeManagerImpl:768 - Merged 13 segments, 26 bytes to disk to satisfy reduce memory limit
-2026-12-24 18:09:52 INFO  MergeManagerImpl:798 - Merging 1 files, 6 bytes from disk
-2026-12-24 18:09:52 INFO  MergeManagerImpl:813 - Merging 0 segments, 0 bytes from memory into reduce
-2026-12-24 18:09:52 INFO  Merger:607 - Merging 1 sorted segments
-2026-12-24 18:09:52 INFO  MergeManagerImpl:768 - Merged 13 segments, 26 bytes to disk to satisfy reduce memory limit
-2026-12-24 18:09:52 INFO  Merger:706 - Down to the last merge-pass, with 0 segments left of total size: 0 bytes
-2026-12-24 18:09:52 INFO  MergeManagerImpl:798 - Merging 1 files, 6 bytes from disk
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 13 / 13 copied.
-2026-12-24 18:09:52 INFO  MergeManagerImpl:813 - Merging 0 segments, 0 bytes from memory into reduce
-2026-12-24 18:09:52 INFO  Merger:607 - Merging 1 sorted segments
-2026-12-24 18:09:52 INFO  Merger:706 - Down to the last merge-pass, with 0 segments left of total size: 0 bytes
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 13 / 13 copied.
-2026-12-24 18:09:52 INFO  Task:1244 - Task:attempt_local418061523_0001_r_000004_0 is done. And is in the process of committing
-2026-12-24 18:09:52 INFO  Task:1244 - Task:attempt_local418061523_0001_r_000005_0 is done. And is in the process of committing
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 13 / 13 copied.
-2026-12-24 18:09:52 INFO  Task:1421 - Task attempt_local418061523_0001_r_000004_0 is allowed to commit now
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - 13 / 13 copied.
-2026-12-24 18:09:52 INFO  Task:1421 - Task attempt_local418061523_0001_r_000005_0 is allowed to commit now
-2026-12-24 18:09:52 INFO  FileOutputCommitter:609 - Saved output of task 'attempt_local418061523_0001_r_000004_0' to hdfs://namenode:9000/output/with-combiner
-2026-12-24 18:09:52 INFO  FileOutputCommitter:609 - Saved output of task 'attempt_local418061523_0001_r_000005_0' to hdfs://namenode:9000/output/with-combiner
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - reduce > reduce
-2026-12-24 18:09:52 INFO  Task:1380 - Task 'attempt_local418061523_0001_r_000004_0' done.
-2026-12-24 18:09:52 INFO  LocalJobRunner:634 - reduce > reduce
-2026-12-24 18:09:52 INFO  Task:1380 - Task 'attempt_local418061523_0001_r_000005_0' done.
-2026-12-24 18:09:52 INFO  Task:1276 - Final Counters for attempt_local418061523_0001_r_000004_0: Counters: 30
+		Bytes Written=0
+2026-12-25 14:00:27 INFO  LocalJobRunner:353 - Finishing task: attempt_local783908344_0001_r_000005_0
+2026-12-25 14:00:27 INFO  FileOutputCommitter:609 - Saved output of task 'attempt_local783908344_0001_r_000004_0' to hdfs://namenode:9000/output/with-combiner
+2026-12-25 14:00:27 INFO  LocalJobRunner:634 - reduce > reduce
+2026-12-25 14:00:27 INFO  Task:1380 - Task 'attempt_local783908344_0001_r_000004_0' done.
+2026-12-25 14:00:27 INFO  Task:1276 - Final Counters for attempt_local783908344_0001_r_000004_0: Counters: 30
 	File System Counters
-		FILE: Number of bytes read=44466
-		FILE: Number of bytes written=737022
+		FILE: Number of bytes read=44456
+		FILE: Number of bytes written=737012
 		FILE: Number of read operations=0
 		FILE: Number of large read operations=0
 		FILE: Number of write operations=0
-		HDFS: Number of bytes read=215049192
+		HDFS: Number of bytes read=215049197
 		HDFS: Number of bytes written=191
 		HDFS: Number of read operations=59
 		HDFS: Number of large read operations=0
@@ -1270,7 +1305,7 @@
 		Failed Shuffles=0
 		Merged Map outputs=13
 		GC time elapsed (ms)=0
-		Total committed heap usage (bytes)=1066401792
+		Total committed heap usage (bytes)=1065877504
 	Shuffle Errors
 		BAD_ID=0
 		CONNECTION=0
@@ -1280,66 +1315,30 @@
 		WRONG_REDUCE=0
 	File Output Format Counters 
 		Bytes Written=0
-2026-12-24 18:09:52 INFO  LocalJobRunner:353 - Finishing task: attempt_local418061523_0001_r_000004_0
-2026-12-24 18:09:52 INFO  Task:1276 - Final Counters for attempt_local418061523_0001_r_000005_0: Counters: 30
+2026-12-25 14:00:27 INFO  LocalJobRunner:353 - Finishing task: attempt_local783908344_0001_r_000004_0
+2026-12-25 14:00:27 INFO  LocalJobRunner:486 - reduce task executor complete.
+2026-12-25 14:00:27 INFO  Job:1754 -  map 100% reduce 100%
+2026-12-25 14:00:27 INFO  Job:1765 - Job job_local783908344_0001 completed successfully
+2026-12-25 14:00:28 INFO  Job:1772 - Counters: 38
 	File System Counters
-		FILE: Number of bytes read=44466
-		FILE: Number of bytes written=737022
+		FILE: Number of bytes read=509797
+		FILE: Number of bytes written=13954178
 		FILE: Number of read operations=0
 		FILE: Number of large read operations=0
 		FILE: Number of write operations=0
-		HDFS: Number of bytes read=215049192
-		HDFS: Number of bytes written=191
-		HDFS: Number of read operations=59
-		HDFS: Number of large read operations=0
-		HDFS: Number of write operations=14
-		HDFS: Number of bytes read erasure-coded=0
-	Map-Reduce Framework
-		Combine input records=0
-		Combine output records=0
-		Reduce input groups=0
-		Reduce shuffle bytes=78
-		Reduce input records=0
-		Reduce output records=0
-		Spilled Records=0
-		Shuffled Maps =13
-		Failed Shuffles=0
-		Merged Map outputs=13
-		GC time elapsed (ms)=0
-		Total committed heap usage (bytes)=1066401792
-	Shuffle Errors
-		BAD_ID=0
-		CONNECTION=0
-		IO_ERROR=0
-		WRONG_LENGTH=0
-		WRONG_MAP=0
-		WRONG_REDUCE=0
-	File Output Format Counters 
-		Bytes Written=0
-2026-12-24 18:09:52 INFO  LocalJobRunner:353 - Finishing task: attempt_local418061523_0001_r_000005_0
-2026-12-24 18:09:52 INFO  LocalJobRunner:486 - reduce task executor complete.
-2026-12-24 18:09:53 INFO  Job:1754 -  map 100% reduce 100%
-2026-12-24 18:09:53 INFO  Job:1765 - Job job_local418061523_0001 completed successfully
-2026-12-24 18:09:53 INFO  Job:1772 - Counters: 38
-	File System Counters
-		FILE: Number of bytes read=509987
-		FILE: Number of bytes written=13954245
-		FILE: Number of read operations=0
-		FILE: Number of large read operations=0
-		FILE: Number of write operations=0
-		HDFS: Number of bytes read=2932116312
+		HDFS: Number of bytes read=2932509563
 		HDFS: Number of bytes written=908
-		HDFS: Number of read operations=527
+		HDFS: Number of read operations=524
 		HDFS: Number of large read operations=0
-		HDFS: Number of write operations=86
+		HDFS: Number of write operations=84
 		HDFS: Number of bytes read erasure-coded=0
 	Map-Reduce Framework
-		Map input records=4186981
-		Map output records=4165951
-		Map output bytes=96131761
+		Map input records=4186933
+		Map output records=4166123
+		Map output bytes=96140066
 		Map output materialized bytes=2145
 		Input split bytes=1326
-		Combine input records=4165951
+		Combine input records=4166123
 		Combine output records=65
 		Reduce input groups=5
 		Reduce shuffle bytes=2145
@@ -1349,11 +1348,11 @@
 		Shuffled Maps =78
 		Failed Shuffles=0
 		Merged Map outputs=78
-		GC time elapsed (ms)=1458
-		Total committed heap usage (bytes)=19332071424
+		GC time elapsed (ms)=1442
+		Total committed heap usage (bytes)=19706937344
 	EventStats
-		MalformedRecords=21030
-		ValidRecords=4165951
+		MalformedRecords=20810
+		ValidRecords=4166123
 	Shuffle Errors
 		BAD_ID=0
 		CONNECTION=0
@@ -1362,30 +1361,30 @@
 		WRONG_MAP=0
 		WRONG_REDUCE=0
 	File Input Format Counters 
-		Bytes Read=245048296
+		Bytes Read=246735853
 	File Output Format Counters 
-		Bytes Written=317
+		Bytes Written=349
 
 ================================================================
   Job: EventStats(combiner=true)   |   Combiner: ENABLED
 ----------------------------------------------------------------
-  EventStats.ValidRecords      = 4165951
-  EventStats.MalformedRecords  = 21030
-  Map output records           = 4165951
+  EventStats.ValidRecords      = 4166123
+  EventStats.MalformedRecords  = 20810
+  Map output records           = 4166123
   Combine output records       = 65
   Reduce input records         = 65
   Reduce output records        = 5
 ----------------------------------------------------------------
   All TaskCounter groups:
-    COMBINE_INPUT_RECORDS                4165951
+    COMBINE_INPUT_RECORDS                4166123
     COMBINE_OUTPUT_RECORDS               65
-    COMMITTED_HEAP_BYTES                 19332071424
+    COMMITTED_HEAP_BYTES                 19706937344
     FAILED_SHUFFLE                       0
-    GC_TIME_MILLIS                       1458
-    MAP_INPUT_RECORDS                    4186981
-    MAP_OUTPUT_BYTES                     96131761
+    GC_TIME_MILLIS                       1442
+    MAP_INPUT_RECORDS                    4186933
+    MAP_OUTPUT_BYTES                     96140066
     MAP_OUTPUT_MATERIALIZED_BYTES        2145
-    MAP_OUTPUT_RECORDS                   4165951
+    MAP_OUTPUT_RECORDS                   4166123
     MERGED_MAP_OUTPUTS                   78
     REDUCE_INPUT_GROUPS                  5
     REDUCE_INPUT_RECORDS                 65
@@ -1396,8 +1395,8 @@
     SPLIT_RAW_BYTES                      1326
 ================================================================
 >>> Result (/output/with-combiner/part-r-*):
-add_to_cart	count=639467, amount=44488855.83
-click	count=961361, amount=0.00
-purchase	count=641978, amount=44890479.90
-refund	count=320624, amount=22420633.47
-view	count=1602521, amount=0.00
+add_to_cart	count=640890, amount=44699857.53
+click	count=962417, amount=0.00
+purchase	count=640422, amount=44751595.54
+refund	count=320574, amount=22348205.77
+view	count=1601820, amount=0.00

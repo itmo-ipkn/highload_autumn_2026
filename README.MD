@@ -29,7 +29,7 @@ docker compose up -d --build
 * `mapreduce.framework.name = local` — настоящий MapReduce (сплиты по блокам HDFS, Mapper, Combiner, Reducer, счётчики)`
 * Для эксперимента с отказом ускорены таймеры: `dfs.heartbeat.interval=1`, `dfs.namenode.heartbeat.recheck-interval=3000` (≈16 с до объявления DataNode мёртвым), `dfs.namenode.replication.interval=5`.
 
-### Генерация данных (Java)
+### Генерация данных 
 
 `hadoop/src/main/java/com/example/hadoop/GenerateEvents.java` генерирует CSV со схемой
 `event_id,user_id,type,produced_at,amount` размером **205 MiB** (≈ 215 МБ),
@@ -39,8 +39,12 @@ docker compose up -d --build
  (лишнее поле, нечисловой/отрицательный `amount`, неизвестный тип, мусор).
 
 `init` загружает файл в `/input/events.csv` и сохраняет отчёты в `evidence/hadoop/`.
+Сам `hadoop/data/events.csv` в репозитории **не хранится** (удалён / игнорируется
+через `.gitignore`): при первом запуске `init.sh` автоматически генерирует его
+заново детерминированно (seed `42`). Удаление локального CSV не влияет на уже
+запущенный HDFS — реплики хранятся в DataNode-томах.
 
-### MapReduce-задача (Java)
+### MapReduce-задача
 
 `hadoop/src/main/java/com/example/hadoop/EventStats.java`:
 
@@ -61,32 +65,27 @@ docker compose exec hadoop-client /opt/hadoop-lab/scripts/run_mr.sh with-combine
 docker compose exec hadoop-client /opt/hadoop-lab/scripts/run_mr.sh no-combiner false
 ```
 
-### Сравнение счётчиков (Combiner vs без)
+### Сравнение счётчиков (Combiner и без)
 
 | Счётчик | С Combiner | Без Combiner |
 |---|---:|---:|
-| `EventStats.ValidRecords` | 4 165 951 | 4 165 951 |
-| `EventStats.MalformedRecords` | 21 030 | 21 030 |
-| `Map output records` | 4 165 951 | 4 165 951 |
+| `EventStats.ValidRecords` | 4 166 123 | 4 166 123 |
+| `EventStats.MalformedRecords` | 20 810 | 20 810 |
+| `Map output records` | 4 166 123 | 4 166 123 |
 | `Combine output records` | 65 | 0 |
-| `Reduce input records` | 65 | 4 165 951 |
+| `Reduce input records` | 65 | 4 166 123 |
 | `Reduce output records` | 5 | 5 |
 
 **Объяснение.** Mapper создаёт по одной записи на каждую валидную строку, поэтому
 `Map output records` одинаков в обоих запусках и равен числу валидных событий
-(всего строк 4 186 981, из них 21 030 битых отброшены счётчиком `MalformedRecords`).
+(всего строк 4 186 933, из них 20 810 битых отброшены счётчиком `MalformedRecords`).
 С Combiner для каждого из 13 Map-сплитов локально суммируются записи по 5 типам,
-поэтому на вход Reducer попадает ровно `13 × 5 = 65` записей вместо 4 165 951 —
+поэтому на вход Reducer попадает ровно `13 × 5 = 65` записей вместо 4 166 123 —
 reduce input снижен в ~64 000 раз, объём shuffle и время agg-per-key падают на порядки.
 `Reduce output records = 5` (по одному типу события) в обоих случаях, и итоговые
-суммы совпадают до цента: `view 1 602 521 / 0.00`, `click 961 361 / 0.00`,
-`add_to_cart 639 467 / 44 488 855.83`, `purchase 641 978 / 44 890 479.90`,
-`refund 320 624 / 22 420 633.47`.
-
-![HDFS fsck: блоки и реплики](screenshots/part1-01-fsck.png)
-
-![MapReduce counters: с combiner и без](screenshots/part1-02-mr-counters.png)
-
+суммы совпадают до цента: `view 1 601 820 / 0.00`, `click 962 417 / 0.00`,
+`add_to_cart 640 890 / 44 699 857.53`, `purchase 640 422 / 44 751 595.54`,
+`refund 320 574 / 22 348 205.77`.
 ### Эксперимент: отказ одного DataNode
 
 **Гипотеза (записана до запуска эксперимента `tools/run_resilience_experiment.sh`).**
@@ -106,12 +105,10 @@ MapReduce должны отработать без ошибок и выдать 
 `Missing blocks: 0`, итог fsck `HEALTHY` (см. `evidence/hadoop/05-fsck-dn-down.txt`).
 `hdfs dfs -cat /input/events.csv | head -3` вернул первые 3 строки CSV
 (`06-read-dn-down.txt`), а MapReduce с combiner дал идентичные счётчики:
-4 165 951 валидных / 21 030 битых / 65 записей на вход Reducer / 5 на выходе
+4 166 123 валидных / 20 810 битых / 65 записей на вход Reducer / 5 на выходе
 (`07-mr-dn-down.txt`). После `docker compose start datanode2` репликация
 восстановилась: `Live datanodes (3)`, `Under-replicated blocks: 0`,
 `Average block replication: 3.0`, `Missing replicas: 0` (`08-fsck-recovered.txt`).
-
-![Отказ DataNode и восстановление репликации](screenshots/part1-03-datanode-failure.png)
 
 Воспроизведение: `tools/run_resilience_experiment.sh`.
 
@@ -153,12 +150,15 @@ MapReduce должны отработать без ошибок и выдать 
 
 ### Выполненные запросы
 
-Файлы запросов: `clickhouse/queries/01..03_*.sql`, запуск: `tools/run_ch_queries.sh`.
+Файлы запросов: `clickhouse/queries/01..03_*.sql`, запуск через
+`docker compose exec clickhouse clickhouse-client --password=strong_default_pwd_2026 --queries-file /queries/01_events_by_type_hour.sql` (аналогично `02_`, `03_`).
 
 1. Число событий по `event_type` и `toStartOfHour(event_time)` — **11 040 групп**
    (2 208 часов × 5 типов, 2026-07-01 … 2026-09-30); например, в час
    `2026-07-01 00:00:00`: `view 2521`, `click 1113`, `add_to_cart 475`,
-   `purchase 389`, `refund 96` (`evidence/clickhouse/01_events_by_type_hour.txt`).
+   `purchase 389`, `refund 96`. В `01_events_by_type_hour.sql` добавлен
+   `LIMIT 15`, чтобы вывод помещался на экран при демонстрации; полный
+   вывод всех 11 040 строк сохранён в `evidence/clickhouse/01_events_by_type_hour.txt`.
 2. Топ-10 пользователей по сумме `amount` среди `purchase` — лидер `user_id=82901`
    с 112 покупками на **13 419.61**, затем `83924` (104 / 10 920.23),
    `65966` (113 / 8 419.07) … `20978` (106 / 7 792.89)
@@ -168,12 +168,6 @@ MapReduce должны отработать без ошибок и выдать 
    `q99 ≈ 137–156` (например, `BR: [0, 21.05, 149.87]`). С фильтром `amount > 0`
    квантили выглядят как `BR: [19.27, 96.37, 329.93]`
    (`evidence/clickhouse/03_quantiles_by_country.txt`).
-
-![ClickHouse: схема, пользователь и 10M строк](screenshots/part2-01-schema-seed.png)
-
-![ClickHouse: события по типу и часу](screenshots/part2-02-type-hour.png)
-
-![ClickHouse: топ-10 пользователей и квантили по странам](screenshots/part2-03-top-quantiles.png)
 
 ---
 
@@ -211,13 +205,6 @@ MapReduce должны отработать без ошибок и выдать 
 Проверка сразу после нагрузки: `DBSIZE = 20`, для ключей `rl:u:0..19`
 `GET` ≈ 1150–1220 и `TTL` ≈ 18–20 s (окно истекает), `evicted_keys = 0`,
 `used_memory = 1.15M` при `maxmemory = 128M`, `aof_enabled = 1`,
-`aof_last_write_status = ok` (`evidence/transcripts/p3-02.txt`, `p3-03.txt`).
-
-![Redis: конфигурация AOF и maxmemory](screenshots/part3-01-config.png)
-
-![Redis: нагрузка 24 000 операций INCR + EXPIRE](screenshots/part3-02-load.png)
-
-![Redis: проверка ключей, TTL и статистики](screenshots/part3-03-verify.png)
+`aof_last_write_status = ok` (`screenshots/part3-02-load.png`, `part3-03-verify.png`).
 
 ---
-

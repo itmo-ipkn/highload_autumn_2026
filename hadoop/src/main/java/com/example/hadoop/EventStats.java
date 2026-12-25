@@ -31,10 +31,6 @@ import java.util.TreeMap;
 
 /**
  * MapReduce job: counts events per type and sums their amount (in cents).
- * Broken lines are skipped and accounted for in the custom counter
- *   EventStats.MalformedRecords
- *
- * Usage:
  *   hadoop jar /opt/hadoop-lab/hadoop-lab.jar com.example.hadoop.EventStats \
  *       -D eventstats.combiner=true|false /input/events.csv /output/<name>
  */

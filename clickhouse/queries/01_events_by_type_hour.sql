@@ -6,4 +6,5 @@ SELECT
 FROM analytics.events
 GROUP BY hour, event_type
 ORDER BY hour, event_type
+LIMIT 15  -- первые 3 часа × 5 типов; всего групп 11 040
 FORMAT PrettyCompactMonoBlock;
