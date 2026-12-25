@@ -1,0 +1,170 @@
+name: fib26-events
+
+x-kraft: &kraft
+  CLUSTER_ID: MnxESPKkQW257b-Vx9ml8g
+  KAFKA_CONTROLLER_QUORUM_VOTERS: 10@controller:9093
+  KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+  KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+  KAFKA_LOG_DIRS: /var/lib/kafka/data
+  KAFKA_HEAP_OPTS: -Xms128m -Xmx256m
+
+x-broker-env: &broker-env
+  <<: *kraft
+  KAFKA_PROCESS_ROLES: broker
+  KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:9094
+  KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+  KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: 3
+  KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 1000
+  KAFKA_LOG_RETENTION_HOURS: 24
+
+x-broker: &broker
+  image: apache/kafka:3.9.1
+  stop_grace_period: 30s
+  depends_on:
+    controller: {condition: service_healthy}
+  healthcheck:
+    test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/9092"]
+    interval: 3s
+    timeout: 2s
+    retries: 40
+
+x-client-env: &client-env
+  BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+  KEY_MODE: ${KEY_MODE:-user_id}
+  RATE_PER_POD: ${RATE_PER_POD:-20}
+  PROCESSING_DELAY_MS: ${PROCESSING_DELAY_MS:-15}
+  AUTO_OFFSET_RESET: ${AUTO_OFFSET_RESET:-earliest}
+  EVENTS_PER_POD: ${EVENTS_PER_POD:-0}
+  GITHUB_LOGIN: ${GITHUB_LOGIN:-klodmit}
+  JDBC_URL: jdbc:postgresql://db:5432/events
+  DB_USER: events
+
+x-worker: &worker
+  image: fib26-events:local
+  pull_policy: never
+  depends_on:
+    topics: {condition: service_completed_successfully}
+    db: {condition: service_healthy}
+  stop_grace_period: 45s
+  volumes: ["credentials:/run/local:ro"]
+
+services:
+  controller:
+    image: apache/kafka:3.9.1
+    stop_grace_period: 30s
+    environment:
+      <<: *kraft
+      KAFKA_NODE_ID: 10
+      KAFKA_PROCESS_ROLES: controller
+      KAFKA_LISTENERS: CONTROLLER://:9093
+    volumes: ["controller:/var/lib/kafka/data"]
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/9093"]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+  kafka1:
+    <<: *broker
+    environment:
+      <<: *broker-env
+      KAFKA_NODE_ID: 1
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka1:9092,EXTERNAL://127.0.0.1:19092
+    ports: ["127.0.0.1:19092:9094"]
+    volumes: ["kafka1:/var/lib/kafka/data"]
+  kafka2:
+    <<: *broker
+    environment:
+      <<: *broker-env
+      KAFKA_NODE_ID: 2
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka2:9092,EXTERNAL://127.0.0.1:29092
+    ports: ["127.0.0.1:29092:9094"]
+    volumes: ["kafka2:/var/lib/kafka/data"]
+  kafka3:
+    <<: *broker
+    environment:
+      <<: *broker-env
+      KAFKA_NODE_ID: 3
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka3:9092,EXTERNAL://127.0.0.1:39092
+    ports: ["127.0.0.1:39092:9094"]
+    volumes: ["kafka3:/var/lib/kafka/data"]
+
+  topics:
+    image: apache/kafka:3.9.1
+    depends_on:
+      kafka1: {condition: service_healthy}
+      kafka2: {condition: service_healthy}
+      kafka3: {condition: service_healthy}
+    volumes: ["./scripts/topics.sh:/topics.sh:ro"]
+    entrypoint: ["bash", "/topics.sh"]
+
+  credentials:
+    image: postgres:17.6-alpine
+    volumes: ["credentials:/run/local"]
+    entrypoint: ["sh", "-ec"]
+    command:
+      - |
+        if [ ! -s /run/local/password ]; then
+          umask 077
+          od -An -N24 -tx1 /dev/urandom | tr -d ' \n' > /run/local/password
+          chown 70:70 /run/local/password
+        fi
+
+  db:
+    image: postgres:17.6-alpine
+    stop_grace_period: 30s
+    depends_on:
+      credentials: {condition: service_completed_successfully}
+    environment:
+      POSTGRES_DB: events
+      POSTGRES_USER: events
+      POSTGRES_PASSWORD_FILE: /run/local/password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - credentials:/run/local:ro
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "events", "-d", "events"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  producer1:
+    <<: *worker
+    build: .
+    command: ["Producer"]
+    environment: {<<: *client-env, POD_ID: "1"}
+  producer2:
+    <<: *worker
+    command: ["Producer"]
+    environment: {<<: *client-env, POD_ID: "2"}
+  producer3:
+    <<: *worker
+    command: ["Producer"]
+    environment: {<<: *client-env, POD_ID: "3"}
+  consumer1:
+    <<: *worker
+    command: ["Consumer"]
+    environment: {<<: *client-env, POD_ID: "1"}
+  consumer2:
+    <<: *worker
+    command: ["Consumer"]
+    environment: {<<: *client-env, POD_ID: "2"}
+  consumer3:
+    <<: *worker
+    command: ["Consumer"]
+    environment: {<<: *client-env, POD_ID: "3"}
+  verify:
+    <<: *worker
+    profiles: [tools]
+    command: ["Verify"]
+    environment: {<<: *client-env, POD_ID: "verify"}
+
+volumes:
+  controller:
+  kafka1:
+  kafka2:
+  kafka3:
+  credentials:
+  pgdata:
