@@ -33,7 +33,8 @@ running_node() {
 snap() {
   local label=$1 node
   node=$(running_node)
-  {
+  (
+    set +e +o pipefail
     echo "=== $(now) $label (via $node)"
     echo "--- quorum"
     kexec "$node" kafka-metadata-quorum.sh describe --status | grep -E 'LeaderId|LeaderEpoch|HighWatermark|Exception|Error|error' | head -5
@@ -43,7 +44,7 @@ snap() {
     echo "--- group"
     kexec "$node" kafka-consumer-groups.sh --describe --group events-processor --state | tail -n +2
     kexec "$node" kafka-consumer-groups.sh --describe --group events-processor | awk '/^events-processor/ { print "p" $3, "committed=" $4, "end=" $5, "lag=" $6 }' | sort
-  } >>"$out/snapshots.txt"
+  ) >>"$out/snapshots.txt"
   note "snapshot: $label"
 }
 

@@ -78,11 +78,15 @@ func (a *abortSignal) trigger() bool {
 }
 
 type Consumer struct {
-	cfg   Config
-	log   *slog.Logger
-	store *sink.Store
-	cl    *kgo.Client
-	dlt   *kgo.Client
+	cfg    Config
+	log    *slog.Logger
+	write  func(context.Context, sink.Record) (sink.Result, error)
+	commit func(map[int32]kgo.EpochOffset) error
+	cl     *kgo.Client
+	dlt    interface {
+		ProduceSync(context.Context, ...*kgo.Record) kgo.ProduceResults
+		Close()
+	}
 	adm   *kadm.Client
 	Stats Stats
 
@@ -94,7 +98,8 @@ type Consumer struct {
 }
 
 func New(cfg Config, log *slog.Logger, store *sink.Store) (*Consumer, error) {
-	c := &Consumer{cfg: cfg, log: log, store: store, pending: map[int32]kgo.EpochOffset{}, fresh: map[int32]bool{}}
+	c := &Consumer{cfg: cfg, log: log, write: store.Write, pending: map[int32]kgo.EpochOffset{}, fresh: map[int32]bool{}}
+	c.commit = c.commitSync
 	cl, err := kgo.NewClient(
 		kgo.SeedBrokers(cfg.Brokers...),
 		kgo.ClientID(cfg.Pod),
@@ -163,13 +168,7 @@ func (c *Consumer) Run(ctx context.Context) error {
 			c.log.Warn("fetch error", "topic", topic, "partition", p, "err", err)
 		})
 
-		done, rewind, procErr := c.processBatch(ctx, abort, fetches)
-
-		c.mu.Lock()
-		for p, r := range done {
-			c.pending[p] = kgo.EpochOffset{Epoch: r.LeaderEpoch, Offset: r.Offset + 1}
-		}
-		c.mu.Unlock()
+		rewind, procErr := c.processBatch(ctx, abort, fetches)
 		c.commitPending(nil)
 
 		if len(rewind) > 0 && ctx.Err() == nil {
@@ -187,8 +186,7 @@ func (c *Consumer) Run(ctx context.Context) error {
 	}
 }
 
-func (c *Consumer) processBatch(ctx context.Context, abort <-chan struct{}, fetches kgo.Fetches) (map[int32]*kgo.Record, map[int32]kgo.EpochOffset, error) {
-	done := map[int32]*kgo.Record{}
+func (c *Consumer) processBatch(ctx context.Context, abort <-chan struct{}, fetches kgo.Fetches) (map[int32]kgo.EpochOffset, error) {
 	rewind := map[int32]kgo.EpochOffset{}
 	var stopErr error
 	fetches.EachPartition(func(ftp kgo.FetchTopicPartition) {
@@ -224,14 +222,17 @@ func (c *Consumer) processBatch(ctx context.Context, abort <-chan struct{}, fetc
 				rewind[r.Partition] = kgo.EpochOffset{Epoch: r.LeaderEpoch, Offset: r.Offset}
 				return
 			}
-			done[r.Partition] = r
+			// Publish progress only after sink success, deduplication or DLT ack.
+			c.mu.Lock()
+			c.pending[r.Partition] = kgo.EpochOffset{Epoch: r.LeaderEpoch, Offset: r.Offset + 1}
+			c.mu.Unlock()
 		}
 	})
 	if errors.Is(stopErr, errAborted) {
 		c.Stats.Aborted.Add(1)
-		c.log.Info("batch aborted: rebalance is waiting", "completed", fmtRecords(done), "rewind", fmtOffsets(rewind))
+		c.log.Info("batch aborted: rebalance is waiting", "rewind", fmtOffsets(rewind))
 	}
-	return done, rewind, stopErr
+	return rewind, stopErr
 }
 
 func (c *Consumer) process(ctx context.Context, abort <-chan struct{}, r *kgo.Record) error {
@@ -272,7 +273,7 @@ func (c *Consumer) writeSink(ctx context.Context, abort <-chan struct{}, e event
 	backoff := 100 * time.Millisecond
 	for attempt := 1; ; attempt++ {
 		writeCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		res, err := c.store.Write(writeCtx, rec)
+		res, err := c.write(writeCtx, rec)
 		cancel()
 		if err == nil {
 			c.Stats.Processed.Add(1)
@@ -292,6 +293,7 @@ func (c *Consumer) writeSink(ctx context.Context, abort <-chan struct{}, e event
 		c.Stats.SinkRetries.Add(1)
 		c.log.Warn("sink write failed, retrying", "attempt", attempt, "backoff", backoff,
 			"partition", r.Partition, "offset", r.Offset, "err", err)
+		c.commitPending(nil)
 		if err := sleep(ctx, abort, backoff); err != nil {
 			return err
 		}
@@ -337,6 +339,7 @@ func (c *Consumer) publishDLT(ctx context.Context, abort <-chan struct{}, r *kgo
 		c.Stats.DLTRetries.Add(1)
 		c.log.Warn("dlt publish failed or uncertain; source offset not committed, retrying",
 			"attempt", attempt, "partition", r.Partition, "offset", r.Offset, "err", err)
+		c.commitPending(nil)
 		if err := sleep(ctx, abort, backoff); err != nil {
 			return err
 		}
@@ -369,7 +372,7 @@ func (c *Consumer) commitPending(only []int32) {
 	if len(offsets) == 0 {
 		return
 	}
-	if err := c.commitSync(offsets); err != nil {
+	if err := c.commit(offsets); err != nil {
 		c.Stats.CommitFailure.Add(1)
 		c.log.Error("offset commit failed; kept as pending", "offsets", fmtOffsets(offsets), "err", err)
 		return
@@ -502,14 +505,6 @@ func fmtOffsets(o map[int32]kgo.EpochOffset) string {
 	var parts []string
 	for _, p := range slices.Sorted(maps.Keys(o)) {
 		parts = append(parts, fmt.Sprintf("p%d=%d", p, o[p].Offset))
-	}
-	return strings.Join(parts, " ")
-}
-
-func fmtRecords(m map[int32]*kgo.Record) string {
-	var parts []string
-	for _, p := range slices.Sorted(maps.Keys(m)) {
-		parts = append(parts, fmt.Sprintf("p%d=%d", p, m[p].Offset))
 	}
 	return strings.Join(parts, " ")
 }

@@ -166,10 +166,11 @@ func run(log *slog.Logger, cfg config) int {
 	log.Info("generation stopped", "reason", reason,
 		"generated", st.generated.Load(), "buffered", cl.BufferedProduceRecords())
 
-	flushCtx, cancelFlush := context.WithTimeout(context.Background(), cfg.flushTimeout)
+	if genErr != nil {
+		failGen(genErr)
+	}
 	flushStart := time.Now()
-	flushErr := cl.Flush(flushCtx)
-	cancelFlush()
+	flushErr := flushPending(failCtx, cfg.flushTimeout, cl.Flush)
 	if flushErr != nil {
 		log.Error("flush incomplete", "err", flushErr, "after", time.Since(flushStart).Round(time.Millisecond),
 			"still_buffered", cl.BufferedProduceRecords())
@@ -201,6 +202,21 @@ func run(log *slog.Logger, cfg config) int {
 		return 1
 	}
 	return 0
+}
+
+func flushPending(ctx context.Context, timeout time.Duration, flush func(context.Context) error) error {
+	// A completed workload can wait for Kafka to recover. Cancelling Flush
+	// interrupts only the wait; records retain their own Produce contexts.
+	if ctx.Err() == nil {
+		if err := flush(ctx); !errors.Is(err, context.Canceled) {
+			return err
+		}
+	}
+
+	// A signal or generation/delivery failure starts a bounded final wait.
+	shutdown, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	return flush(shutdown)
 }
 
 func waitTimeout(wg *sync.WaitGroup, d time.Duration) bool {
