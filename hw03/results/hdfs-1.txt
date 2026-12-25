@@ -1,0 +1,16 @@
+hdfs fsck /input/events.csv -files -blocks -locations   17:29:54 UTC
+172.24.0.3      dn1
+172.24.0.5      dn2
+172.24.0.4      dn3
+/input/events.csv 226492434 bytes, replicated: replication=3, 7 block(s):  OK
+0. len=33554432 Live_repl=3  [172.24.0.5, 172.24.0.3, 172.24.0.4]
+1. len=33554432 Live_repl=3  [172.24.0.3, 172.24.0.5, 172.24.0.4]
+2. len=33554432 Live_repl=3  [172.24.0.4, 172.24.0.3, 172.24.0.5]
+3. len=33554432 Live_repl=3  [172.24.0.5, 172.24.0.3, 172.24.0.4]
+4. len=33554432 Live_repl=3  [172.24.0.4, 172.24.0.5, 172.24.0.3]
+5. len=33554432 Live_repl=3  [172.24.0.3, 172.24.0.4, 172.24.0.5]
+6. len=25165842 Live_repl=3  [172.24.0.5, 172.24.0.4, 172.24.0.3]
+Status: HEALTHY
+ Total blocks (validated):	7 (avg. block size 32356062 B)
+ Under-replicated blocks:	0 (0.0 %)
+ Missing replicas:		0 (0.0 %)

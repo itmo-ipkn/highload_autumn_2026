@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+case "${1:-}" in
+  compile|on|off) ;;
+  *) echo "Use: $0 compile|on|off" >&2; exit 2 ;;
+esac
+docker compose exec -T namenode bash -euo pipefail -c '
+  tmp=$(mktemp -d)
+  trap "rm -rf \"$tmp\"" EXIT
+  javac -cp "$(hadoop classpath)" -d "$tmp" /job/*.java
+  jar cf "$tmp/job.jar" -C "$tmp" .
+  if [ "$1" = compile ]; then echo "Java job compiled"; exit 0; fi
+  output=/output/"$1"-$(date +%Y%m%d-%H%M%S)-$RANDOM
+  hadoop jar "$tmp/job.jar" EventStats "$1" /input/events.csv "$output"
+  echo "Output: $output"
+  hdfs dfs -cat "$output/part-r-*"
+' job "$1"

@@ -1,0 +1,23 @@
+SELECT toStartOfHour(event_time) AS hour_utc, event_type, count() AS events_count
+FROM events
+GROUP BY hour_utc, event_type
+ORDER BY hour_utc, event_type;
+
+First 15 of 10,800 UTC groups  |  10,000,000 events
+       ┌────────────hour_utc─┬─event_type──┬─events_count─┐
+    1. │ 2026-01-01 00:00:00 │ add_to_cart │          442 │
+    2. │ 2026-01-01 00:00:00 │ click       │         1148 │
+    3. │ 2026-01-01 00:00:00 │ purchase    │          235 │
+    4. │ 2026-01-01 00:00:00 │ refund      │           45 │
+    5. │ 2026-01-01 00:00:00 │ view        │         2784 │
+    6. │ 2026-01-01 01:00:00 │ add_to_cart │          391 │
+    7. │ 2026-01-01 01:00:00 │ click       │         1213 │
+    8. │ 2026-01-01 01:00:00 │ purchase    │          249 │
+    9. │ 2026-01-01 01:00:00 │ refund      │           47 │
+   10. │ 2026-01-01 01:00:00 │ view        │         2658 │
+   11. │ 2026-01-01 02:00:00 │ add_to_cart │          443 │
+   12. │ 2026-01-01 02:00:00 │ click       │         1214 │
+   13. │ 2026-01-01 02:00:00 │ purchase    │          220 │
+   14. │ 2026-01-01 02:00:00 │ refund      │           60 │
+   15. │ 2026-01-01 02:00:00 │ view        │         2729 │
+       └────────────hour_utc─┴─event_type──┴─events_count─┘

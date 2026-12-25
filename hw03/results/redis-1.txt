@@ -1,0 +1,14 @@
+RATE_LIMIT=50 docker compose run --rm redis-load
+
+2026-12-25T17:30:20.560706636Z | requests=10000 users=100 limit=50 window=60s
+Inspect: ./scripts/redis-status limit:ea11f4ec-92af-4f38-884f-feefd77cf698:0
+allowed=5000 denied=5000 | 1.417s | 7055.1 requests/s | p50=0.120 ms | p95=0.277 ms
+
+instantaneous_ops_per_sec:23578
+evicted_keys:0
+total_error_replies:0
+key=limit:ea11f4ec-92af-4f38-884f-feefd77cf698:0 count=100 ttl_ms=58176
+
+--check
+A: allow, allow, deny | B: allow | TTL A: 2994 → 2638 ms
+OK: key expired, first request in the new window allowed
