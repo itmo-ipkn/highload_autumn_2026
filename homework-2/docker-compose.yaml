@@ -151,7 +151,8 @@ services:
       POD_ID: consumer-3
 
   verify:
-    <<: *app
+    build: .
+    image: homework-2:1.0.0
     command: ["verify"]
     profiles: ["tools"]
     environment:
