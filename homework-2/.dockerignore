@@ -1,0 +1,7 @@
+.env
+README.md
+docker-compose.yaml
+screenshots
+grafana
+prometheus
+postgres
