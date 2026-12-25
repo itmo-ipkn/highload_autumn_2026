@@ -9,6 +9,10 @@ from confluent_kafka import Consumer, KafkaException, Producer, TopicPartition
 from app import sink
 
 
+COMMIT_BATCH_SIZE = 20
+COMMIT_INTERVAL = 2.0
+
+
 class PoisonEvent(Exception):
     pass
 
@@ -77,11 +81,19 @@ def main():
     })
     stopping = False
     pending = {}
+    batch_size = 0
+    deadline = time.monotonic() + COMMIT_INTERVAL
     first = set()
 
     def stop(signum, frame):
         nonlocal stopping
         stopping = True
+
+    def reset_batch():
+        nonlocal batch_size, deadline
+        pending.clear()
+        batch_size = 0
+        deadline = time.monotonic() + COMMIT_INTERVAL
 
     def commit():
         if not pending:
@@ -91,7 +103,7 @@ def main():
             if result.error:
                 raise KafkaException(result.error)
         logging.info("Committed next offsets %s", pending)
-        pending.clear()
+        reset_batch()
 
     def assigned(client, partitions):
         first.update(p.partition for p in partitions)
@@ -104,12 +116,12 @@ def main():
         except KafkaException:
             logging.exception("Commit failed during revoke, expect redelivery")
         finally:
-            pending.clear()
+            reset_batch()
             first.clear()
 
     def lost(client, partitions):
         logging.warning("Lost ownership of %s", partitions)
-        pending.clear()
+        reset_batch()
         first.clear()
 
     signal.signal(signal.SIGTERM, stop)
@@ -117,9 +129,11 @@ def main():
     try:
         with sink.connect() as db:
             consumer.subscribe([topic], on_assign=assigned, on_revoke=revoked, on_lost=lost)
-            deadline = time.monotonic() + 1
             while not stopping:
-                msg = consumer.poll(0.2)
+                if pending and time.monotonic() >= deadline:
+                    commit()
+                timeout = max(0, deadline - time.monotonic()) if pending else 0.2
+                msg = consumer.poll(min(0.2, timeout))
                 sent_to_dlt = False
                 if msg is not None:
                     if msg.error():
@@ -130,9 +144,9 @@ def main():
                         first.remove(partition)
                     sent_to_dlt = process(db, dlt, msg, pod, delay)
                     pending[partition] = msg.offset() + 1
-                if sent_to_dlt or time.monotonic() >= deadline:
+                    batch_size += 1
+                if sent_to_dlt or batch_size >= COMMIT_BATCH_SIZE:
                     commit()
-                    deadline = time.monotonic() + 1
             commit()
     finally:
         consumer.close()

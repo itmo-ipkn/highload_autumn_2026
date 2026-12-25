@@ -50,9 +50,9 @@ def main():
         "message.timeout.ms": 120000,
         "error_cb": lambda error: logging.error("Kafka: %s", error),
     })
-    prefix = f"{pod}-{uuid4()}"
+    users = [str(uuid4()) for _ in range(10)]
     sequences = Counter()
-    logging.info("users=%s-* rate=%s key_mode=%s", prefix, rate, mode)
+    logging.info("producer=%s users=%d rate=%s key_mode=%s", pod, len(users), rate, mode)
     next_send = time.monotonic()
     try:
         while not stopping and not failed:
@@ -60,7 +60,7 @@ def main():
             if remaining > 0:
                 producer.poll(min(remaining, 0.1))
                 continue
-            user = f"{prefix}-{random.randrange(10)}"
+            user = random.choice(users)
             event = {
                 "event_id": str(uuid4()),
                 "user_id": user,
@@ -72,6 +72,7 @@ def main():
             }
             try:
                 producer.produce(topic, key=user if mode == "user_id" else None,
+                                 headers={"producer-id": pod},
                                  value=json.dumps(event), on_delivery=on_delivery)
             except BufferError:
                 logging.warning("Producer queue full, waiting for delivery")

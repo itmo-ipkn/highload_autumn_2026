@@ -46,14 +46,9 @@ def read_dlt():
     return events.values()
 
 
-def analyze(rows, dead):
+def find_gaps(rows, dead):
     seen = defaultdict(set)
-    maximum = defaultdict(int)
-    violations = 0
     for user, seq in rows:
-        if seq < maximum[user]:
-            violations += 1
-        maximum[user] = max(maximum[user], seq)
         seen[user].add(seq)
     for user, seq in dead:
         seen[user].add(seq)
@@ -63,7 +58,20 @@ def analyze(rows, dead):
         missing = max(numbers) - len(numbers)
         if missing:
             gaps[user] = missing
-    return len(seen), gaps, violations
+    return len(seen), gaps
+
+
+def count_violations(db):
+    return db.execute("""
+        SELECT count(*) FROM (
+            SELECT seq, max(seq) OVER (
+                PARTITION BY user_id ORDER BY write_id
+                ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+            ) AS previous_max
+            FROM processed_events
+        ) AS history
+        WHERE seq < previous_max
+    """).fetchone()[0]
 
 
 def main():
@@ -71,12 +79,11 @@ def main():
           flush=True)
     with sink.connect() as db, db.transaction():
         db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
-        rows = db.execute(
-            "SELECT user_id, seq FROM processed_events ORDER BY write_id"
-        ).fetchall()
+        violations = count_violations(db)
+        rows = db.execute("SELECT user_id, seq FROM processed_events").fetchall()
         duplicates = db.execute("SELECT duplicates FROM sink_stats").fetchone()[0]
     dead = read_dlt()
-    users, gaps, violations = analyze(rows, dead)
+    users, gaps = find_gaps(rows, dead)
     print(f"Users: {users} | Sink: {len(rows)} | DLT (unique): {len(dead)}")
     print(f"Missing seq: {sum(gaps.values())} | Users with gaps: {len(gaps)}")
     print(f"Duplicates discarded: {duplicates}")

@@ -2,6 +2,7 @@ import json
 import os
 import sys
 import time
+from uuid import UUID
 from collections import Counter
 
 from confluent_kafka import Consumer, TopicPartition
@@ -24,13 +25,17 @@ def messages(client, topic):
 def check(client, run):
     normal, poison = {}, {}
     owners = {}
+    partitions = {}
     seq = Counter()
     ends = Counter()
     for msg in messages(client, "events"):
         event = json.loads(msg.value())
         user = event["user_id"]
+        assert UUID(user).version == 4
+        pod = dict(msg.headers())["producer-id"].decode()
+        assert owners.setdefault(user, pod) == pod
         assert msg.key() == user.encode()
-        assert owners.setdefault(user, msg.partition()) == msg.partition()
+        assert partitions.setdefault(user, msg.partition()) == msg.partition()
         seq[user] += 1
         assert event["seq"] == seq[user]
         ends[msg.partition()] += 1
@@ -40,7 +45,7 @@ def check(client, run):
         else:
             normal[key] = event["event_id"], user, event["seq"]
     assert normal and poison and len(ends) == 3
-    assert {user.split("-")[0] for user in owners} == {"1", "2", "3"}
+    assert Counter(owners.values()) == {"1": 10, "2": 10, "3": 10}
 
     deadline = time.monotonic() + 90
     while True:
